@@ -54,6 +54,7 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
     <div class="qmeta">
       <span class="chip" style="color:${u.accent};border-color:${u.accent}44;background:${u.accent}18">${u.emoji} ${esc(u.name)}</span>
       <span class="chip">${esc(q.t || 'Recall')}</span>
+      ${q.tag ? `<span class="chip src" title="Source">${esc(q.tag)}</span>` : ''}
       <span class="chip">L${q.lvl || 1}</span>
       ${r.wrong && !r.streak ? '<span class="chip bad">⚠ previously missed</span>' : ''}
       ${r.streak >= 2 ? '<span class="chip good">✓ locked in</span>' : ''}

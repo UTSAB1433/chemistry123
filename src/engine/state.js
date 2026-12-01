@@ -57,6 +57,49 @@ export function save(now = false) {
   saveTimer = setTimeout(write, 220);
 }
 
+/* ---------- whole-state snapshot for cloud sync ---------- */
+export function snapshotState() {
+  return {
+    q: { ...state.q },
+    runs: state.runs.slice(0, 80),
+    gauntlet: { ...state.gauntlet },
+    streak: state.streak,
+    created: state.created,
+  };
+}
+
+/** Merge a cloud snapshot into this device: per-question attempts add up? No —
+ * we keep whichever record has more evidence, so switching devices never wipes work. */
+export function mergeState(remote) {
+  if (!remote || typeof remote !== 'object') return false;
+  let touched = false;
+  const rq = remote.q || {};
+  for (const [id, r] of Object.entries(rq)) {
+    if (!r) continue;
+    const mine = state.q[id];
+    if (!mine) { state.q[id] = { ...r }; touched = true; continue; }
+    const mineScore = (mine.right || 0) + (mine.wrong || 0);
+    const theirScore = (r.right || 0) + (r.wrong || 0);
+    if (theirScore > mineScore) { state.q[id] = { ...r }; touched = true; }
+    else if (theirScore === mineScore && (r.last || 0) > (mine.last || 0)) {
+      state.q[id] = { ...r }; touched = true;
+    }
+  }
+  if (Array.isArray(remote.runs) && remote.runs.length) {
+    const seen = new Set(state.runs.map((r) => `${r.at}|${r.title}`));
+    const add = remote.runs.filter((r) => !seen.has(`${r.at}|${r.title}`));
+    if (add.length) { state.runs = [...state.runs, ...add].sort((a, b) => b.at - a.at).slice(0, 80); touched = true; }
+  }
+  if (remote.gauntlet) {
+    state.gauntlet.best = Math.max(state.gauntlet.best || 0, remote.gauntlet.best || 0);
+    state.gauntlet.clears = Math.max(state.gauntlet.clears || 0, remote.gauntlet.clears || 0);
+    state.gauntlet.attempts = Math.max(state.gauntlet.attempts || 0, remote.gauntlet.attempts || 0);
+  }
+  if (typeof remote.streak === 'number') state.streak = Math.max(state.streak || 0, remote.streak);
+  if (touched) save(true);
+  return touched;
+}
+
 export function resetAll() {
   const s = blank();
   Object.keys(state).forEach((k) => delete state[k]);
@@ -80,6 +123,7 @@ export function record(id, ok, partial = false) {
     if (!partial) state.streak = 0;
   }
   save();
+  try { window.dispatchEvent(new Event('chem100:activity')); } catch { /* ignore */ }
 }
 
 /* ---------- mastery ---------- */
