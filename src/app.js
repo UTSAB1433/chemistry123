@@ -9,6 +9,7 @@ import {
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
+import { drillFor, MASTERY_TARGET, sci } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
@@ -106,6 +107,7 @@ function wireNav() {
         document.getElementById('ghost')?.classList.add('shake');
         return;
       }
+      if (b.dataset.nav !== 'formulas') fmState.drill = null;
       go(b.dataset.nav);
     };
   });
@@ -128,6 +130,7 @@ function render() {
   else if (route.name === 'formulas') html = viewFormulas();
   else if (route.name === 'exam') html = viewExam();
   else if (route.name === 'auth') html = viewAuth();
+  else if (route.name === 'drill') html = viewDrill();
   else if (route.name === 'run') html = viewRun();
   else html = viewHome();
 
@@ -144,6 +147,7 @@ function render() {
   else if (route.name === 'exam') wireExam();
   else if (route.name === 'formulas') wireFormulas();
   else if (route.name === 'auth') wireAuth();
+  else if (route.name === 'drill') wireDrill();
 }
 
 function afterRender() {
@@ -773,44 +777,140 @@ function wireMistakes() {
 }
 
 /* ---------------------------------------------------------------- FORMULAS */
-const fmState = { cat: 'all', q: '', open: {} };
+const fmState = { cat: 'all', q: '', open: {}, drill: null, masteredOnly: false };
+
+/* ---------- formula practice: 5 to master, then endless fresh questions ----------
+ * Every formula has a generator, so each practice run builds NEW questions with
+ * new numbers/molecules. Mastery is tracked per formula in its own store so it
+ * survives a reload and syncs with the account like everything else. */
+const FM_KEY = 'chem100.formulas.v1';
+function fmLoad() {
+  try { return JSON.parse(window.localStorage.getItem(FM_KEY) || '{}') || {}; } catch { return {}; }
+}
+function fmSave(all) {
+  try { window.localStorage.setItem(FM_KEY, JSON.stringify(all)); } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event('chem100:activity')); } catch { /* ignore */ }
+}
+function fmRecord(id, ok) {
+  const all = fmLoad();
+  const r = all[id] || (all[id] = { right: 0, wrong: 0, streak: 0, best: 0, seen: 0 });
+  r.seen += 1;
+  if (ok) { r.right += 1; r.streak += 1; r.best = Math.max(r.best, r.streak); }
+  else { r.wrong += 1; r.streak = 0; }
+  fmSave(all);
+  return r;
+}
+const fmRec = (id) => fmLoad()[id] || { right: 0, wrong: 0, streak: 0, best: 0, seen: 0 };
+/** a formula is mastered once five straight answers land (wrong ones reset the streak) */
+const fmMastered = (id) => fmRec(id).best >= MASTERY_TARGET;
+const fmProgress = (id) => Math.min(1, fmRec(id).streak / MASTERY_TARGET);
 
 function formulaCard(f) {
   const isOpen = fmState.open[f.id];
+  const rec = fmRec(f.id);
+  const done = fmMastered(f.id);
+  const pct = Math.round(fmProgress(f.id) * 100);
   return `
-    <div class="fcard ${isOpen ? 'open' : ''}" data-fid="${f.id}">
+    <div class="fcard ${isOpen ? 'open' : ''} ${done ? 'mastered' : ''}" data-fid="${f.id}">
       <button class="fhead" data-ftoggle="${f.id}">
         <div style="flex:1;min-width:0;text-align:left">
           <div class="fgroup">${esc(f.group)}</div>
           <div class="ftitle">${esc(f.t)}</div>
+          <div class="feqline">${esc(String(f.eq).split('\n')[0])}</div>
         </div>
-        <span class="fchev">${isOpen ? '\u2212' : '+'}</span>
+        <div class="fstate">
+          ${done
+            ? '<span class="fm-badge done">✓ mastered</span>'
+            : rec.seen
+              ? `<span class="fm-badge">${rec.streak}/${MASTERY_TARGET}</span>`
+              : '<span class="fm-badge new">new</span>'}
+          <span class="fchev">${isOpen ? '\u2212' : '+'}</span>
+        </div>
       </button>
       <div class="fbody">
         <div class="feq">${esc(f.eq)}</div>
-        <p class="fwhy">${esc(f.why)}</p>
-        <div class="fex">
+
+        <div class="fblock">
+          <div class="fblabel">What it says</div>
+          <p class="fwhy">${esc(f.why)}</p>
+        </div>
+
+        <div class="fblock">
+          <div class="fblabel">What every symbol means</div>
+          <dl class="fsym">${symbolRows(f)}</dl>
+        </div>
+
+        ${f.ex ? `<div class="fex">
           <div class="fexlabel">\u{1F4DD} Worked example</div>
           <div class="fexq">${esc(f.ex.q)}</div>
           <ol class="fsteps">${f.ex.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
           <div class="fans"><span>\u2713</span> ${esc(f.ex.a)}</div>
-        </div>
+        </div>` : ''}
+
         ${f.hook ? `<div class="fhook"><span>\u{1F4A1}</span> ${esc(f.hook)}</div>` : ''}
+
+        <div class="fdrill">
+          <div style="flex:1;min-width:0">
+            <div class="fblabel">Practice till you own it</div>
+            <div class="fdrilltext">
+              ${done
+                ? 'Mastered \u2014 every new run still gives you fresh questions, never the same one twice.'
+                : `Answer ${MASTERY_TARGET} in a row, each one freshly generated, and this formula is yours.`}
+              <div class="fmbar-mini"><i style="width:${pct}%"></i></div>
+              <span class="tiny">best streak ${rec.best || 0}/${MASTERY_TARGET} \u00b7 ${rec.seen || 0} attempted</span>
+            </div>
+          </div>
+          <button class="btn primary" data-fpractice="${f.id}">${done ? 'Practice again' : rec.streak ? 'Resume practice' : 'Practice \u2192'}</button>
+        </div>
       </div>
     </div>`;
 }
 
+/** Plain-language legend for the symbols in an equation, built from the text. */
+function symbolRows(f) {
+  const map = {
+    'K\u2095': 'Henry\u2019s constant \u2014 pressure units; bigger K\u2095 means the gas is LESS soluble',
+    'x': 'mole fraction of the solute in the liquid',
+    'p': 'partial pressure of the gas above the solution',
+    '\u03c0': 'osmotic pressure \u2014 always in the same units as the gas constant you use',
+    'C': 'molar concentration in mol L\u207b\u00b9',
+    'R': 'gas constant: 0.0821 L atm K\u207b\u00b9 mol\u207b\u00b9, or 8.314 J K\u207b\u00b9 mol\u207b\u00b9',
+    'T': 'absolute temperature in kelvin \u2014 never \u00b0C',
+    'i': 'van\u2019t Hoff factor \u2014 particles actually present per formula unit',
+    'm': 'molality: moles of solute per kilogram of SOLVENT',
+    'M': 'molar mass in g mol\u207b\u00b9 (or molarity, depending on the formula)',
+    '\u0394T': 'the shift in boiling or freezing point, in K (\u00b0C steps are the same size)',
+    'E': 'electrode or cell potential in volts',
+    'E\u00b0': 'standard potential: 1 M, 1 atm, 298 K',
+    'n': 'moles of electrons transferred, or number of unpaired electrons',
+    'F': 'Faraday constant, 96500 C mol\u207b\u00b9',
+    '\u0394G\u00b0': 'standard Gibbs energy change in J or kJ mol\u207b\u00b9',
+    'K': 'equilibrium constant, or a rate constant \u2014 check the units',
+    't': 'time in seconds unless the question says otherwise',
+    'k': 'rate constant \u2014 its units tell you the order',
+    '\u03bb': 'wavelength in metres (convert nm first)',
+    '\u00b5': 'spin-only magnetic moment in Bohr magnetons',
+    '\u039b': 'molar conductivity in S cm\u00b2 mol\u207b\u00b9',
+    '\u03b1': 'degree of dissociation \u2014 a fraction between 0 and 1',
+  };
+  const eq = String(f.eq);
+  const found = Object.keys(map).filter((k) => eq.includes(k)).slice(0, 5);
+  if (!found.length) return '<dd class="fsym-none">This entry is a reaction, not a symbol-based formula \u2014 the conditions in the equation line are the thing to memorise.</dd>';
+  return found.map((k) => `<dt>${esc(k)}</dt><dd>${esc(map[k])}</dd>`).join('');
+}
+
 function viewFormulas() {
   const q = fmState.q.toLowerCase();
+  const masteredCount = FORMULAS.filter((f) => fmMastered(f.id)).length;
   const list = FORMULAS.filter((f) => {
     if (fmState.cat !== 'all' && f.cat !== fmState.cat) return false;
+    if (fmState.masteredOnly && !fmMastered(f.id)) return false;
     if (!q) return true;
-    return [f.t, f.eq, f.group, f.why, f.ex.q, f.ex.a, f.hook || ''].join(' ').toLowerCase().includes(q);
+    return [f.t, f.eq, f.group, f.why, f.ex?.q, f.ex?.a, f.hook || ''].join(' ').toLowerCase().includes(q);
   });
   const counts = (id) => FORMULAS.filter((f) => f.cat === id).length;
   const activeCat = CATEGORIES.find((c) => c.id === fmState.cat);
 
-  // group the filtered list by chapter, preserving order
   const groups = [];
   for (const f of list) {
     const key = `${f.cat}|${f.group}`;
@@ -820,11 +920,20 @@ function viewFormulas() {
   }
 
   return `
-    <h1 style="font-size:34px">Formula &amp; reaction sheet</h1>
-    <p style="max-width:680px">Every entry is a formula or a named reaction, with a plain-English reading, a worked example using real numbers or real molecules, and a one-line hook for the trap. Tap any card to open it.</p>
+    <div class="fmhero">
+      <div>
+        <h1 style="font-size:32px;margin-bottom:6px">Formula &amp; reaction sheet</h1>
+        <p style="margin:0;max-width:620px">Every entry explains itself: what the equation says, what each symbol stands for, a worked example, the trap, and a practice run that builds fresh questions until you have it.</p>
+      </div>
+      <div class="fmhero-stat">
+        <div class="n">${masteredCount}<span>/${FORMULAS.length}</span></div>
+        <div class="l">formulas mastered</div>
+      </div>
+    </div>
 
     <div class="fmbar">
-      <input class="inp" id="fm-search" placeholder="Search — try “Nernst”, “iodoform”, “basicity”, “half-life”…" value="${esc(fmState.q)}" />
+      <input class="inp" id="fm-search" placeholder="Search \u2014 try \u201cNernst\u201d, \u201cidoform\u201d, \u201chalf-life\u201d\u2026" value="${esc(fmState.q)}" />
+      <button class="btn ${fmState.masteredOnly ? 'primary' : ''}" id="fm-only">${fmState.masteredOnly ? '\u2713 showing mastered only' : 'Show mastered only'}</button>
     </div>
 
     <div class="fmtabs">
@@ -833,15 +942,18 @@ function viewFormulas() {
     </div>
 
     ${activeCat ? `<div class="card" style="margin-bottom:18px;padding:15px 18px;border-color:rgba(124,92,255,.3);background:rgba(124,92,255,.07)">
-      <div style="font-size:13.5px"><b>${esc(activeCat.name)} chemistry</b> — ${esc(activeCat.blurb)}</div>
+      <div style="font-size:13.5px"><b>${esc(activeCat.name)} chemistry</b> \u2014 ${esc(activeCat.blurb)}</div>
       <div style="font-size:13px;color:var(--muted);margin-top:5px">${esc(activeCat.hint)}</div>
     </div>` : `<div class="card" style="margin-bottom:18px;padding:15px 18px">
+      <div class="fblabel" style="margin-bottom:8px">How the practice works</div>
       <div class="row" style="gap:18px;flex-wrap:wrap">
-        ${CATEGORIES.map((c) => `<div style="flex:1;min-width:200px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">${c.emoji} ${esc(c.name)}</b><br/>${esc(c.hint)}</div>`).join('')}
+        <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">1 \u00b7 Pick a formula</b><br/>Open any card and read the legend, the example and the trap.</div>
+        <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">2 \u00b7 Practice</b><br/>${MASTERY_TARGET} correct answers in a row, every question newly generated.</div>
+        <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">3 \u00b7 Stay sharp</b><br/>After mastery you can still drill it \u2014 the question is never the same twice.</div>
       </div>
     </div>`}
 
-    ${list.length === 0 ? `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">\u{1F50D}</div><h2 style="margin-top:8px">Nothing matched “${esc(fmState.q)}”</h2><p>Try a reagent (Nernst, Lucas), a chapter, or a word from the description.</p></div>` : ''}
+    ${list.length === 0 ? `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">\u{1F50D}</div><h2 style="margin-top:8px">Nothing matched${fmState.q ? ` \u201c${esc(fmState.q)}\u201d` : ''}</h2><p>${fmState.masteredOnly ? 'You have not mastered any formula with this filter yet \u2014 practice one first.' : 'Try a reagent (Nernst, Lucas), a chapter, or a word from the description.'}</p></div>` : ''}
 
     ${groups.map((g) => {
       const cat = CATEGORIES.find((c) => c.id === g.cat);
@@ -856,6 +968,120 @@ function viewFormulas() {
       </div>`;
     }).join('')}
   `;
+}
+
+/* ------------------------------------------------ formula practice (the drill) */
+function startFormulaDrill(id) {
+  const f = FORMULAS.find((x) => x.id === id);
+  if (!f) return;
+  fmState.drill = {
+    id,
+    n: 0,
+    right: 0,
+    streak: 0,
+    started: Date.now(),
+    masteredBefore: fmMastered(id),
+    current: null,
+    answered: false,
+    lastOk: null,
+  };
+  route.name = 'drill';
+  nextDrillQuestion();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextDrillQuestion() {
+  const d = fmState.drill;
+  if (!d) return;
+  const f = FORMULAS.find((x) => x.id === d.id);
+  const gen = drillFor(f);
+  d.current = gen();
+  d.answered = false;
+  d.lastOk = null;
+}
+
+function viewDrill() {
+  const d = fmState.drill;
+  if (!d) return viewFormulas();
+  const f = FORMULAS.find((x) => x.id === d.id);
+  const rec = fmRec(d.id);
+  const done = fmMastered(d.id);
+  const cur = d.current || {};
+  return `
+    <div class="qwrap">
+      <div class="hud">
+        <button class="btn ghost" id="drill-exit" style="padding:8px 12px;font-size:12.5px">\u2190 Exit</button>
+        <span class="pill" title="${esc(f.t)}">\u{1F9EA} ${esc(f.t)}</span>
+        <span class="pill ${d.lastOk === true ? 'good' : d.lastOk === false ? 'bad' : ''}">${rec.streak}/${MASTERY_TARGET} in a row</span>
+        <span style="flex:1"></span>
+        <span class="mono dim-lock">${d.n} answered</span>
+      </div>
+      <div class="drill-steps">${Array.from({ length: MASTERY_TARGET }, (_, i) =>
+        `<i class="${i < rec.streak ? 'on' : ''}"></i>`).join('')}</div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="drill-tag">${done ? '\u2713 mastered \u2014 staying sharp' : `question ${d.n + 1}`} \u00b7 fresh every time</div>
+        <p class="qtext" style="margin:10px 0 18px">${esc(cur.q || '')}</p>
+        <div class="row" style="align-items:flex-start">
+          <input class="inp" id="drill-in" placeholder="Your answer \u2014 number, formula or name" autocomplete="off" style="flex:1;min-width:200px" />
+          <button class="btn primary" id="drill-check">Check</button>
+        </div>
+        <p class="tiny" style="margin-top:8px">Numbers are accepted within 2 % \u00b7 scientific notation like 4.6e-6 works \u00b7 names are matched loosely.</p>
+        <div id="drill-fb" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;padding:13px 16px">
+        <div class="fblabel" style="margin-bottom:6px">The formula you are drilling</div>
+        <div class="feq" style="margin:0">${esc(f.eq)}</div>
+      </div>
+    </div>`;
+}
+
+function gradeDrill() {
+  const d = fmState.drill;
+  if (!d || d.answered) return;
+  const inp = document.getElementById('drill-in');
+  const fb = document.getElementById('drill-fb');
+  if (!inp || !fb) return;
+  const val = inp.value.trim();
+  if (!val) { inp.focus(); return; }
+  const cur = d.current;
+  let ok;
+  const numeric = typeof cur.a === 'number';
+  if (cur.check) ok = Boolean(cur.check(val));
+  else if (numeric) {
+    const parsed = Number(String(val).replace(/,/g, '').replace(/×\s*10\^?/i, 'e').replace(/[^0-9eE+\-.]/g, ''));
+    ok = isFinite(parsed) && Math.abs(parsed - cur.a) <= Math.max(cur.tol || 0, Math.abs(cur.a) * 0.02);
+  } else {
+    ok = String(val).toLowerCase().replace(/\s+/g, ' ').includes(String(cur.a).toLowerCase());
+  }
+  d.answered = true;
+  d.lastOk = ok;
+  d.n += 1;
+  if (ok) d.right += 1;
+  const rec = fmRecord(d.id, ok);
+  d.streak = rec.streak;
+  inp.disabled = true;
+  const justMastered = ok && rec.streak === MASTERY_TARGET;
+  fb.innerHTML = `
+    <div class="verdict ${ok ? 'ok' : 'no'}">
+      <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
+      <div class="vb">
+        <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
+        <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+        ${ok ? '' : `<div class="tiny">A wrong answer resets the streak \u2014 that is deliberate. The same formula will come back with different numbers.</div>`}
+      </div>
+    </div>
+    ${justMastered ? `<div class="mastered-banner">\u{1F3C6} Formula mastered \u2014 ${MASTERY_TARGET} in a row. You can keep drilling it; the questions stay fresh.</div>` : ''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary big" id="drill-next">Next question \u2192</button>
+      <button class="btn ghost" id="drill-stop">Back to the sheet</button>
+    </div>`;
+  const nb = fb.querySelector('#drill-next');
+  if (nb) nb.onclick = () => { nextDrillQuestion(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const sb = fb.querySelector('#drill-stop');
+  if (sb) sb.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
 }
 
 function wireFormulas() {
@@ -873,6 +1099,8 @@ function wireFormulas() {
       }, 220);
     };
   }
+  const only = document.getElementById('fm-only');
+  if (only) only.onclick = () => { fmState.masteredOnly = !fmState.masteredOnly; render(); };
   document.querySelectorAll('[data-fcat]').forEach((b) => {
     b.onclick = () => { fmState.cat = b.dataset.fcat; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   });
@@ -886,9 +1114,25 @@ function wireFormulas() {
       if (chev) chev.textContent = fmState.open[id] ? '\u2212' : '+';
     };
   });
+  document.querySelectorAll('[data-fpractice]').forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); startFormulaDrill(b.dataset.fpractice); };
+  });
 }
 
-/* ---------------------------------------------------------------- EXAM (mock paper) */
+function wireDrill() {
+  if (route.name !== 'drill') return;
+  const inp = document.getElementById('drill-in');
+  if (inp) {
+    inp.onkeydown = (e) => { if (e.key === 'Enter') gradeDrill(); };
+    inp.focus();
+  }
+  const btn = document.getElementById('drill-check');
+  if (btn) btn.onclick = gradeDrill;
+  const ex = document.getElementById('drill-exit');
+  if (ex) ex.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
+}
+
+
 function viewExam() {
   if (route.session?.exam) return viewExamRun(route.session);
   return `
@@ -1096,14 +1340,17 @@ window.addEventListener('beforeunload', (e) => {
 /* ---------------------------------------------------------------- watermark */
 function mountWatermark() {
   if (document.getElementById('wm')) return;
+  const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
+  if (!src) return;  // no logo baked in (bare dev page) — nothing to draw
   const wm = document.createElement('div');
   wm.id = 'wm';
   wm.setAttribute('aria-hidden', 'true');
-  if (!LOGO_SRC) return;
-  const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
   const tile = `<img src="${src}" alt="" />`;
-  wm.innerHTML = `<div class="wm-grid">${tile.repeat(9)}</div>`;
-  document.body.insertBefore(wm, document.getElementById('app'));
+  const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
+  // two layers at different angles, drawn OVER the page content, so a
+  // screenshot of a question always carries the AllChemist mark across it
+  wm.innerHTML = `<div class="wm-layer">${grid(20)}</div><div class="wm-layer b">${grid(20)}</div>`;
+  document.body.appendChild(wm);
 }
 
 /* ---------------------------------------------------------------- account */
