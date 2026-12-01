@@ -84,12 +84,29 @@ export function setShield(on) {
 
 /* ---------------------------------------------------------------- screenshot guard */
 /**
- * Discourages screenshots (and makes the photographed result useless) without
- * ever blocking normal studying: the view blurs the instant the user tries to
- * capture it, or when the window/tab loses focus in a way consistent with a
- * screenshot shortcut or the app switcher on a phone.
+ * The guard only arms itself while an actual question is on screen. Anywhere
+ * else — home, practice lists, the formula sheet, results — screenshots, print
+ * and right-click all work normally, because there is nothing private to
+ * protect and blocking them there is just annoying.
+ *
+ * While a question IS on screen we do three things at once:
+ *   1. the moment the tab loses focus, is hidden, or a capture key is pressed,
+ *      the question blacks out before the capture lands;
+ *   2. the AllChemist watermark is layered OVER the question text (see #wm in
+ *      styles.css), so any image that does get taken is branded and traceable;
+ *   3. the question text cannot be selected, dragged, copied or printed.
+ * No browser page can silently veto the OS screenshot key — that is a platform
+ * guarantee, not a bug here — so this is the strongest honest deterrent.
  */
 let shieldWired = false;
+
+/** True only when a question the student is answering is actually on screen. */
+export function questionOnScreen() {
+  if (typeof document === 'undefined') return false;
+  const host = document.querySelector('#qhost .qtext, #gq .qtext');
+  return Boolean(host && host.offsetParent !== null);
+}
+
 export function wireScreenshotGuard() {
   if (shieldWired) return;
   shieldWired = true;
@@ -97,12 +114,12 @@ export function wireScreenshotGuard() {
   let note = null;
   const trip = (ms = 900) => {
     if (!ui.shield) return;
-    if (!document.getElementById('view')) return;
+    if (!questionOnScreen()) return;          // nothing to protect — stay out of the way
     document.documentElement.classList.add('shield-hit');
     if (!note) {
       note = document.createElement('div');
       note.className = 'shield-note';
-      note.textContent = 'Screen capture is off for questions — AllChemist';
+      note.textContent = 'Screen capture is off while a question is on screen — AllChemist';
       document.body.appendChild(note);
     }
     clearTimeout(trip._t);
@@ -111,6 +128,7 @@ export function wireScreenshotGuard() {
       if (note) { note.remove(); note = null; }
     }, ms);
   };
+  ui.trip = trip;
 
   // keyboard screenshot shortcuts + save/print
   document.addEventListener('keydown', (e) => {
@@ -120,7 +138,7 @@ export function wireScreenshotGuard() {
     // macOS: cmd+shift+3 / 4 / 5
     if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) trip(1600);
     // windows snipping tool: win+shift+s arrives without a key we can see, so
-    // fall back on the blur-on-blur below
+    // the blur-on-hidden handler below catches it
     if (e.key === 'PrintScreen') { e.preventDefault(); trip(1600); }
   }, true);
 
@@ -130,12 +148,12 @@ export function wireScreenshotGuard() {
   }, true);
 
   // mobile + desktop: the instant the page is hidden (app switcher, snipping
-  // overlay, screen recording picker) blur the content.
+  // overlay, screen-recording picker) black the question out.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) trip(2500);
   });
   window.addEventListener('blur', () => trip(1200));
-  window.addEventListener('beforeprint', (e) => { e.preventDefault(); trip(2000); });
+  window.addEventListener('beforeprint', (e) => { if (questionOnScreen()) { e.preventDefault(); trip(2000); } });
 
   // right-click / long-press copy on the question text
   document.addEventListener('contextmenu', (e) => {
@@ -146,6 +164,6 @@ export function wireScreenshotGuard() {
   });
   document.addEventListener('copy', (e) => {
     const sel = String(window.getSelection && window.getSelection());
-    if (sel && sel.length > 40) e.preventDefault();
+    if (sel && sel.length > 40 && questionOnScreen()) e.preventDefault();
   });
 }

@@ -1,6 +1,7 @@
 import { grade } from '../engine/grade.js';
 import { record, rec, mastery } from '../engine/state.js';
 import { UNITS } from '../data/units.js';
+import { OPTION_NOTES } from '../data/option-notes.js';
 
 export const esc = (s) =>
   String(s ?? '')
@@ -38,18 +39,57 @@ export function ring(pct, color = '#7c5cff', size = 54) {
 export const LETTERS = ['A', 'B', 'C', 'D'];
 
 /** Full model answer for any question type: correct option, working, key points. */
+const LETTER = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/* Last-resort reasons, so no option is ever left without a specific line.
+   These describe the most common ways a wrong option fails in that unit. */
+const FALLBACK = {
+  solutions: 'contradicts the colligative relationship the question is testing',
+  electro: 'gets the electrode, sign or Nernst term wrong',
+  kinetics: 'misreads the rate law or the order',
+  dfblock: 'misstates the configuration or oxidation state',
+  coord: 'gets the coordination number, field strength or hybridisation wrong',
+  halo: 'gets the mechanism, its stereochemistry or the reagent wrong',
+  alcohol: 'gets the reagent, the product or the order of reactivity wrong',
+  aldehydes: 'gets the product, the reagent or the oxidation level wrong',
+  amines: 'gets the class of amine, the reagent or the basicity order wrong',
+  bio: 'gets the biomolecule, its linkage or its property wrong',
+};
+
+function optionNotes(q) {
+  const stored = OPTION_NOTES[q.id];
+  return q.o.map((text, i) => {
+    if (i === q.c) return null;
+    if (stored && stored[i]) return stored[i];
+    const why = FALLBACK[q.unit] || 'does not fit the chemistry in the question';
+    return `“${text}” ${why}.`;
+  });
+}
+
+/**
+ * The full model answer for any item:
+ *   .ma-head   the right answer, stated plainly
+ *   .ma-why    why it is right
+ *   .ma-opts   every option, marked right/wrong, each wrong one explained
+ *   details    for written items — the points the checker looks for
+ */
 export function modelAnswerHtml(q) {
   if (q.type === 'mcq') {
-    const correct = `${LETTERS[q.c]}) ${esc(q.o[q.c])}`;
-    const others = q.o
-      .map((o, i) => (i === q.c ? '' : `<li><b>${LETTERS[i]})</b> ${esc(o)}</li>`))
-      .join('');
+    const notes = optionNotes(q);
+    const rows = q.o.map((text, i) => {
+      const ok = i === q.c;
+      return `<li class="ma-opt ${ok ? 'ok' : 'no'}">
+        <span class="ma-k">${LETTER[i]}</span>
+        <span class="ma-ot">${esc(text)}</span>
+        <span class="ma-verdict">${ok ? '\u2713 correct' : '\u2717 wrong'}</span>
+        <span class="ma-reason">${ok ? 'This is the answer — see the reasoning above.' : esc(notes[i])}</span>
+      </li>`;
+    }).join('');
     return `
-      <div class="ma-head">${correct}</div>
+      <div class="ma-head">${LETTER[q.c]}) ${esc(q.o[q.c])}</div>
       <div class="ma-why">${esc(q.e || '')}</div>
-      <details class="ma-more"><summary>Why the other options are wrong</summary>
-        <ul class="ma-list">${others}</ul>
-      </details>`;
+      <div class="ma-opts-head">Every option, checked</div>
+      <ul class="ma-opts">${rows}</ul>`;
   }
   if (q.type === 'numeric') {
     return `
@@ -73,7 +113,7 @@ export function clearKeys() {
  * Renders one question into `host` and handles answering.
  * onDone(ok, partial) called after the learner confirms & sees feedback.
  */
-export function renderQuestion(host, q, { onDone, index, total, autoFocus = true } = {}) {
+export function renderQuestion(host, q, { onDone, index, total, autoFocus = true, onExit } = {}) {
   const u = unitOf(q.unit);
   const r = rec(q.id);
   host.innerHTML = `
@@ -95,6 +135,7 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
       <button class="btn ghost" id="skip">Skip / show answer</button>
       <span style="flex:1"></span>
       <button class="btn ghost" id="reveal">Show model answer</button>
+      ${onExit ? '<button class="btn ghost" id="q-exit">Exit</button>' : ''}
     </div>
     <div id="after"></div>
   `;
@@ -214,6 +255,8 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   };
 
   host.querySelector('#reveal').onclick = () => { if (!answered) showModel(); };
+  const exitBtn = host.querySelector('#q-exit');
+  if (exitBtn && onExit) exitBtn.onclick = () => onExit();
 
   /* keyboard: 1-4 / a-d to pick, Enter to check or advance */
   clearKeys();
