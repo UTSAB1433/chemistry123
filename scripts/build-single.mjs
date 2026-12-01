@@ -8,6 +8,14 @@ const LOGO = `data:image/webp;base64,${logoB64}`;
 const markB64 = (await readFile('src/assets/allchemist-mark.webp')).toString('base64');
 const MARK = `data:image/webp;base64,${markB64}`;
 
+// Firebase web API key: put it in firebase.json at the repo root and it gets baked
+// into the build. A Firebase *web* key is public by design — it only names the project.
+let firebaseKey = process.env.FIREBASE_API_KEY || '';
+try {
+  const cfg = JSON.parse(await readFile('firebase.json', 'utf8'));
+  if (cfg && cfg.apiKey) firebaseKey = cfg.apiKey;
+} catch { /* no config file — the app will offer a one-field setup instead */ }
+
 const js = await build({
   entryPoints: ['src/app.js'],
   bundle: true,
@@ -53,7 +61,8 @@ const html = `<!DOCTYPE html>
 <div id="app"></div>
 <div id="toast" class="toast" aria-live="polite"></div>
 <script>window.__LOGO__ = ${JSON.stringify(LOGO)};
-  window.__MARK__ = ${JSON.stringify(MARK)};</script>
+  window.__MARK__ = ${JSON.stringify(MARK)};
+  window.__FIREBASE_KEY__ = ${JSON.stringify(firebaseKey)};</script>
 <script>${code}</script>
 </body>
 </html>

@@ -1,10 +1,34 @@
 // ============ Firebase (Realtime Database + Identity Toolkit) sync ============
 // No SDK: everything is plain REST so the app stays a single self-contained file.
-// Web API key for project chemistry-d21ac (safe to ship in a browser app; it only
-// identifies the project). Firebase enforces access with the Realtime Database rules.
-const API_KEY =
-  (typeof window !== 'undefined' && window.__FIREBASE_KEY__) ||
-  'AIzaSyDm3R0sq1V8Tn0jTZp6JY0Fh9c9m7I0pMs';
+// Web API key for project chemistry-d21ac. A Firebase *web* API key is public by
+// design (it ships in every browser app); access is controlled by the database
+// rules and the authorised-domain list. It is baked in at build time when known,
+// and can also be set per device from the app itself (stored locally).
+const LS_KEY = 'chem100.apiKey';
+const BAKED_KEY = (typeof window !== 'undefined' && window.__FIREBASE_KEY__) || '';
+
+function validKey(k) {
+  return typeof k === 'string' && /^AIza[0-9A-Za-z_-]{20,}$/.test(k.trim());
+}
+
+let runtimeKey = '';
+export function loadApiKey() {
+  if (BAKED_KEY && validKey(BAKED_KEY)) { runtimeKey = BAKED_KEY.trim(); return runtimeKey; }
+  try { runtimeKey = window.localStorage.getItem(LS_KEY) || ''; } catch { runtimeKey = ''; }
+  return validKey(runtimeKey) ? runtimeKey : '';
+}
+export function saveApiKey(k) {
+  const clean = String(k || '').trim();
+  if (!validKey(clean)) throw new Error('That does not look like a Firebase web API key (it should start with AIza).');
+  runtimeKey = clean;
+  try { window.localStorage.setItem(LS_KEY, clean); } catch { /* ignore */ }
+  return clean;
+}
+export const hasApiKey = () => validKey(runtimeKey);
+const apiKey = () => {
+  if (!validKey(runtimeKey)) loadApiKey();
+  return runtimeKey;
+};
 const RTDB = 'https://chemistry-d21ac-default-rtdb.asia-southeast1.firebasedatabase.app';
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/accounts';
 const SECURE = 'https://securetoken.googleapis.com/v1/token';
@@ -84,6 +108,10 @@ function friendly(err) {
   if (c.includes('WEAK_PASSWORD')) return 'Use at least 6 characters for the password.';
   if (c.includes('INVALID_EMAIL')) return 'That email address does not look valid.';
   if (c.includes('TOO_MANY_ATTEMPTS')) return 'Too many attempts. Wait a minute and try again.';
+  if (c.includes('API_KEY_INVALID') || c.includes('API key not valid') || c.includes('INVALID_API_KEY'))
+    return 'This build has no valid Firebase API key, so accounts cannot be created yet. Open Settings below and paste your project\u2019s Web API key \u2014 sign-up will work immediately.';
+  if (c.includes('API_KEY_HTTP_REFERRER_BLOCKED') || c.includes('requests-from-referer-are-blocked'))
+    return 'Firebase is blocking this address. In Google Cloud Console \u2192 APIs & Services \u2192 Credentials \u2192 your browser key, add https://utsab1433.github.io/* (and http://localhost/*) to the allowed referrers.';
   if (c.includes('OPERATION_NOT_ALLOWED')) return 'Email sign-in is disabled for this Firebase project. Enable it in the Firebase console \u2192 Authentication \u2192 Sign-in method.';
   if (c.includes('PERMISSION_DENIED') || c.includes('rules')) return 'Firebase denied the write. The Realtime Database rules must allow the signed-in user to read/write their own node.';
   if (c.includes('Failed to fetch') || c.includes('NetworkError')) return 'No connection to Firebase — progress is still saved on this device.';
@@ -108,8 +136,17 @@ function adoptSession(s) {
   return true;
 }
 
+function requireKey() {
+  if (!apiKey()) {
+    const e = new Error('NO_API_KEY');
+    e.code = 'NO_API_KEY';
+    throw e;
+  }
+}
+
 export async function signUp(email, password, name) {
-  const data = await api(`${IDENTITY}:signUp?key=${API_KEY}`, {
+  requireKey();
+  const data = await api(`${IDENTITY}:signUp?key=${apiKey()}`, {
     method: 'POST',
     body: JSON.stringify({ email, password, returnSecureToken: true }),
   });
@@ -122,7 +159,8 @@ export async function signUp(email, password, name) {
 }
 
 export async function signIn(email, password) {
-  const data = await api(`${IDENTITY}:signInWithPassword?key=${API_KEY}`, {
+  requireKey();
+  const data = await api(`${IDENTITY}:signInWithPassword?key=${apiKey()}`, {
     method: 'POST',
     body: JSON.stringify({ email, password, returnSecureToken: true }),
   });
@@ -136,9 +174,9 @@ export async function signIn(email, password) {
 }
 
 export async function refreshSession() {
-  if (!cloud.refreshToken) return false;
+  if (!cloud.refreshToken || !apiKey()) return false;
   try {
-    const data = await api(`${SECURE}?key=${API_KEY}`, {
+    const data = await api(`${SECURE}?key=${apiKey()}`, {
       method: 'POST',
       body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: cloud.refreshToken }),
     });
