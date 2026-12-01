@@ -7,9 +7,12 @@
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
     "test": "node tests/bank.test.mjs",
-    "test:dom": "node tests/dom.test.mjs && node tests/dom-perfect.test.mjs"
+    "test:dom": "node tests/dom.test.mjs && node tests/dom-perfect.test.mjs",
+    "build": "node scripts/build-single.mjs",
+    "test:standalone": "node tests/standalone.test.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jsdom": "^26.0.0"
   }
 }

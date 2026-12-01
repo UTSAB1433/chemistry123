@@ -1,35 +1,32 @@
-name: Deploy CHEM 100 to Pages
+name: Build offline copy
 
+# GitHub Pages cannot be created with this token, so instead we publish a
+# single self-contained chem100.html that runs from a file:// path or any
+# static host, with zero network requests.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Configure Pages (enable if needed)
-        uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
         with:
-          enablement: true
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Verify the bundle is standalone
+        run: test -s chem100.html && ! grep -qE '<script[^>]+src=|href="\./src' chem100.html
+      - name: Commit the built file
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add chem100.html
+          git diff --quiet --cached || git commit -m "build: refresh chem100.html"
+          git push
