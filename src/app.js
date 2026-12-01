@@ -1,5 +1,5 @@
 // ============ CHEM 100 · app ============
-import { UNITS, UNIT_BY_ID } from './data/units.js';
+import { UNITS, UNIT_BY_ID, UNITS_BY_SECTION, SECTIONS } from './data/units.js';
 import { BANK, BY_ID as _byId } from './data/bank.js';
 import { grade } from './engine/grade.js';
 import {
@@ -39,6 +39,9 @@ const NAV = [
   ['formulas', 'Formulas'],
   ['exam', 'Mock Paper'],
 ];
+
+const sectionName = (id) => (SECTIONS.find((x) => x.id === id) || {}).name || '';
+const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter || '';
 
 /* ---------------------------------------------------------------- shell */
 function shell(inner) {
@@ -150,21 +153,6 @@ function afterRender() {
   document.querySelectorAll('[data-act="open-unit"]').forEach((el) => {
     el.onclick = () => { route.name = 'practice'; route.unit = el.dataset.unit; render(); window.scrollTo({top:0,behavior:'smooth'}); };
   });
-  const srcKey = document.getElementById('src-key');
-  if (srcKey) srcKey.onclick = () => {
-    const counts = {};
-    BANK.forEach((q) => { counts[q.tag] = (counts[q.tag] || 0) + 1; });
-    const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    showModal(`<h2 style="margin-bottom:6px">Where every question comes from</h2>
-      <p style="font-size:13px">Each question carries its paper's badge. Years are the year the paper was set.</p>
-      <div style="max-height:50vh;overflow:auto;margin-top:8px">
-        ${rows.map(([tag, n]) => `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
-          <span class="chip src">${esc(tag)}</span><b style="font-size:13px">${n}</b>
-        </div>`).join('')}
-      </div>
-      <button class="btn primary" style="width:100%;margin-top:16px" id="src-close">Got it</button>`);
-    document.getElementById('src-close').onclick = closeModal;
-  };
   const reset = document.getElementById('reset-all');
   if (reset) reset.onclick = () => {
     if (confirm('Erase all progress, mastery and mistake history? This cannot be undone.')) {
@@ -232,36 +220,37 @@ function viewHome() {
 
   ${planCard(weak, s)}
 
-  <div class="row" style="margin:26px 0 4px;justify-content:space-between">
-    <div>
-      <h2 style="margin:0">The ten chapters</h2>
-      <div class="tiny" style="margin-top:4px">${BANK.length} questions · ${BANK.filter((q) => q.type === 'mcq').length} MCQ · ${BANK.filter((q) => q.type === 'numeric').length} numerical · ${BANK.filter((q) => q.type === 'text').length} written</div>
+  <h2 style="margin:26px 0 4px">Contents</h2>
+  <p style="font-size:13.5px">Exactly the ten chapters of the book, in order. Bars = your mastery, not how much you've read.</p>
+  ${UNITS_BY_SECTION.map((sec) => `
+    <div class="secbar">
+      <span class="seckey" style="background:${sec.accent}1f;color:${sec.accent};border-color:${sec.accent}55">SECTION ${sec.letter}</span>
+      <span class="secname">${esc(sec.name)}</span>
+      <span class="secline"></span>
     </div>
-    <button class="btn ghost" id="src-key" style="font-size:12.5px;padding:8px 12px">Where the questions come from</button>
-  </div>
-  <p style="font-size:13.5px">Ordered by what your notes say matters most. Bars = your mastery, not how much you've read.</p>
-  <div class="grid g3">
-    ${UNITS.map((u) => {
-      const m2 = unitMastery(u.id);
-      const n = BANK.filter((q) => q.unit === u.id).length;
-      return `<div class="card hoverable unit-card" data-act="open-unit" data-unit="${u.id}">
-        <div class="unit-head">
-          <div class="unit-emoji">${u.emoji}</div>
-          <div style="flex:1;min-width:0">
-            <h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-            <div class="tiny" style="margin-top:3px">${esc(u.tag)}</div>
+    <div class="grid g3">
+      ${sec.units.map((u) => {
+        const m2 = unitMastery(u.id);
+        const n = BANK.filter((q) => q.unit === u.id).length;
+        return `<div class="card hoverable unit-card" data-act="open-unit" data-unit="${u.id}">
+          <div class="unit-head">
+            <div class="unit-no" style="color:${u.accent};border-color:${u.accent}44;background:${u.accent}14">${u.no}</div>
+            <div style="flex:1;min-width:0">
+              <h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+              <div class="tiny" style="margin-top:3px">Chapter ${u.no}</div>
+            </div>
           </div>
-        </div>
-        <div class="bar"><i style="width:${Math.round(m2 * 100)}%;background:linear-gradient(90deg,${u.accent},${u.accent}88)"></i></div>
-        <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)">
-          <span>${n} questions</span><span>${Math.round(m2 * 100)}% mastery</span>
-        </div>
-      </div>`;
-    }).join('')}
+          <div class="bar"><i style="width:${Math.round(m2 * 100)}%;background:linear-gradient(90deg,${u.accent},${u.accent}88)"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)">
+            <span>${n} questions</span><span>${Math.round(m2 * 100)}% mastery</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('')}
+
   </div>
 
   <div class="row" style="margin-top:26px;justify-content:space-between">
-    <p class="tiny" style="margin:0">Sources: AllChemist Solution · Electrochemistry · Chemical Kinetics · d &amp; f Block · Coordination · Haloalkane · Alcohol/Phenol/Ether · Nitrogenous · Biomolecules + Paper I</p>
     <button class="btn ghost" id="reset-all" style="font-size:12px;padding:8px 12px">Reset progress</button>
   </div>
   `;
@@ -352,14 +341,15 @@ function viewPractice() {
       <div style="margin:8px 0 20px">
         <button class="btn ghost" data-nav="practice" style="margin-bottom:16px">← All chapters</button>
         <div class="row" style="gap:14px;align-items:center">
-          <div class="unit-emoji" style="font-size:26px;width:56px;height:56px">${u.emoji}</div>
+          <div class="unit-no" style="width:52px;height:52px;font-size:20px;color:${u.accent};border-color:${u.accent}44;background:${u.accent}14">${u.no}</div>
           <div>
-            <h1 style="font-size:32px;margin:0">${esc(u.name)}</h1>
-            <div class="tiny">${esc(u.tag)} · ${qs.length} questions · ${Math.round(m * 100)}% mastery</div>
+            <div class="tiny" style="margin-bottom:4px">${esc(sectionName(u.section))} · Chapter ${u.no}</div>
+            <h1 style="font-size:31px;margin:0">${esc(u.name)}</h1>
+            <div class="tiny" style="margin-top:6px">${qs.length} questions · ${Math.round(m * 100)}% mastery</div>
           </div>
         </div>
-        <p style="margin-top:14px;max-width:620px">${esc(u.blurb)}</p>
-        <p class="tiny">📄 from: ${esc(u.drive)}</p>
+        <p style="margin-top:14px;max-width:680px;font-size:13.5px;line-height:1.7">${esc(u.tag)}</p>
+        <p style="margin-top:2px;max-width:680px;font-size:13.5px;color:var(--muted)">${esc(u.blurb)}</p>
         <div class="row" style="margin-top:8px">
           <button class="btn primary big" data-act="start-unit" data-unit="${u.id}">Start 10-question drill</button>
           <button class="btn" id="deck">Study all ${qs.length} in order</button>
@@ -391,18 +381,26 @@ function viewPractice() {
     <div class="row" style="margin:18px 0 26px">
       <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill (all chapters, weighted to your weaknesses)</button>
     </div>
-    <div class="grid g3">
-      ${UNITS.map((u2) => {
-        const m = unitMastery(u2.id);
-        const n = BANK.filter((q) => q.unit === u2.id).length;
-        return `<div class="card hoverable unit-card" data-act="open-unit" data-unit="${u2.id}">
-          <div class="unit-head"><div class="unit-emoji">${u2.emoji}</div>
-            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u2.name)}</h3><div class="tiny" style="margin-top:3px">${esc(u2.tag)}</div></div>
-          </div>
-          <div class="bar"><i style="width:${Math.round(m * 100)}%;background:linear-gradient(90deg,${u2.accent},${u2.accent}88)"></i></div>
-          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} Qs</span><span>${Math.round(m * 100)}%</span></div>
-        </div>`;
-      }).join('')}
+    ${UNITS_BY_SECTION.map((sec) => `
+      <div class="secbar">
+        <span class="seckey" style="background:${sec.accent}1f;color:${sec.accent};border-color:${sec.accent}55">SECTION ${sec.letter}</span>
+        <span class="secname">${esc(sec.name)}</span>
+        <span class="secline"></span>
+      </div>
+      <div class="grid g3">
+        ${sec.units.map((u2) => {
+          const m = unitMastery(u2.id);
+          const n = BANK.filter((q) => q.unit === u2.id).length;
+          return `<div class="card hoverable unit-card" data-act="open-unit" data-unit="${u2.id}">
+            <div class="unit-head">
+              <div class="unit-no" style="color:${u2.accent};border-color:${u2.accent}44;background:${u2.accent}14">${u2.no}</div>
+              <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u2.name)}</h3><div class="tiny" style="margin-top:3px">Chapter ${u2.no}</div></div>
+            </div>
+            <div class="bar"><i style="width:${Math.round(m * 100)}%;background:linear-gradient(90deg,${u2.accent},${u2.accent}88)"></i></div>
+            <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} Qs</span><span>${Math.round(m * 100)}%</span></div>
+          </div>`;
+        }).join('')}
+      </div>`).join('')}
     </div>`;
 }
 
