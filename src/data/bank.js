@@ -25,6 +25,7 @@ import iscElectro from './q-isc-electro.js';
 import iscRest from './q-isc-rest.js';
 import iscOrganicRest from './q-isc-organic-rest.js';
 import iscGaps from './q-isc-gaps.js';
+import { EXPLANATIONS } from './explanations.js';
 
 const RAW = {
   solutions, electro, kinetics, dfblock, coord, halo, alcohol, aldehydes, amines, bio,
@@ -103,6 +104,7 @@ export const BANK = KEY_ORDER.flatMap((unit) =>
     ...q,
     unit,
     tag: sourceTag(q.src),
+    e: EXPLANATIONS[q.id] || q.e || '',
   }))
 );
 

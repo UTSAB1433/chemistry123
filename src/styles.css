@@ -525,3 +525,25 @@ html[data-theme="dark"] .fhook { color: #fde68a; }
   background: var(--code-bg); border: 1px solid var(--line);
   font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--code-txt);
 }
+
+/* ---------- model answer blocks ---------- */
+.ma-head {
+  font-size: 15.5px; font-weight: 800; color: var(--txt); line-height: 1.5;
+  padding: 10px 12px; border-radius: 11px; margin-bottom: 10px;
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.verdict.ok .ma-head { background: rgba(15,157,99,.09); border-color: rgba(15,157,99,.28); color: var(--good); }
+.ma-why { font-size: 14px; line-height: 1.7; color: var(--muted); white-space: pre-wrap; }
+.ma-more { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.ma-more summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 720; color: var(--brand);
+  list-style: none; display: flex; align-items: center; gap: 6px;
+}
+.ma-more summary::-webkit-details-marker { display: none; }
+.ma-more summary::before { content: '\25B8'; font-size: 11px; transition: transform .15s; }
+.ma-more[open] summary::before { transform: rotate(90deg); }
+.ma-list { margin: 9px 0 0; padding-left: 20px; }
+.ma-list li { font-size: 13.2px; line-height: 1.65; color: var(--muted); margin-bottom: 5px; }
+.ma-list li b { color: var(--txt); }
+.ma-keys { columns: 2; column-gap: 18px; }
+@media (max-width: 560px) { .ma-keys { columns: 1; } }

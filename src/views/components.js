@@ -37,6 +37,32 @@ export function ring(pct, color = '#7c5cff', size = 54) {
 
 export const LETTERS = ['A', 'B', 'C', 'D'];
 
+/** Full model answer for any question type: correct option, working, key points. */
+export function modelAnswerHtml(q) {
+  if (q.type === 'mcq') {
+    const correct = `${LETTERS[q.c]}) ${esc(q.o[q.c])}`;
+    const others = q.o
+      .map((o, i) => (i === q.c ? '' : `<li><b>${LETTERS[i]})</b> ${esc(o)}</li>`))
+      .join('');
+    return `
+      <div class="ma-head">${correct}</div>
+      <div class="ma-why">${esc(q.e || '')}</div>
+      <details class="ma-more"><summary>Why the other options are wrong</summary>
+        <ul class="ma-list">${others}</ul>
+      </details>`;
+  }
+  if (q.type === 'numeric') {
+    return `
+      <div class="ma-head">${esc(String(q.a))}${q.unit ? ' ' + esc(q.unit) : ''}</div>
+      <div class="ma-why">${esc(q.e || '')}</div>`;
+  }
+  const keys = (q.keys || []).map((k) => `<li>${esc(k)}</li>`).join('');
+  return `
+    <div class="ma-why">${esc(q.a || '')}</div>
+    ${keys ? `<details class="ma-more"><summary>Key points the checker looks for</summary>
+      <ul class="ma-list ma-keys">${keys}</ul></details>` : ''}`;
+}
+
 /* one live keyboard handler at a time */
 let keyHandler = null;
 export function clearKeys() {
@@ -115,7 +141,8 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   function lockUi() {
     answered = true;
     submit.disabled = true;
-    host.querySelector('#skip').disabled = true;
+    const row = submit.closest('.row');
+    if (row) row.style.display = 'none';
     const inp = zone.querySelector('input, textarea');
     if (inp) inp.disabled = true;
     if (q.type === 'mcq') {
@@ -129,8 +156,8 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
 
   function showModel() {
     fb.innerHTML = `<div class="verdict partial">
-      <div class="vh">📘 Model answer</div>
-      <div class="vb">${esc(q.type === 'numeric' ? (q.e || '') : q.a)}${q.type === 'numeric' && q.unit ? `\n\nValue: ${q.a} ${q.unit}` : ''}</div>
+      <div class="vh">📘 Model answer${q.type === 'mcq' ? ' & reason' : ''}</div>
+      <div class="vb">${modelAnswerHtml(q)}</div>
     </div>`;
   }
 
@@ -139,15 +166,15 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
     const cls = ok ? 'ok' : partial ? 'partial' : 'no';
     const icon = ok ? '✅' : partial ? '🟡' : '❌';
     const head = ok ? 'Correct' : partial ? 'Almost' : 'Not yet';
-    const model = esc(q.type === 'numeric' ? (q.e || '') : q.a);
+    const label = q.type === 'mcq' ? 'Model answer & reason' : q.type === 'numeric' ? 'Working & value' : 'Model answer';
     fb.innerHTML = `
       <div class="verdict ${cls}">
         <div class="vh">${icon} ${head}${q.type === 'text' && typeof score === 'number' ? ` · estimated ${score}%` : ''}</div>
         <div class="vb">${esc(note || '')}</div>
       </div>
       <div class="verdict ${ok ? 'ok' : 'partial'}">
-        <div class="vh">📘 ${q.type === 'numeric' ? 'Working & value' : 'Model answer'}</div>
-        <div class="vb">${model}${q.type === 'numeric' ? `\n\n→ ${q.a}${q.unit ? ' ' + esc(q.unit) : ''}` : ''}</div>
+        <div class="vh">📘 ${label}</div>
+        <div class="vb">${modelAnswerHtml(q)}</div>
       </div>
       ${ok ? '' : `<div class="row" style="margin-top:14px">
         <button class="btn big primary" id="next">Got it → next</button>
