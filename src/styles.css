@@ -492,3 +492,19 @@ html[data-theme="dark"] .fhook { color: #fde68a; }
 }
 .tabs2 button.on { background: var(--bg); color: var(--txt); box-shadow: var(--shadow-sm); }
 .err-msg { color: var(--bad); font-size: 13px; font-weight: 620; margin-top: 10px; }
+
+/* ---------- contents / section headers ---------- */
+.secbar { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; flex-wrap: wrap; }
+.secbar:first-of-type { margin-top: 18px; }
+.seckey {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid; font-size: 10.5px; font-weight: 820; letter-spacing: .09em;
+}
+.secname { font-size: 14px; font-weight: 780; letter-spacing: -.01em; color: var(--txt); }
+.secline { flex: 1; height: 1px; background: var(--line); min-width: 20px; }
+.unit-no {
+  width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 11px; border: 1px solid; font-weight: 850; font-size: 14px;
+  font-family: var(--mono);
+}
+.unit-card .bar { margin-top: 2px; }
