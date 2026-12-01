@@ -10,7 +10,8 @@
     "test:dom": "node tests/dom.test.mjs && node tests/dom-perfect.test.mjs",
     "build": "node scripts/build-single.mjs",
     "test:standalone": "node tests/standalone.test.mjs",
-    "test:all": "npm test && npm run test:dom && npm run test:standalone"
+    "test:all": "npm test && npm run test:serve && npm run test:dom && npm run test:standalone",
+    "test:serve": "node tests/serve.test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
