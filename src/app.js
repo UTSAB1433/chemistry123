@@ -124,6 +124,7 @@ function viewHome() {
         <div class="row" style="margin-top:6px">
           <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill</button>
           <button class="btn big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
+          <button class="btn ghost big" data-act="share">🔗 Share with friends</button>
         </div>
       </div>
       <div class="card" style="min-width:220px;text-align:center;padding:26px">
@@ -233,8 +234,31 @@ function planCard(weak, s) {
   </div>`;
 }
 
+async function shareApp() {
+  const url = location.href.split('#')[0];
+  const data = {
+    title: 'CHEM 100 — ISC XII Chemistry board prep',
+    text: '171 questions across all nine chapters, adaptive drilling, and a Gauntlet that resets the run on one miss.',
+    url,
+  };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    await navigator.clipboard.writeText(url);
+    toast('Link copied — paste it in your group chat.', 2400);
+  } catch {
+    // clipboard blocked (http, permissions) — show it instead of failing silently
+    showModal(`<h2 style="margin-bottom:8px">Share the link</h2>
+      <p style="font-size:13.5px">Copy this and send it to whoever needs it. Their progress is saved separately on their own device.</p>
+      <input class="inp" value="${esc(url)}" readonly onclick="this.select()" style="font-family:var(--mono);font-size:13px" />
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="okshare">Got it</button></div>`);
+    document.getElementById('okshare').onclick = closeModal;
+  }
+}
+
 function wireHome() {
   if (route.name !== 'home') return;
+  const sh = document.querySelector('[data-act="share"]');
+  if (sh) sh.onclick = shareApp;
   document.querySelectorAll('[data-act="plan-unit"]').forEach((b) => {
     b.onclick = () => startUnitRun(b.dataset.unit);
   });
