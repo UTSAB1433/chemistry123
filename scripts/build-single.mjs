@@ -11,9 +11,11 @@ const MARK = `data:image/webp;base64,${markB64}`;
 // Firebase web API key: put it in firebase.json at the repo root and it gets baked
 // into the build. A Firebase *web* key is public by design — it only names the project.
 let firebaseKey = process.env.FIREBASE_API_KEY || '';
+let firebaseDb = '';
 try {
   const cfg = JSON.parse(await readFile('firebase.json', 'utf8'));
   if (cfg && cfg.apiKey) firebaseKey = cfg.apiKey;
+  if (cfg && cfg.databaseURL) firebaseDb = cfg.databaseURL;
 } catch { /* no config file — the app will offer a one-field setup instead */ }
 
 const js = await build({
@@ -62,7 +64,8 @@ const html = `<!DOCTYPE html>
 <div id="toast" class="toast" aria-live="polite"></div>
 <script>window.__LOGO__ = ${JSON.stringify(LOGO)};
   window.__MARK__ = ${JSON.stringify(MARK)};
-  window.__FIREBASE_KEY__ = ${JSON.stringify(firebaseKey)};</script>
+  window.__FIREBASE_KEY__ = ${JSON.stringify(firebaseKey)};
+  window.__FIREBASE_DB__ = ${JSON.stringify(firebaseDb)};</script>
 <script>${code}</script>
 </body>
 </html>

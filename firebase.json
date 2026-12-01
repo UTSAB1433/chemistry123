@@ -1,0 +1,10 @@
+{
+  "_comment": "Firebase web config for project chemistry-d21ac. A Firebase web API key is public by design; access is enforced by Realtime Database rules and the authorised-domain list.",
+  "apiKey": "AIzaSyCizfVwc6R9ueFZswq5Yvd0-Haaifh49fU",
+  "authDomain": "chemistry-d21ac.firebaseapp.com",
+  "databaseURL": "https://chemistry-d21ac-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "chemistry-d21ac",
+  "storageBucket": "chemistry-d21ac.firebasestorage.app",
+  "messagingSenderId": "834662471645",
+  "appId": "1:834662471645:web:1926e439acd77272268834"
+}
