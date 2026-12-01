@@ -28,9 +28,11 @@ const ck = (c, m) => { out.push((c ? '  ok  ' : '  FAIL ') + m); if (!c) errors.
 ck(!!$('#view'), 'app booted from file:// with no server');
 ck($$('.navrow [data-nav]').length === 6, 'nav rendered');
 ck(!!$('.topbar .brand[data-nav]'), 'brand logo links home');
-ck(d.body.textContent.includes('nine chapters') || d.body.textContent.includes('Syllabus mastery'), 'home content rendered');
+ck(d.body.textContent.includes('ten chapters') || d.body.textContent.includes('Syllabus mastery'), 'home content rendered');
+ck(!!d.getElementById('wm'), 'AllChemist watermark present offline');
+ck(d.documentElement.getAttribute('data-theme') === 'light', 'white theme offline');
 ck($$('[data-act="open-unit"]').length === 10, 'ten chapter cards');
-ck(d.body.textContent.includes('267'), 'question count surfaced');
+ck(d.body.textContent.includes('488'), 'question count surfaced');
 ck(!!$('.brand img'), 'AllChemist logo in topbar');
 ck($$('img[alt="AllChemist"]').length >= 2, 'logo also in footer/hero');
 

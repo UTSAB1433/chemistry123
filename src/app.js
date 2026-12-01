@@ -5,9 +5,15 @@ import { grade } from './engine/grade.js';
 import {
   state, save, resetAll, record, mastery, unitMastery, overallMastery, weakUnits,
   unresolvedCount, pick, shuffled, stats, logRun, lifetimeMistakes, rec,
+  snapshotState, mergeState,
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
+import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
+import {
+  cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
+  restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
+} from './engine/cloud.js';
 
 const app = document.getElementById('app');
 const root = () => document.getElementById('view');
@@ -15,9 +21,12 @@ const root = () => document.getElementById('view');
 // The AllChemist logo is inlined as a base64 data URI by the build (window.__LOGO__),
 // so it renders even when the page is opened from file:// with no network.
 const LOGO_SRC = (typeof window !== 'undefined' && window.__LOGO__) || '';
-function logoImg(size = 40, cls = '') {
-  if (!LOGO_SRC) return '';
-  return `<img src="${LOGO_SRC}" alt="AllChemist" class="${cls}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:9px;background:#fff;flex:0 0 auto" />`;
+function logoImg(size = 40, cls = '', compact = false) {
+  const src = compact
+    ? ((typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC)
+    : LOGO_SRC;
+  if (!src) return '';
+  return `<img src="${src}" alt="AllChemist" class="${cls}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;flex:0 0 auto" />`;
 }
 
 const route = { name: 'home', unit: null, session: null };
@@ -35,11 +44,16 @@ const NAV = [
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand" data-nav="home" style="cursor:pointer">
-        ${logoImg(30, 'brand-logo')}
-        <span>CHEM&nbsp;100 <small>AllChemist · ISC XII Board Prep</small></span>
+      <div class="brand" data-nav="home" style="cursor:pointer" title="AllChemist · CHEM 100">
+        ${logoImg(34, '', true)}
+        <span>
+          <span class="bname">CHEM 100</span>
+          <small>AllChemist · ISC XII</small>
+        </span>
       </div>
       <div class="spacer"></div>
+      ${accountChip()}
+      <button class="iconbtn" id="theme-toggle" title="${ui.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}" aria-label="Toggle dark mode">${ui.theme === 'dark' ? '\u2600\ufe0f' : '\u{1F319}'}</button>
       <nav class="navrow">
         ${NAV.map(([k, l]) => {
           const badge = k === 'mistakes' ? lifetimeMistakes().length : 0;
@@ -50,14 +64,29 @@ function shell(inner) {
     </header>
     <main class="shell" id="view">${inner}</main>
     <footer class="foot">
-      ${logoImg(34, 'foot-logo')}
+      ${logoImg(38, '', true)}
       <div style="flex:1;min-width:180px">
         <div style="font-size:13px;font-weight:700;color:var(--txt)">AllChemist — Science Behind Success</div>
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by sir. This trainer is built directly from them.</div>
       </div>
-      <div class="tiny" style="text-align:right">CHEM 100 · ${BANK.length} questions · ISC 2027 syllabus</div>
+      <div class="row" style="gap:6px">
+        <button class="iconbtn" id="wm-toggle" title="Toggle the AllChemist watermark" aria-label="Toggle watermark">${ui.watermark ? '\u{1F441}\ufe0f' : '\u{1F576}\ufe0f'}</button>
+        <span class="tiny">${BANK.length} questions · ISC 2027 syllabus</span>
+      </div>
     </footer>
   `;
+}
+
+function accountChip() {
+  if (!cloud.uid) {
+    return `<button class="iconbtn" id="acct-btn" title="Sign in to sync progress" aria-label="Account">\u{1F464}</button>`;
+  }
+  const initial = (cloud.name || cloud.email || '?').trim().charAt(0).toUpperCase();
+  const dot = cloud.status === 'live' ? 'live' : cloud.status === 'err' ? 'err' : cloud.status === 'syncing' ? 'sync' : '';
+  return `<button class="acct" id="acct-btn" title="${esc(cloud.email || '')} — click for account" style="background:transparent;border:0;cursor:pointer;color:var(--txt)">
+    <span class="avatar">${esc(initial)}</span>
+    <span class="sync-dot ${dot}"></span>
+  </button>`;
 }
 
 function gauntletActive() {
@@ -94,12 +123,14 @@ function render() {
   else if (route.name === 'mistakes') html = viewMistakes();
   else if (route.name === 'formulas') html = viewFormulas();
   else if (route.name === 'exam') html = viewExam();
+  else if (route.name === 'auth') html = viewAuth();
   else if (route.name === 'run') html = viewRun();
   else html = viewHome();
 
   clearKeys();
   app.innerHTML = shell(html);
   wireNav();
+  wireChrome();
   afterRender();
   if (route.name === 'home') wireHome();
   else if (route.name === 'practice') wirePractice();
@@ -108,6 +139,7 @@ function render() {
   else if (route.name === 'mistakes') wireMistakes();
   else if (route.name === 'exam') wireExam();
   else if (route.name === 'formulas') wireFormulas();
+  else if (route.name === 'auth') wireAuth();
 }
 
 function afterRender() {
@@ -118,6 +150,21 @@ function afterRender() {
   document.querySelectorAll('[data-act="open-unit"]').forEach((el) => {
     el.onclick = () => { route.name = 'practice'; route.unit = el.dataset.unit; render(); window.scrollTo({top:0,behavior:'smooth'}); };
   });
+  const srcKey = document.getElementById('src-key');
+  if (srcKey) srcKey.onclick = () => {
+    const counts = {};
+    BANK.forEach((q) => { counts[q.tag] = (counts[q.tag] || 0) + 1; });
+    const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    showModal(`<h2 style="margin-bottom:6px">Where every question comes from</h2>
+      <p style="font-size:13px">Each question carries its paper's badge. Years are the year the paper was set.</p>
+      <div style="max-height:50vh;overflow:auto;margin-top:8px">
+        ${rows.map(([tag, n]) => `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
+          <span class="chip src">${esc(tag)}</span><b style="font-size:13px">${n}</b>
+        </div>`).join('')}
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:16px" id="src-close">Got it</button>`);
+    document.getElementById('src-close').onclick = closeModal;
+  };
   const reset = document.getElementById('reset-all');
   if (reset) reset.onclick = () => {
     if (confirm('Erase all progress, mastery and mistake history? This cannot be undone.')) {
@@ -185,7 +232,13 @@ function viewHome() {
 
   ${planCard(weak, s)}
 
-  <h2 style="margin:26px 0 4px">The ten chapters</h2>
+  <div class="row" style="margin:26px 0 4px;justify-content:space-between">
+    <div>
+      <h2 style="margin:0">The ten chapters</h2>
+      <div class="tiny" style="margin-top:4px">${BANK.length} questions · ${BANK.filter((q) => q.type === 'mcq').length} MCQ · ${BANK.filter((q) => q.type === 'numeric').length} numerical · ${BANK.filter((q) => q.type === 'text').length} written</div>
+    </div>
+    <button class="btn ghost" id="src-key" style="font-size:12.5px;padding:8px 12px">Where the questions come from</button>
+  </div>
   <p style="font-size:13.5px">Ordered by what your notes say matters most. Bars = your mastery, not how much you've read.</p>
   <div class="grid g3">
     ${UNITS.map((u) => {
@@ -325,7 +378,7 @@ function viewPractice() {
             </div>
             <div style="font-size:13.5px;line-height:1.5;color:var(--muted)">${esc(q.q.slice(0, 130))}${q.q.length > 130 ? '…' : ''}</div>
             <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--brand-2);font-weight:700">Show answer</summary>
-              <div style="font-size:13px;margin-top:8px;color:#cbd5e1;line-height:1.6">${esc(q.type === 'numeric' ? q.e : q.a)}</div>
+              <div style="font-size:13px;margin-top:8px;color:var(--muted);line-height:1.6">${esc(q.type === 'numeric' ? q.e : q.a)}</div>
             </details>
           </div>`;
         }).join('')}
@@ -430,7 +483,7 @@ function viewRunSummary(s) {
         ${s.mistakes.map((id) => {
           const q = _byId[id];
           return `<div class="mistake"><div class="mnum">${esc(q.unit)}</div><div>
-            <div style="font-size:13.5px;color:#dbe3f5;line-height:1.5">${esc(q.q)}</div>
+            <div style="font-size:13.5px;color:var(--txt);line-height:1.5">${esc(q.q)}</div>
             <div style="font-size:12.5px;color:var(--good);margin-top:8px">✓ ${esc(q.type === 'numeric' ? q.e : q.a)}</div>
           </div></div>`;
         }).join('')}
@@ -481,7 +534,7 @@ function viewGauntlet() {
     <div style="max-width:720px;margin:0 auto;text-align:center;padding-top:20px">
       <div style="font-size:54px">🔥</div>
       <h1 style="font-size:38px">The Gauntlet</h1>
-      <p style="max-width:560px;margin:0 auto 8px">A clean sweep of every chapter. There are no lives and no partial credit: <b style="color:#fecdd3">one wrong answer resets the entire run</b>. You finish when you've gone the whole way without a single miss.</p>
+      <p style="max-width:560px;margin:0 auto 8px">A clean sweep of every chapter. There are no lives and no partial credit: <b style="color:var(--bad)">one wrong answer resets the entire run</b>. You finish when you've gone the whole way without a single miss.</p>
       <p class="tiny">clears: ${g.clears} · best run: ${g.best} · attempts: ${g.attempts}</p>
 
       <div class="grid g2" style="margin-top:28px;text-align:left">
@@ -553,8 +606,8 @@ function viewGauntletRun(s) {
           <div class="lives">${s.ids.map((_, k) => `<div class="life ${k < s.i ? 'dead' : ''}"></div>`).join('')}</div>
         </div>
       </div>
-      <div class="card" style="border-color:rgba(251,113,133,.3);background:linear-gradient(180deg,rgba(251,113,133,.08),rgba(255,255,255,.045));padding:26px" id="ghost">
-        <div class="tiny" style="color:#fda4af;margin-bottom:14px">one miss ends the run</div>
+      <div class="card" style="border-color:rgba(225,29,72,.28);background:linear-gradient(180deg,rgba(225,29,72,.06),var(--panel));padding:26px" id="ghost">
+        <div class="tiny" style="color:var(--bad);margin-bottom:14px">one miss ends the run</div>
         <div id="gq"></div>
       </div>
       <p class="dim-lock" style="text-align:center;margin-top:16px">Furthest you've reached: ${s.furthest}/${s.ids.length}</p>
@@ -637,7 +690,7 @@ function wireGauntletRun() {
     showModal(`
       <h2 style="margin-bottom:8px">Walk away?</h2>
       <p style="font-size:13.5px">You're ${s.ids.length - s.i} questions from a clean run. Your furthest attempt was <b>${furthest}/${s.ids.length}</b>.</p>
-      <p style="font-size:13px;color:#fda4af">The Gauntlet only counts when it's flawless — leaving just resets the streak.</p>
+      <p style="font-size:13px;color:var(--bad)">The Gauntlet only counts when it's flawless — leaving just resets the streak.</p>
       <div class="row" style="margin-top:18px">
         <button class="btn primary" id="stay">Keep going</button>
         <button class="btn ghost" id="leave">Walk away anyway</button>
@@ -680,9 +733,9 @@ function viewMistakes() {
               <span class="chip">${esc(q.t)}</span>
               ${r.streak >= 2 ? '<span class="chip good">now locked</span>' : ''}
             </div>
-            <div style="font-size:14px;color:#dbe3f5;line-height:1.55">${esc(q.q)}</div>
+            <div style="font-size:14px;color:var(--txt);line-height:1.55">${esc(q.q)}</div>
             <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--brand-2);font-weight:700">Fix it — show the answer</summary>
-              <div style="font-size:13.5px;margin-top:8px;color:#cbd5e1;line-height:1.65">${esc(q.type === 'numeric' ? q.e : q.a)}</div>
+              <div style="font-size:13.5px;margin-top:8px;color:var(--muted);line-height:1.65">${esc(q.type === 'numeric' ? q.e : q.a)}</div>
             </details>
           </div>
         </div>`;
@@ -984,7 +1037,7 @@ function viewExamResult(s) {
             <span class="chip">${esc(unitOf(q.unit).name)}</span>
             <span class="chip ${r.partial ? 'warn' : 'bad'}">${r.partial ? 'partial' : 'wrong'}</span>
           </div>
-          <div style="font-size:14px;color:#dbe3f5;line-height:1.55">${esc(q.q)}</div>
+          <div style="font-size:14px;color:var(--txt);line-height:1.55">${esc(q.q)}</div>
           <div style="font-size:13px;color:var(--good);margin-top:8px;line-height:1.6">✓ ${esc(q.type === 'numeric' ? q.e : q.a)}</div>
         </div></div>`;
       }).join('')}` : `<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">✨</div><h2>Not a single miss</h2><p>Now go clear the Gauntlet so nobody can say it was luck.</p></div>`}
@@ -1041,4 +1094,198 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 
+/* ---------------------------------------------------------------- watermark */
+function mountWatermark() {
+  if (document.getElementById('wm')) return;
+  const wm = document.createElement('div');
+  wm.id = 'wm';
+  wm.setAttribute('aria-hidden', 'true');
+  if (!LOGO_SRC) return;
+  const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
+  const tile = `<img src="${src}" alt="" />`;
+  wm.innerHTML = `<div class="wm-grid">${tile.repeat(9)}</div>`;
+  document.body.insertBefore(wm, document.getElementById('app'));
+}
+
+/* ---------------------------------------------------------------- account */
+let cloudHooked = false;
+let syncTimer = null;
+
+function hookCloud() {
+  if (cloudHooked) return;
+  cloudHooked = true;
+  onCloud(() => render());
+  // Push after activity, debounced, whenever somebody is signed in.
+  window.addEventListener('chem100:activity', () => {
+    if (!cloud.uid) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { pushProgress(snapshotState()); }, 2500);
+  });
+  if (cloud.uid && !hookCloud._timer) {
+    hookCloud._timer = setInterval(() => {
+      if (cloud.uid && !document.hidden) pushProgress(snapshotState());
+    }, 120000);
+    if (hookCloud._timer.unref) hookCloud._timer.unref();
+  }
+}
+
+async function bootCloud() {
+  hookCloud();
+  const acct = rememberedAccount();
+  if (!acct && !ui.forceAuth) return;
+  const restored = await restoreSession();
+  if (!restored) return;
+  // pull the cloud copy and merge whatever the user did elsewhere
+  const remote = await pullProgress();
+  if (remote) {
+    mergeState(remote);
+    toast('Progress restored from your account.');
+  } else {
+    pushProgress(snapshotState());
+    pushProfile();
+  }
+  render();
+}
+
+/* ---------------------------------------------------------------- auth view */
+const authForm = { mode: 'login', email: '', name: '', busy: false, err: '' };
+
+function viewAuth() {
+  const isSignup = authForm.mode === 'signup';
+  const acct = rememberedAccount();
+  if (acct && !cloud.uid) {
+    return `
+      <div class="authwrap">
+        <div class="card" style="text-align:center">
+          ${logoImg(64)}
+          <h2 style="margin:14px 0 4px">Welcome back</h2>
+          <p style="font-size:13.5px">Signed in on this device as <b>${esc(acct.email)}</b>.</p>
+          <button class="btn primary big" style="width:100%" id="auth-continue">Continue</button>
+          <button class="btn ghost" style="width:100%;margin-top:10px" id="auth-switch">Use a different account</button>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="authwrap">
+      <div class="card">
+        <div style="text-align:center;margin-bottom:16px">
+          ${logoImg(56)}
+          <h2 style="margin:12px 0 2px">${isSignup ? 'Create your account' : 'Log in'}</h2>
+          <p style="font-size:13px;margin:0">Your progress lives on Firebase, so every phone and laptop you use keeps the same record.</p>
+        </div>
+        <div class="tabs2">
+          <button data-mode="login" class="${isSignup ? '' : 'on'}">Log in</button>
+          <button data-mode="signup" class="${isSignup ? 'on' : ''}">Sign up</button>
+        </div>
+        ${isSignup ? `<label class="tiny" for="a-name">Name</label>
+        <input class="inp" id="a-name" placeholder="Your name" autocomplete="name" value="${esc(authForm.name)}" style="margin:6px 0 12px" />` : ''}
+        <label class="tiny" for="a-email">Email</label>
+        <input class="inp" id="a-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(authForm.email)}" style="margin:6px 0 12px" />
+        <label class="tiny" for="a-pass">Password</label>
+        <input class="inp" id="a-pass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="at least 6 characters" style="margin:6px 0 16px" />
+        ${authForm.err ? `<div class="err-msg">${esc(authForm.err)}</div>` : ''}
+        <button class="btn primary big" style="width:100%" id="a-go" ${authForm.busy ? 'disabled' : ''}>${authForm.busy ? 'Working…' : isSignup ? 'Create account' : 'Log in'}</button>
+        <p class="tiny" style="margin-top:14px;text-align:center;text-transform:none;letter-spacing:0">Once you log in, this device stays logged in — you will not be asked again.</p>
+      </div>
+    </div>`;
+}
+
+function wireAuth() {
+  if (route.name !== 'auth') return;
+  document.querySelectorAll('[data-mode]').forEach((b) => {
+    b.onclick = () => { authForm.mode = b.dataset.mode; authForm.err = ''; render(); };
+  });
+  const cont = document.getElementById('auth-continue');
+  if (cont) cont.onclick = async () => {
+    cont.disabled = true;
+    const ok = await restoreSession();
+    if (ok) { const r = await pullProgress(); if (r) mergeState(r); toast('Welcome back.'); go('home'); }
+    else { forgetAccount(); render(); }
+  };
+  const sw = document.getElementById('auth-switch');
+  if (sw) sw.onclick = () => { forgetAccount(); signOutLocal(); render(); };
+  const goBtn = document.getElementById('a-go');
+  if (!goBtn) return;
+  const submit = async () => {
+    const email = (document.getElementById('a-email').value || '').trim();
+    const pass = document.getElementById('a-pass').value || '';
+    const nm = document.getElementById('a-name')?.value?.trim() || '';
+    authForm.email = email; authForm.name = nm; authForm.err = '';
+    if (!email || !pass) { authForm.err = 'Email and password are required.'; render(); return; }
+    authForm.busy = true; render();
+    try {
+      if (authForm.mode === 'signup') await signUp(email, pass, nm);
+      else await signIn(email, pass);
+      authForm.busy = false;
+      const remote = await pullProgress();
+      if (remote) { mergeState(remote); toast('Progress synced from your account.'); }
+      else { await pushProgress(snapshotState()); await pushProfile(); }
+      render();
+      go('home');
+    } catch (e) {
+      authForm.busy = false;
+      authForm.err = friendlyAuthError(e);
+      render();
+    }
+  };
+  goBtn.onclick = submit;
+  document.getElementById('a-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+}
+
+function openAccountModal() {
+  if (!cloud.uid) { go('auth'); return; }
+  const st = cloud.status === 'live' ? 'Synced' : cloud.status === 'err' ? 'Sync error' : cloud.status === 'syncing' ? 'Syncing…' : 'Ready';
+  showModal(`<h2 style="margin-bottom:4px">Your account</h2>
+    <p style="font-size:13px;margin-bottom:14px">${esc(cloud.email || '')}</p>
+    <div class="row" style="gap:8px;margin-bottom:14px">
+      <span class="sync-dot ${cloud.status === 'live' ? 'live' : cloud.status === 'err' ? 'err' : ''}"></span>
+      <span style="font-size:13px;color:var(--muted)">${st}${cloud.lastSync ? ` · ${new Date(cloud.lastSync).toLocaleTimeString()}` : ''}</span>
+    </div>
+    ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>` : ''}
+    <button class="btn primary" style="width:100%" id="acct-sync">Sync now</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-out">Log out of this device</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-close">Close</button>`);
+  document.getElementById('acct-close').onclick = closeModal;
+  document.getElementById('acct-sync').onclick = async () => {
+    closeModal();
+    toast('Syncing…');
+    const okPush = await pushProgress(snapshotState());
+    const remote = await pullProgress();
+    if (remote) mergeState(remote);
+    render();
+    toast(okPush ? 'Synced.' : cloud.error || 'Could not reach Firebase.');
+  };
+  document.getElementById('acct-out').onclick = () => {
+    signOutLocal();
+    forgetAccount();
+    closeModal();
+    toast('Logged out of this device.');
+    render();
+  };
+}
+
+/* ---------------------------------------------------------------- global wiring */
+function wireChrome() {
+  const t = document.getElementById('theme-toggle');
+  if (t) t.onclick = () => {
+    const next = toggleTheme();
+    toast(next === 'dark' ? 'Dark mode on 🌙' : 'Light mode on ☀️', 1300);
+    render();
+  };
+  const w = document.getElementById('wm-toggle');
+  if (w) w.onclick = () => {
+    const on = toggleWatermark();
+    toast(on ? 'Watermark visible' : 'Watermark hidden', 1300);
+    render();
+  };
+  const a = document.getElementById('acct-btn');
+  if (a) a.onclick = openAccountModal;
+}
+
+/* ---------------------------------------------------------------- start */
+initUi();
+mountWatermark();
+wireScreenshotGuard();
 render();
+wireChrome();
+bootCloud();
