@@ -13,7 +13,7 @@ import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
   restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
-  hasApiKey, saveApiKey, loadApiKey,
+  hasApiKey, saveApiKey, loadApiKey, runSelfCheck,
 } from './engine/cloud.js';
 
 const app = document.getElementById('app');
@@ -1319,6 +1319,8 @@ function openSignedInModal() {
     </div>
     ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>` : ''}
     <button class="btn primary" style="width:100%" id="acct-sync">Sync now</button>
+    <button class="btn" style="width:100%;margin-top:8px" id="acct-check">Run setup check</button>
+    <div id="acct-report" style="margin-top:10px"></div>
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-out">Log out of this device</button>
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-key">Account / API key setup</button>
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-close">Close</button>`);
@@ -1334,6 +1336,16 @@ function openSignedInModal() {
   };
   const keyBtn = document.getElementById('acct-key');
   if (keyBtn) keyBtn.onclick = () => { closeModal(); go('auth'); };
+  const chk = document.getElementById('acct-check');
+  if (chk) chk.onclick = async () => {
+    const host = document.getElementById('acct-report');
+    if (host) host.innerHTML = '<div class="tiny" style="text-transform:none;letter-spacing:0">Checking…</div>';
+    const r = await runSelfCheck();
+    const pill = (ok, label) => `<span class="chip ${ok ? 'good' : 'bad'}" style="margin-right:6px">${ok ? '\u2713' : '\u2717'} ${label}</span>`;
+    if (host) host.innerHTML = `<div style="line-height:2">${pill(r.key, 'API key')}${pill(r.auth, 'Sign-in')}${pill(r.database, 'Database')}</div>
+      <div style="font-size:12.5px;margin-top:6px;color:var(--muted)">${esc(r.message)}</div>`;
+    render();
+  };
   document.getElementById('acct-out').onclick = () => {
     signOutLocal();
     forgetAccount();

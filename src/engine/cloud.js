@@ -292,3 +292,41 @@ export function deviceId() {
 }
 
 export { friendly as friendlyAuthError };
+
+/* ------------------------------------------------------------------ diagnostics */
+/** One small authenticated write+read to prove auth + rules + database URL all work. */
+export async function runSelfCheck() {
+  const report = { key: false, auth: false, database: false, message: '' };
+  report.key = hasApiKey();
+  if (!cloud.uid && !cloud.refreshToken) {
+    report.message = 'Log in first, then run the check.';
+    return report;
+  }
+  try {
+    const token = await ensureToken();
+    report.auth = Boolean(token);
+  } catch (e) {
+    report.message = friendly(e);
+    return report;
+  }
+  try {
+    const stamp = { at: Date.now(), probe: true };
+    await api(dbUrl(`users/${cloud.uid}/health`), {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${cloud.idToken}` },
+      body: JSON.stringify(stamp),
+    });
+    const back = await api(dbUrl(`users/${cloud.uid}/health`), {
+      headers: { Authorization: `Bearer ${cloud.idToken}` },
+    });
+    report.database = Boolean(back && back.probe);
+    report.message = report.database
+      ? 'Auth and database are both working \u2014 progress will sync across devices.'
+      : 'Database write succeeded but the read did not come back.';
+    setStatus('live');
+  } catch (e) {
+    report.message = friendly(e);
+    setStatus('err', friendly(e));
+  }
+  return report;
+}
