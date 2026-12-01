@@ -13,6 +13,7 @@ import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
   restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
+  hasApiKey, saveApiKey, loadApiKey,
 } from './engine/cloud.js';
 
 const app = document.getElementById('app');
@@ -1146,10 +1147,11 @@ async function bootCloud() {
 }
 
 /* ---------------------------------------------------------------- auth view */
-const authForm = { mode: 'login', email: '', name: '', busy: false, err: '' };
+const authForm = { mode: 'login', email: '', name: '', busy: false, err: '', forceKey: false, key: '' };
 
 function viewAuth() {
   const isSignup = authForm.mode === 'signup';
+  if (!hasApiKey() || authForm.forceKey) return viewKeySetup();
   const acct = rememberedAccount();
   if (acct && !cloud.uid) {
     return `
@@ -1181,15 +1183,83 @@ function viewAuth() {
         <input class="inp" id="a-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(authForm.email)}" style="margin:6px 0 12px" />
         <label class="tiny" for="a-pass">Password</label>
         <input class="inp" id="a-pass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="at least 6 characters" style="margin:6px 0 16px" />
-        ${authForm.err ? `<div class="err-msg">${esc(authForm.err)}</div>` : ''}
-        <button class="btn primary big" style="width:100%" id="a-go" ${authForm.busy ? 'disabled' : ''}>${authForm.busy ? 'Working…' : isSignup ? 'Create account' : 'Log in'}</button>
+        ${authForm.err ? `<div class="err-msg" id="a-err">${esc(authForm.err)}</div>
+          ${/api key|referrer|Firebase denied/i.test(authForm.err) ? '<button class="btn ghost" style="margin-top:10px;width:100%" id="a-fixkey">Fix the Firebase key</button>' : ''}` : ''}
+        <button class="btn primary big" style="width:100%;margin-top:8px" id="a-go" ${authForm.busy ? 'disabled' : ''}>${authForm.busy ? 'Working…' : isSignup ? 'Create account' : 'Log in'}</button>
         <p class="tiny" style="margin-top:14px;text-align:center;text-transform:none;letter-spacing:0">Once you log in, this device stays logged in — you will not be asked again.</p>
       </div>
     </div>`;
 }
 
+function viewKeySetup() {
+  return `
+    <div class="authwrap">
+      <div class="card">
+        <div style="text-align:center;margin-bottom:14px">
+          ${logoImg(52)}
+          <h2 style="margin:12px 0 2px">One-time setup</h2>
+          <p style="font-size:13px;margin:0">Accounts need your Firebase project’s <b>Web API key</b>. Paste it once and this device remembers it — sign-up works straight away.</p>
+        </div>
+        <label class="tiny" for="k-key">Web API key</label>
+        <input class="inp" id="k-key" placeholder="AIzaSy…" autocomplete="off" spellcheck="false" style="margin:6px 0 12px;font-family:var(--mono);font-size:13px" />
+        ${authForm.err ? `<div class="err-msg">${esc(authForm.err)}</div>` : ''}
+        <button class="btn primary big" style="width:100%" id="k-save">Save & continue</button>
+        <div class="setup-help">
+          <b>Where to find it (30 seconds)</b>
+          <ol>
+            <li>Open <span class="mono">console.firebase.google.com</span> → project <b>chemistry-d21ac</b></li>
+            <li>Gear icon → <b>Project settings</b> → scroll to <b>Your apps</b> → <b>Web API Key</b></li>
+            <li>Copy the value that starts with <span class="mono">AIza</span> and paste it above</li>
+          </ol>
+          <b>Then switch the two services on</b>
+          <ol>
+            <li><b>Authentication → Sign-in method → Email/Password → Enable</b></li>
+            <li><b>Realtime Database → Rules</b> → paste:
+              <pre class="codeblk">{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null &amp;&amp; auth.uid === $uid",
+        ".write": "auth != null &amp;&amp; auth.uid === $uid"
+      }
+    }
+  }
+}</pre>
+            </li>
+          </ol>
+          <p class="tiny" style="text-transform:none;letter-spacing:0;margin:8px 0 0">This key is public by design — it only names the project. Your data is protected by the rules above.</p>
+        </div>
+        <button class="btn ghost" style="width:100%;margin-top:12px" id="k-back">Back</button>
+      </div>
+    </div>`;
+}
+
+function wireKeySetup() {
+  const save = document.getElementById('k-save');
+  if (!save) return;
+  const finish = () => {
+    try {
+      saveApiKey(document.getElementById('k-key').value);
+      authForm.err = '';
+      authForm.forceKey = false;
+      authForm.key = '';
+      toast('Key saved — you can sign up now.');
+      render();
+    } catch (e) {
+      authForm.err = e.message; render();
+    }
+  };
+  save.onclick = finish;
+  document.getElementById('k-key').addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(); });
+  const back = document.getElementById('k-back');
+  if (back) back.onclick = () => { authForm.err = ''; authForm.forceKey = false; go('home'); };
+  const inp = document.getElementById('k-key');
+  if (inp) setTimeout(() => inp.focus(), 60);
+}
+
 function wireAuth() {
   if (route.name !== 'auth') return;
+  if (!hasApiKey()) return wireKeySetup();
   document.querySelectorAll('[data-mode]').forEach((b) => {
     b.onclick = () => { authForm.mode = b.dataset.mode; authForm.err = ''; render(); };
   });
@@ -1202,6 +1272,10 @@ function wireAuth() {
   };
   const sw = document.getElementById('auth-switch');
   if (sw) sw.onclick = () => { forgetAccount(); signOutLocal(); render(); };
+  const fix = document.getElementById('a-fixkey');
+  if (fix) fix.onclick = () => { authForm.forceKey = true; authForm.err = ''; render(); };
+  const errEl = document.getElementById('a-err');
+  if (errEl && errEl.scrollIntoView) setTimeout(() => errEl.scrollIntoView({ block: 'center', behavior: 'smooth' }), 40);
   const goBtn = document.getElementById('a-go');
   if (!goBtn) return;
   const submit = async () => {
@@ -1232,6 +1306,10 @@ function wireAuth() {
 
 function openAccountModal() {
   if (!cloud.uid) { go('auth'); return; }
+  return openSignedInModal();
+}
+
+function openSignedInModal() {
   const st = cloud.status === 'live' ? 'Synced' : cloud.status === 'err' ? 'Sync error' : cloud.status === 'syncing' ? 'Syncing…' : 'Ready';
   showModal(`<h2 style="margin-bottom:4px">Your account</h2>
     <p style="font-size:13px;margin-bottom:14px">${esc(cloud.email || '')}</p>
@@ -1242,6 +1320,7 @@ function openAccountModal() {
     ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>` : ''}
     <button class="btn primary" style="width:100%" id="acct-sync">Sync now</button>
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-out">Log out of this device</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-key">Account / API key setup</button>
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-close">Close</button>`);
   document.getElementById('acct-close').onclick = closeModal;
   document.getElementById('acct-sync').onclick = async () => {
@@ -1253,6 +1332,8 @@ function openAccountModal() {
     render();
     toast(okPush ? 'Synced.' : cloud.error || 'Could not reach Firebase.');
   };
+  const keyBtn = document.getElementById('acct-key');
+  if (keyBtn) keyBtn.onclick = () => { closeModal(); go('auth'); };
   document.getElementById('acct-out').onclick = () => {
     signOutLocal();
     forgetAccount();
