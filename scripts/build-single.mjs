@@ -2,6 +2,10 @@
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 
+// inline sir's logo so the single-file build stays standalone
+const logoB64 = (await readFile('src/assets/allchemist.jpg')).toString('base64');
+const LOGO = `data:image/jpeg;base64,${logoB64}`;
+
 const js = await build({
   entryPoints: ['src/app.js'],
   bundle: true,
@@ -13,6 +17,8 @@ const js = await build({
 });
 
 const css = await readFile('src/styles.css', 'utf8');
+const { BANK } = await import('../src/data/bank.js');
+const NQ = BANK.length;
 const code = js.outputFiles[0].text;
 
 const html = `<!DOCTYPE html>
@@ -20,7 +26,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CHEM 100 · ISC XII Board Prep</title>
+<title>CHEM 100 · AllChemist — ISC XII Board Prep</title>
 <meta name="description" content="Adaptive ISC Class 12 Chemistry practice built from the AllChemist notes — MCQ, numericals, estimated answer checking, and a gauntlet you cannot leave until you are flawless." />
 <meta name="theme-color" content="#05070d" />
 <meta name="color-scheme" content="dark" />
@@ -29,19 +35,22 @@ const html = `<!DOCTYPE html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="CHEM 100" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CHEM 100 — ISC XII Chemistry board prep" />
-<meta property="og:description" content="171 questions across all nine chapters, adaptive drilling, and a gauntlet that resets the run on a single miss. Open on phone or laptop." />
+<meta property="og:title" content="CHEM 100 · AllChemist — ISC XII Chemistry board prep" />
+<meta property="og:site_name" content="AllChemist" />
+<meta property="og:description" content="${NQ} questions across all ten chapters, adaptive drilling, and a gauntlet that resets the run on a single miss. Open on phone or laptop." />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="CHEM 100 — ISC XII Chemistry board prep" />
-<meta name="twitter:description" content="171 exam-grade questions, adaptive drilling, gauntlet mode. Works on phone and laptop." />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305070d'/><text x='50' y='72' font-size='58' text-anchor='middle'>⚗️</text></svg>" />
+<meta name="twitter:description" content="${NQ} exam-grade questions, adaptive drilling, gauntlet mode. Works on phone and laptop." />
+<link rel="icon" href="${LOGO}" />
+<meta property="og:image" content="${LOGO}" />
+<link rel="apple-touch-icon" href="${LOGO}" />
 <link rel="manifest" href='data:application/manifest+json,{"name":"CHEM 100","short_name":"CHEM 100","start_url":".","display":"standalone","background_color":"%2305070d","theme_color":"%2305070d","icons":[{"src":"data:image/svg%2Bxml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%2305070d%27/%3E%3Ctext x=%2750%27 y=%2772%27 font-size=%2758%27 text-anchor=%27middle%27%3E%E2%9A%97%EF%B8%8F%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}' />
 <style>${css}</style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toast" class="toast" aria-live="polite"></div>
+<script>window.__LOGO__ = ${JSON.stringify(LOGO)};</script>
 <script>${code}</script>
 </body>
 </html>

@@ -28,13 +28,13 @@ function assert(cond, msg) { if (!cond) { errors.push('ASSERT: ' + msg); log('  
 
 log('\n--- boot ---');
 assert($('#view'), 'app rendered a view');
-assert($$('.topbar [data-nav]').length === 6, '6 nav buttons present');
+assert($$('.navrow [data-nav]').length === 6, '6 nav buttons present');
 assert(document.body.textContent.includes('CHEM'), 'brand rendered');
 
 // go to practice
 log('\n--- practice ---');
 $('[data-nav="practice"]').click();
-assert($$('[data-act="open-unit"]').length === 9, 'nine chapter cards');
+assert($$('[data-act="open-unit"]').length === 10, 'ten chapter cards');
 $('[data-act="open-unit"]').click();
 assert($('#deck'), 'chapter page has full-deck button');
 $('#deck').click();
