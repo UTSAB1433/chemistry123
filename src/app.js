@@ -12,6 +12,14 @@ import { CATEGORIES, FORMULAS } from './data/formulas.js';
 const app = document.getElementById('app');
 const root = () => document.getElementById('view');
 
+// The AllChemist logo is inlined as a base64 data URI by the build (window.__LOGO__),
+// so it renders even when the page is opened from file:// with no network.
+const LOGO_SRC = (typeof window !== 'undefined' && window.__LOGO__) || '';
+function logoImg(size = 40, cls = '') {
+  if (!LOGO_SRC) return '';
+  return `<img src="${LOGO_SRC}" alt="AllChemist" class="${cls}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:9px;background:#fff;flex:0 0 auto" />`;
+}
+
 const route = { name: 'home', unit: null, session: null };
 
 const NAV = [
@@ -27,7 +35,10 @@ const NAV = [
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand"><span class="flask">⚗️</span> CHEM&nbsp;100 <small>ISC XII · Board Prep</small></div>
+      <div class="brand" data-nav="home" style="cursor:pointer">
+        ${logoImg(30, 'brand-logo')}
+        <span>CHEM&nbsp;100 <small>AllChemist · ISC XII Board Prep</small></span>
+      </div>
       <div class="spacer"></div>
       <nav class="navrow">
         ${NAV.map(([k, l]) => {
@@ -38,6 +49,14 @@ function shell(inner) {
       </nav>
     </header>
     <main class="shell" id="view">${inner}</main>
+    <footer class="foot">
+      ${logoImg(34, 'foot-logo')}
+      <div style="flex:1;min-width:180px">
+        <div style="font-size:13px;font-weight:700;color:var(--txt)">AllChemist — Science Behind Success</div>
+        <div class="tiny" style="margin-top:2px">Notes, question banks and papers by sir. This trainer is built directly from them.</div>
+      </div>
+      <div class="tiny" style="text-align:right">CHEM 100 · ${BANK.length} questions · ISC 2027 syllabus</div>
+    </footer>
   `;
 }
 
@@ -120,9 +139,9 @@ function viewHome() {
   <section class="hero">
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:20px">
       <div style="flex:1;min-width:260px">
-        <span class="chip">🧪 Built from your AllChemist notes &amp; papers</span>
+        <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} Built from your AllChemist notes &amp; papers</span>
         <h1 style="margin-top:14px">${greet}.<br/><span class="grad">Zero gaps before the board paper.</span></h1>
-        <p style="max-width:580px">${BANK.length} exam-grade questions across the nine chapters in your Drive folder. The engine watches every answer, drags your weak points back to the surface, and refuses to call a chapter “done” until you've nailed it twice in a row.</p>
+        <p style="max-width:580px">${BANK.length} exam-grade questions across all ten chapters in your Drive folder. The engine watches every answer, drags your weak points back to the surface, and refuses to call a chapter “done” until you've nailed it twice in a row.</p>
         <div class="row" style="margin-top:6px">
           <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill</button>
           <button class="btn big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
@@ -166,7 +185,7 @@ function viewHome() {
 
   ${planCard(weak, s)}
 
-  <h2 style="margin:26px 0 4px">The nine chapters</h2>
+  <h2 style="margin:26px 0 4px">The ten chapters</h2>
   <p style="font-size:13.5px">Ordered by what your notes say matters most. Bars = your mastery, not how much you've read.</p>
   <div class="grid g3">
     ${UNITS.map((u) => {
@@ -240,7 +259,7 @@ async function shareApp() {
   const url = location.href.split('#')[0];
   const data = {
     title: 'CHEM 100 — ISC XII Chemistry board prep',
-    text: '171 questions across all nine chapters, adaptive drilling, and a Gauntlet that resets the run on one miss.',
+    text: `${BANK.length} questions across all ten ISC chapters, adaptive drilling, and a Gauntlet that resets the run on one miss.`,
     url,
   };
   try {
@@ -468,7 +487,7 @@ function viewGauntlet() {
       <div class="grid g2" style="margin-top:28px;text-align:left">
         <div class="card">
           <h3>🥉 Sprint · 8 questions</h3>
-          <p style="font-size:13px">All nine chapters, one question each from the core. The warm-up gate.</p>
+          <p style="font-size:13px">All ten chapters, one question each from the core. The warm-up gate.</p>
           <button class="btn primary" data-g="8" style="width:100%">Begin</button>
         </div>
         <div class="card">
@@ -831,7 +850,7 @@ function viewExam() {
       </div>
       <div class="card">
         <h3>📝 Half paper · 20 Q</h3>
-        <p style="font-size:13px">Covers all nine chapters roughly evenly.</p>
+        <p style="font-size:13px">Covers all ten chapters roughly evenly.</p>
         <button class="btn primary" style="width:100%" data-exam="20">Sit it</button>
       </div>
       <div class="card">

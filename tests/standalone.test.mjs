@@ -26,10 +26,13 @@ const out = [];
 const ck = (c, m) => { out.push((c ? '  ok  ' : '  FAIL ') + m); if (!c) errors.push(m); };
 
 ck(!!$('#view'), 'app booted from file:// with no server');
-ck($$('.topbar [data-nav]').length === 6, 'nav rendered');
+ck($$('.navrow [data-nav]').length === 6, 'nav rendered');
+ck(!!$('.topbar .brand[data-nav]'), 'brand logo links home');
 ck(d.body.textContent.includes('nine chapters') || d.body.textContent.includes('Syllabus mastery'), 'home content rendered');
-ck($$('[data-act="open-unit"]').length === 9, 'nine chapter cards');
-ck(d.body.textContent.includes('171'), 'question count surfaced');
+ck($$('[data-act="open-unit"]').length === 10, 'ten chapter cards');
+ck(d.body.textContent.includes('267'), 'question count surfaced');
+ck(!!$('.brand img'), 'AllChemist logo in topbar');
+ck($$('img[alt="AllChemist"]').length >= 2, 'logo also in footer/hero');
 
 // play 2 questions
 $('[data-nav="practice"]').click();

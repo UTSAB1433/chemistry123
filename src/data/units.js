@@ -71,6 +71,16 @@ export const UNITS = [
     drive: 'AllChemist Note Alcohol Phenol Ether · alcohol phenol.pdf',
   },
   {
+    id: 'aldehydes',
+    name: 'Aldehydes, Ketones & Carboxylic Acids',
+    tag: 'Ch. 12 · C=O Chemistry',
+    emoji: '🍯',
+    accent: '#fbbf24',
+    weight: 10,
+    blurb: 'Nucleophilic addition, aldol & Cannizzaro, Tollens/Fehling, Clemmensen, HVZ, acidity of acids.',
+    drive: 'AllChemist Note Aldehyde Ketone Carboxylic Acid',
+  },
+  {
     id: 'amines',
     name: 'Nitrogenous Compounds',
     tag: 'Ch. 13 · Amines & Diazonium',

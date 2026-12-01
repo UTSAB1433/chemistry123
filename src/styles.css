@@ -70,6 +70,7 @@ input, textarea, select { font-family: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; }
 .brand .flask { font-size: 20px; }
+.brand .brand-logo { box-shadow: 0 3px 12px rgba(56,189,248,.28); }
 .brand small { color: var(--dim); font-weight: 600; letter-spacing: 0.1em; font-size: 10px; text-transform: uppercase; }
 .topbar .spacer { flex: 1; }
 .navbtn {
@@ -374,4 +375,17 @@ p { line-height: 1.65; color: var(--muted); margin: 0 0 12px; }
   .feq { font-size: 12.2px; padding: 11px 12px; }
   .fwhy, .fexq, .fsteps li { font-size: 13px; }
   .fmtab { font-size: 12.8px; padding: 9px 12px; }
+}
+
+/* ---------------------------------------------------------------- footer / credit */
+.foot {
+  max-width: 1080px; margin: 44px auto 0; padding: 18px 20px 34px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border-top: 1px solid rgba(148,163,184,.16);
+}
+.foot .foot-logo { box-shadow: 0 4px 16px rgba(56,189,248,.25); }
+.foot .tiny { color: var(--dim); }
+@media (max-width: 640px) {
+  .foot { flex-direction: column; align-items: flex-start; text-align: left; }
+  .foot .tiny[style*="text-align:right"] { text-align: left !important; }
 }

@@ -23,8 +23,8 @@ const d = dom.window.document;
 const out = [];
 const ck = (c, m) => { out.push((c ? '  ok  ' : '  FAIL ') + m); if (!c) errors.push(m); };
 ck(!!d.querySelector('#view'), 'boots over real HTTP from main');
-ck(d.querySelectorAll('.topbar [data-nav]').length === 6, 'nav intact');
-ck(d.querySelectorAll('[data-act="open-unit"]').length === 9, 'nine chapters');
+ck(d.querySelectorAll('.navrow [data-nav]').length === 6, 'nav intact');
+ck(d.querySelectorAll('[data-act="open-unit"]').length === 10, 'ten chapters');
 ck(!!d.querySelector('[data-act="share"]'), 'share button present');
 ck(/>CHEM 100/.test(d.documentElement.innerHTML) || d.body.textContent.includes('CHEM'), 'title/brand rendered');
 // play a question
