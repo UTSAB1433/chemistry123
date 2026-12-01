@@ -276,3 +276,102 @@ p { line-height: 1.65; color: var(--muted); margin: 0 0 12px; }
   .qtext { font-size: 17.5px; }
   .hero-stats { gap: 18px; }
 }
+
+/* ---------- formula reference ---------- */
+.fmbar { margin: 18px 0 14px; }
+.fmbar .inp { max-width: 620px; }
+
+.fmtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.fmtab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 15px; border-radius: 12px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line);
+  color: var(--muted); font-size: 13.5px; font-weight: 700;
+  transition: .15s; min-height: 44px;
+}
+.fmtab:hover { color: var(--txt); background: var(--panel-2); }
+.fmtab.on { color: #fff; border-color: rgba(124,92,255,.6); background: rgba(124,92,255,.22); }
+.fmtab span {
+  font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255,255,255,.1); color: var(--muted);
+}
+.fmtab.on span { background: rgba(255,255,255,.2); color: #fff; }
+
+.fsec { margin-bottom: 30px; }
+.fsechead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.fsecchip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+}
+
+.fcard {
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--panel); margin-bottom: 9px; overflow: hidden;
+  transition: border-color .16s, background .16s;
+}
+.fcard.open { border-color: rgba(124,92,255,.42); background: rgba(255,255,255,.06); }
+.fhead {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 17px; background: transparent; border: 0;
+  color: var(--txt); cursor: pointer; font-family: inherit;
+}
+.fhead:hover { background: rgba(255,255,255,.03); }
+.fgroup {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--dim); font-weight: 800; margin-bottom: 3px;
+}
+.ftitle { font-size: 14.8px; font-weight: 750; letter-spacing: -.01em; }
+.fchev {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center; font-size: 17px; font-weight: 700;
+  background: rgba(255,255,255,.08); color: var(--muted); line-height: 1;
+}
+.fcard.open .fchev { background: rgba(124,92,255,.28); color: #c7b8ff; }
+
+.fbody { display: none; padding: 0 17px 17px; animation: rise .22s; }
+.fcard.open .fbody { display: block; }
+
+.feq {
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.85;
+  color: #c7d2fe; background: rgba(0,0,0,.42);
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 15px; margin-bottom: 13px; white-space: pre-wrap;
+  overflow-x: auto; word-break: break-word;
+}
+.fwhy { font-size: 13.5px; line-height: 1.65; color: var(--muted); margin: 0 0 14px; }
+
+.fex {
+  border-radius: 13px; padding: 14px 16px;
+  background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.24);
+  margin-bottom: 11px;
+}
+.fexlabel {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
+  font-weight: 800; color: #6ee7b7; margin-bottom: 8px;
+}
+.fexq { font-size: 13.8px; line-height: 1.6; color: #dbe3f5; font-weight: 600; margin-bottom: 10px; }
+.fsteps { margin: 0 0 11px; padding-left: 20px; }
+.fsteps li { font-size: 13.2px; line-height: 1.75; color: #c7d2e5; margin-bottom: 3px; }
+.fsteps li::marker { color: #6ee7b7; font-weight: 800; }
+.fans {
+  font-size: 13.5px; font-weight: 750; color: #a7f3d0;
+  border-top: 1px dashed rgba(52,211,153,.28); padding-top: 9px;
+  display: flex; gap: 8px; align-items: baseline;
+}
+.fans span { color: var(--good); font-weight: 900; }
+
+.fhook {
+  font-size: 12.8px; line-height: 1.65; color: #fde68a;
+  background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.22);
+  border-radius: 12px; padding: 11px 14px;
+  display: flex; gap: 9px; align-items: baseline;
+}
+.fhook span { flex: 0 0 auto; }
+
+@media (max-width: 640px) {
+  .ftitle { font-size: 14px; }
+  .feq { font-size: 12.2px; padding: 11px 12px; }
+  .fwhy, .fexq, .fsteps li { font-size: 13px; }
+  .fmtab { font-size: 12.8px; padding: 9px 12px; }
+}

@@ -7,6 +7,7 @@ import {
   unresolvedCount, pick, shuffled, stats, logRun, lifetimeMistakes, rec,
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys } from './views/components.js';
+import { CATEGORIES, FORMULAS } from './data/formulas.js';
 
 const app = document.getElementById('app');
 const root = () => document.getElementById('view');
@@ -87,6 +88,7 @@ function render() {
   else if (route.name === 'gauntlet') wireGauntlet();
   else if (route.name === 'mistakes') wireMistakes();
   else if (route.name === 'exam') wireExam();
+  else if (route.name === 'formulas') wireFormulas();
 }
 
 function afterRender() {
@@ -700,100 +702,119 @@ function wireMistakes() {
 }
 
 /* ---------------------------------------------------------------- FORMULAS */
-const FORMULAS = {
-  solutions: [
-    ['Henry\u2019s law', 'p = K\u2095 \u00b7 x', 'Higher K\u2095 = lower solubility. Gas solubility falls as T rises (exothermic).'],
-    ['Raoult\u2019s law', 'p\u2081 = x\u2081p\u2081\u00b0 ;  P = x\u2081p\u2081\u00b0 + x\u2082p\u2082\u00b0', 'Ideal solutions obey this at all compositions.'],
-    ['Relative lowering of VP', '(p\u00b0 \u2212 p)/p\u00b0 = x(solute) = n\u2082/(n\u2081+n\u2082)', 'One of the four colligative properties.'],
-    ['Elevation of boiling point', '\u0394Tb = i\u00b7Kb\u00b7m', 'Kb for water = 0.52 K kg mol\u207b\u00b9.'],
-    ['Depression of freezing point', '\u0394Tf = i\u00b7Kf\u00b7m', 'Kf for water = 1.86 K kg mol\u207b\u00b9.'],
-    ['Osmotic pressure', '\u03c0 = iCRT', 'Isotonic \u21d2 equal iC. R = 0.0821 L atm K\u207b\u00b9mol\u207b\u00b9.'],
-    ['van\u2019t Hoff factor', 'i = observed / normal = 1 + (n\u22121)\u03b1', 'Association: i < 1. Dissociation: i > 1.'],
-    ['Molar mass from \u0394Tf', 'M\u2082 = 1000\u00b7Kf\u00b7w\u2082 / (w\u2081\u00b7\u0394Tf)', 'w in grams, w\u2081 = mass of solvent.'],
-  ],
-  electro: [
-    ['Standard EMF', 'E\u00b0cell = E\u00b0cathode \u2212 E\u00b0anode', 'Positive E\u00b0cell \u21d2 spontaneous.'],
-    ['Nernst (298 K)', 'E = E\u00b0 \u2212 (0.0591/n) log Q', 'Q = [products]/[reactants], solids = 1.'],
-    ['Gibbs energy', '\u0394G\u00b0 = \u2212nFE\u00b0cell', 'F = 96500 C mol\u207b\u00b9. Negative \u0394G = feasible.'],
-    ['Equilibrium constant', 'log Kc = nE\u00b0cell / 0.0591', 'At 298 K.'],
-    ['Molar conductivity', '\u039bm = 1000\u03ba / M', '\u03ba in S cm\u207b\u00b9, M in mol L\u207b\u00b9.'],
-    ['Kohlrausch law', '\u039b\u00b0m = \u03bd\u208a\u03bb\u00b0\u208a + \u03bd\u208b\u03bb\u00b0\u208b', 'Used to get \u039b\u00b0m for weak electrolytes.'],
-    ['Degree of dissociation', '\u03b1 = \u039bm / \u039b\u00b0m', 'Then Ka = C\u03b1\u00b2/(1\u2212\u03b1).'],
-    ['Faraday\u2019s first law', 'm = (E\u00b7I\u00b7t) / 96500', 'E = equivalent mass. Cell constant = \u03baR.'],
-  ],
-  kinetics: [
-    ['Rate of reaction', 'rate = \u2212\u0394[R]/\u0394t = +\u0394[P]/\u0394t', 'Divide by stoichiometric coefficient for a unique rate.'],
-    ['Rate law', 'rate = k[A]\u207f[B]\u1d50', 'Order = n + m (experimental).'],
-    ['Zero order', '[A] = [A]\u2080 \u2212 kt ;  t\u00bd = [A]\u2080/2k', 'Linear [A] vs t, slope \u2212k. Finishes in finite time.'],
-    ['First order', 'kt = 2.303 log([A]\u2080/[A])', 'k = 0.693/t\u00bd. t\u00bd independent of [A]\u2080.'],
-    ['Arrhenius', 'k = A e^(\u2212Ea/RT)', 'log k = log A \u2212 Ea/(2.303RT).'],
-    ['Two temperatures', 'log(k\u2082/k\u2081) = (Ea/2.303R)(T\u2082\u2212T\u2081)/(T\u2081T\u2082)', 'Classic 10 K \u2192 double rate question.'],
-    ['Units of k', 'mol\u00b9\u207b\u207f L\u207f\u207b\u00b9 s\u207b\u00b9', 'Use units to infer the order.'],
-  ],
-  dfblock: [
-    ['Spin-only moment', '\u00b5 = \u221an(n+2) BM', 'n = unpaired electrons.'],
-    ['Mn in KMnO\u2084', 'Mn = +7', 'd\u2070 \u21d2 colourless Mn(VII) is actually purple due to charge transfer.'],
-    ['Cr in K\u2082Cr\u2082O\u2087', 'Cr = +6', 'Orange in acid, yellow chromate in base.'],
-    ['Lanthanoid contraction', '4f poor shielding \u21d2 radius falls', 'Causes Zr\u2248Hf, Nb\u2248Ta.'],
-  ],
-  coord: [
-    ['Oxidation state', 'x + \u03a3(ligand charges) = overall charge', 'CN\u207b = \u22121, NH\u2083/en/H\u2082O = 0, Cl\u207b = \u22121.'],
-    ['CFSE (octahedral)', 'CFSE = (\u22120.4 n(t\u2082g) + 0.6 n(e\u2089))\u0394\u2080', 'High spin vs low spin decided by \u0394\u2080 vs pairing energy.'],
-    ['Splitting', '\u0394\u2080 = 10 Dq', 'Strong field ligand \u21d2 large \u0394\u2080 \u21d2 low spin.'],
-    ['EAN', 'EAN = Z \u2212 ox. state + 2\u00d7CN', 'Stable at 36 (Kr) / 54 (Xe).'],
-    ['Spectrochemical series', 'I\u207b < Br\u207b < Cl\u207b < F\u207b < H\u2082O < NH\u2083 < en < NO\u2082\u207b < CN\u207b < CO', 'Memorise left to right.'],
-  ],
-  halo: [
-    ['SN1 order', '3\u00b0 > 2\u00b0 > 1\u00b0 > CH\u2083 (and Ar\u2013X inert)', 'Carbocation stability. Racemisation.'],
-    ['SN2 order', 'CH\u2083 > 1\u00b0 > 2\u00b0 > 3\u00b0', 'Steric hindrance. Inversion (Walden).'],
-    ['Finkelstein', 'R\u2013X + NaI (dry acetone) \u2192 R\u2013I', 'NaCl/NaBr insoluble \u21d2 equilibrium driven right.'],
-    ['Swarts', 'R\u2013X + AgF/Hg\u2082F\u2082 \u2192 R\u2013F', 'Metal fluorides.'],
-    ['Grignard', 'R\u2013X + Mg (dry ether) \u2192 R\u2013MgX', 'Then + HCHO \u2192 1\u00b0 alcohol, + RCHO \u2192 2\u00b0, + ketone \u2192 3\u00b0.'],
-  ],
-  alcohol: [
-    ['Lucas test', '3\u00b0 immediate, 2\u00b0 ~5 min, 1\u00b0 on heating', 'ZnCl\u2082 + conc. HCl.'],
-    ['Reimer\u2013Tiemann', 'Phenol + CHCl\u2083/NaOH \u2192 salicylaldehyde', 'Via dichlorocarbene.'],
-    ['Kolbe', 'Sodium phenoxide + CO\u2082 \u2192 salicylic acid', '398\u2013413 K, then H\u207a.'],
-    ['Williamson', 'R\u2013ONa + R\u2032\u2013X \u2192 R\u2013O\u2013R\u2032', 'SN2, best with 1\u00b0 halides.'],
-    ['Acidity', 'picric > p-nitrophenol > phenol > cresol > ethanol', '\u2212NO\u2082 stabilises phenoxide.'],
-    ['Dehydration order', '3\u00b0 > 2\u00b0 > 1\u00b0', 'Carbocation mechanism (E1).'],
-  ],
-  amines: [
-    ['Basicity in water', '2\u00b0 > 1\u00b0 > 3\u00b0 > NH\u2083 \u226b aniline', 'Gas phase: 3\u00b0 > 2\u00b0 > 1\u00b0 > NH\u2083.'],
-    ['Hoffmann bromamide', 'RCONH\u2082 + Br\u2082 + 4KOH \u2192 RNH\u2082', 'One carbon is lost.'],
-    ['Gabriel', 'Phthalimide-K + R\u2013X \u2192 N-alkyl \u2192 RNH\u2082', 'Only 1\u00b0 aliphatic amines (no aryl).'],
-    ['Carbylamine', 'RNH\u2082 + CHCl\u2083 + 3KOH \u2192 RNC', 'Only 1\u00b0 amines, foul smell.'],
-    ['Hinsberg', '1\u00b0 \u2192 soluble in KOH; 2\u00b0 \u2192 insoluble; 3\u00b0 \u2192 no reaction', 'Benzenesulphonyl chloride.'],
-    ['Diazotisation', 'ArNH\u2082 + NaNO\u2082 + 2HCl (273\u2013278 K)', 'ArN\u2082\u207aCl\u207b.'],
-    ['Coupling', 'pH 9\u201310 with phenol (orange); pH 4\u20135 with aniline (yellow)', 'Azo dye formation.'],
-  ],
-  bio: [
-    ['Reducing sugars', 'Glucose, fructose, maltose, lactose', 'Sucrose is non-reducing (no free anomeric C).'],
-    ['Glucose + HI', '\u2192 n-hexane', 'Proves the straight 6-carbon chain.'],
-    ['Glucose + Br\u2082 water', '\u2192 gluconic acid', 'Proves the aldehyde group.'],
-    ['Proteins', '1\u00b0 sequence \u2192 2\u00b0 helix/sheet \u2192 3\u00b0 shape \u2192 4\u00b0 subunits', 'Denaturation destroys 2\u00b0 and 3\u00b0 only.'],
-    ['DNA helix', '3.4 nm per turn, 10 bp, A\u2013T (2 H-bonds), G\u2013C (3 H-bonds)', 'Antiparallel strands.'],
-  ],
-};
+const fmState = { cat: 'all', q: '', open: {} };
+
+function formulaCard(f) {
+  const isOpen = fmState.open[f.id];
+  return `
+    <div class="fcard ${isOpen ? 'open' : ''}" data-fid="${f.id}">
+      <button class="fhead" data-ftoggle="${f.id}">
+        <div style="flex:1;min-width:0;text-align:left">
+          <div class="fgroup">${esc(f.group)}</div>
+          <div class="ftitle">${esc(f.t)}</div>
+        </div>
+        <span class="fchev">${isOpen ? '\u2212' : '+'}</span>
+      </button>
+      <div class="fbody">
+        <div class="feq">${esc(f.eq)}</div>
+        <p class="fwhy">${esc(f.why)}</p>
+        <div class="fex">
+          <div class="fexlabel">\u{1F4DD} Worked example</div>
+          <div class="fexq">${esc(f.ex.q)}</div>
+          <ol class="fsteps">${f.ex.steps.map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+          <div class="fans"><span>\u2713</span> ${esc(f.ex.a)}</div>
+        </div>
+        ${f.hook ? `<div class="fhook"><span>\u{1F4A1}</span> ${esc(f.hook)}</div>` : ''}
+      </div>
+    </div>`;
+}
 
 function viewFormulas() {
+  const q = fmState.q.toLowerCase();
+  const list = FORMULAS.filter((f) => {
+    if (fmState.cat !== 'all' && f.cat !== fmState.cat) return false;
+    if (!q) return true;
+    return [f.t, f.eq, f.group, f.why, f.ex.q, f.ex.a, f.hook || ''].join(' ').toLowerCase().includes(q);
+  });
+  const counts = (id) => FORMULAS.filter((f) => f.cat === id).length;
+  const activeCat = CATEGORIES.find((c) => c.id === fmState.cat);
+
+  // group the filtered list by chapter, preserving order
+  const groups = [];
+  for (const f of list) {
+    const key = `${f.cat}|${f.group}`;
+    let g = groups.find((x) => x.key === key);
+    if (!g) { g = { key, cat: f.cat, group: f.group, items: [] }; groups.push(g); }
+    g.items.push(f);
+  }
+
   return `
     <h1 style="font-size:34px">Formula &amp; reaction sheet</h1>
-    <p>Everything you need to have in your head by tomorrow morning, compressed per chapter.</p>
-    ${UNITS.map((u) => `
-      <div class="card" style="margin-top:16px">
-        <div class="row" style="gap:10px;margin-bottom:14px">
-          <div class="unit-emoji">${u.emoji}</div>
-          <div><h2 style="margin:0">${esc(u.name)}</h2><div class="tiny">${esc(u.tag)}</div></div>
+    <p style="max-width:680px">Every entry is a formula or a named reaction, with a plain-English reading, a worked example using real numbers or real molecules, and a one-line hook for the trap. Tap any card to open it.</p>
+
+    <div class="fmbar">
+      <input class="inp" id="fm-search" placeholder="Search — try “Nernst”, “iodoform”, “basicity”, “half-life”…" value="${esc(fmState.q)}" />
+    </div>
+
+    <div class="fmtabs">
+      <button class="fmtab ${fmState.cat === 'all' ? 'on' : ''}" data-fcat="all">All <span>${FORMULAS.length}</span></button>
+      ${CATEGORIES.map((c) => `<button class="fmtab ${fmState.cat === c.id ? 'on' : ''}" data-fcat="${c.id}">${c.emoji} ${esc(c.name)} <span>${counts(c.id)}</span></button>`).join('')}
+    </div>
+
+    ${activeCat ? `<div class="card" style="margin-bottom:18px;padding:15px 18px;border-color:rgba(124,92,255,.3);background:rgba(124,92,255,.07)">
+      <div style="font-size:13.5px"><b>${esc(activeCat.name)} chemistry</b> — ${esc(activeCat.blurb)}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:5px">${esc(activeCat.hint)}</div>
+    </div>` : `<div class="card" style="margin-bottom:18px;padding:15px 18px">
+      <div class="row" style="gap:18px;flex-wrap:wrap">
+        ${CATEGORIES.map((c) => `<div style="flex:1;min-width:200px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">${c.emoji} ${esc(c.name)}</b><br/>${esc(c.hint)}</div>`).join('')}
+      </div>
+    </div>`}
+
+    ${list.length === 0 ? `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">\u{1F50D}</div><h2 style="margin-top:8px">Nothing matched “${esc(fmState.q)}”</h2><p>Try a reagent (Nernst, Lucas), a chapter, or a word from the description.</p></div>` : ''}
+
+    ${groups.map((g) => {
+      const cat = CATEGORIES.find((c) => c.id === g.cat);
+      const hue = g.cat === 'physical' ? '#7c5cff' : g.cat === 'inorganic' ? '#22d3ee' : '#34d399';
+      return `<div class="fsec">
+        <div class="fsechead">
+          <span class="fsecchip" style="color:${hue};border-color:${hue}44;background:${hue}18">${cat.emoji} ${esc(cat.name)}</span>
+          <h2 style="margin:0">${esc(g.group)}</h2>
+          <span class="tiny">${g.items.length} ${g.items.length === 1 ? 'entry' : 'entries'}</span>
         </div>
-        ${(FORMULAS[u.id] || []).map(([name, f, d]) => `
-          <div class="formula">
-            <div style="font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase">${esc(name)}</div>
-            <div class="f" style="margin-top:6px">${esc(f)}</div>
-            ${d ? `<div class="d">${esc(d)}</div>` : ''}
-          </div>`).join('')}
-      </div>`).join('')}
+        ${g.items.map(formulaCard).join('')}
+      </div>`;
+    }).join('')}
   `;
+}
+
+function wireFormulas() {
+  if (route.name !== 'formulas') return;
+  const search = document.getElementById('fm-search');
+  if (search) {
+    let t = null;
+    search.oninput = () => {
+      fmState.q = search.value;
+      clearTimeout(t);
+      t = setTimeout(() => {
+        render();
+        const el = document.getElementById('fm-search');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      }, 220);
+    };
+  }
+  document.querySelectorAll('[data-fcat]').forEach((b) => {
+    b.onclick = () => { fmState.cat = b.dataset.fcat; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  });
+  document.querySelectorAll('[data-ftoggle]').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.ftoggle;
+      fmState.open[id] = !fmState.open[id];
+      const card = b.closest('.fcard');
+      card.classList.toggle('open', !!fmState.open[id]);
+      const chev = b.querySelector('.fchev');
+      if (chev) chev.textContent = fmState.open[id] ? '\u2212' : '+';
+    };
+  });
 }
 
 /* ---------------------------------------------------------------- EXAM (mock paper) */
