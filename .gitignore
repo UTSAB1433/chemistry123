@@ -3,5 +3,3 @@ node_modules/
 *.log
 Unselected files/
 
-# local build config (holds the Firebase web API key)
-firebase.json

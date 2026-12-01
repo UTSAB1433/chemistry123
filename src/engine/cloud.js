@@ -24,12 +24,13 @@ export function saveApiKey(k) {
   try { window.localStorage.setItem(LS_KEY, clean); } catch { /* ignore */ }
   return clean;
 }
-export const hasApiKey = () => validKey(runtimeKey);
-const apiKey = () => {
+export const hasApiKey = () => validKey(apiKey());
+function apiKey() {
   if (!validKey(runtimeKey)) loadApiKey();
   return runtimeKey;
-};
-const RTDB = 'https://chemistry-d21ac-default-rtdb.asia-southeast1.firebasedatabase.app';
+}
+const RTDB = (typeof window !== 'undefined' && window.__FIREBASE_DB__) ||
+  'https://chemistry-d21ac-default-rtdb.asia-southeast1.firebasedatabase.app';
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/accounts';
 const SECURE = 'https://securetoken.googleapis.com/v1/token';
 
