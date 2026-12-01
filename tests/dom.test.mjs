@@ -118,7 +118,9 @@ assert($('#view').textContent.includes('Mistake bank'), 'mistake bank renders');
 // formulas
 log('\n--- formulas ---');
 $('[data-nav="formulas"]').click();
-assert($$('.formula').length > 40, 'formula sheet has many entries ('+$$('.formula').length+')');
+assert($$('.fcard').length > 55, 'formula sheet has many entries ('+$$('.fcard').length+')');
+$('.fhead').click();
+assert($('.fcard').classList.contains('open'), 'formula cards expand');
 
 // exam
 log('\n--- exam ---');

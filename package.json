@@ -6,7 +6,7 @@
   "description": "CHEM 100 — adaptive ISC Class 12 Chemistry board-prep app built from the AllChemist notes in the user's Drive.",
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
-    "test": "node tests/bank.test.mjs && node tests/share.test.mjs",
+    "test": "node tests/bank.test.mjs && node tests/formulas.test.mjs && node tests/share.test.mjs",
     "test:dom": "node tests/dom.test.mjs && node tests/dom-perfect.test.mjs",
     "build": "node scripts/build-single.mjs",
     "test:standalone": "node tests/standalone.test.mjs",
