@@ -5,11 +5,37 @@ An adaptive practice app for the ISC Class 12 Chemistry board paper, built direc
 
 No framework, no build step, no dependencies at runtime. `index.html` + ES modules.
 
-## Run it
+## Open it
+
+**Any of these, right now, phone or laptop — no install:**
+
+| Link | What it is |
+|---|---|
+| `https://raw.githack.com/UTSAB1433/chemistry123/main/index.html` | serves the repo as a live website (works immediately, no setup) |
+| `https://utsab1433.github.io/chemistry123/` | GitHub Pages — needs Pages switched on once in repo Settings |
+| `https://app.netlify.com/drop` | drag the repo folder in, get your own URL in ~10 seconds |
+
+The repo root **is** the built site: `index.html` is a single self-contained file (148 KB,
+CSS + app inlined, zero network requests). No build step is required to host it.
+
+Progress is stored per-browser in `localStorage`, so every friend keeps their own mastery,
+streak and mistake bank — nobody overwrites anybody else.
+
+### For yourself, offline
+
+Download [`index.html`](index.html) (or `chem100.html`, identical) and open it from disk, or
+"Add to Home Screen" from the browser menu for a full-screen app icon.
+
+### Local development
+
+Source lives in `src/` as ES modules. Edit those, then rebuild the single file:
 
 ```bash
-python3 -m http.server 5173 --bind 0.0.0.0
-# open http://localhost:5173
+npm i
+npm run build      # regenerates index.html + chem100.html
+npm test           # bank integrity + shareable-root checks
+npm run test:dom   # full UI walkthrough, mock paper, flawless gauntlet run
+npm run test:standalone
 ```
 
 ## What's inside

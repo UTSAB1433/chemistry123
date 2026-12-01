@@ -21,12 +21,16 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - name: Verify the bundle is standalone
-        run: test -s chem100.html && ! grep -qE '<script[^>]+src=|href="\./src' chem100.html
-      - name: Commit the built file
+      - name: Verify both builds are standalone
+        run: |
+          for f in index.html chem100.html; do
+            test -s "$f" || { echo "$f missing"; exit 1; }
+            ! grep -qE '<script[^>]+src=|href="\./src' "$f" || { echo "$f is not standalone"; exit 1; }
+          done
+      - name: Commit the built files
         run: |
           git config user.name "arena-agent"
           git config user.email "arena-agent@users.noreply.github.com"
-          git add chem100.html
-          git diff --quiet --cached || git commit -m "build: refresh chem100.html"
+          git add index.html chem100.html
+          git diff --quiet --cached || git commit -m "build: refresh standalone app"
           git push
