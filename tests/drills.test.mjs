@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import { FORMATS_PER_FORMULA, TEMPLATE_COUNT, FORMAT_TARGET, MASTERY_TARGET, drillFor } from '../src/data/formula-drills.js';
 import { RECIPES, FORMAT_LABEL } from '../src/data/drills/index.js';
 import { FORMULAS } from '../src/data/formulas.js';
-import { parseNumeric, prettyNumber, matchText } from '../src/engine/grade.js';
+import { parseNumeric, prettyNumber } from '../src/engine/grade.js';
+import { gradeText, optionsFor } from '../src/engine/textgrade.js';
 
 const DRAWS = 200;
 let draws = 0;
@@ -113,7 +114,7 @@ for (const f of FORMULAS) {
       const r = drillFor(f, fmt)();
       if (typeof r.a !== 'string') continue;
       for (const j of JUNK) {
-        if (matchText(r, j)) { tooLoose.push(`${f.id}/${fmt} accepted "${j}" for "${String(r.a).slice(0, 24)}"`); break; }
+        if (gradeText(r, j).ok) { tooLoose.push(`${f.id}/${fmt} accepted "${j}" for "${String(r.a).slice(0, 24)}"`); break; }
       }
     }
   }
@@ -129,7 +130,7 @@ const accepted = [
   [{ a: 'CH₃CH₂OH' }, 'ch3ch2oh'],
   [{ a: '2,4,6-tribromophenol', check: (v) => /tribromo/i.test(v) }, 'tribromophenol'],
 ];
-const rejected = accepted.filter(([cur, typed]) => !matchText(cur, typed));
+const rejected = accepted.filter(([cur, typed]) => !gradeText(cur, typed).ok);
 assert.equal(rejected.length, 0, `legitimate answers accepted (${rejected.map((x) => x[1]).join(', ')})`);
 ok('legitimate answers, spellings and synonyms are still accepted');
 

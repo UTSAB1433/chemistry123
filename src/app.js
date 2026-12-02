@@ -1,7 +1,8 @@
 // ============ CHEM 100 · app ============
 import { UNITS, UNIT_BY_ID, UNITS_BY_SECTION, SECTIONS } from './data/units.js';
 import { BANK, BY_ID as _byId } from './data/bank.js';
-import { grade, parseNumeric, readBack, prettyNumber, matchText } from './engine/grade.js';
+import { grade, parseNumeric, readBack, prettyNumber } from './engine/grade.js';
+import { gradeText, optionsFor } from './engine/textgrade.js';
 import {
   state, save, resetAll, record, mastery, unitMastery, overallMastery, weakUnits,
   unresolvedCount, pick, shuffled, stats, logRun, lifetimeMistakes, rec,
@@ -880,15 +881,16 @@ function clearedCount(id) {
   return FORMATS_PER_FORMULA(id).filter((f) => fmtCleared(r, f)).length;
 }
 
-/** little row of format chips: cleared / in progress / untouched */
-function fmtChips(id) {
+/** little row of format chips: cleared / in progress / untouched / current */
+function fmtChips(id, currentFmt) {
   const fmts = FORMATS_PER_FORMULA(id);
   const r = fmRec(id);
   return fmts.map((fmt) => {
     const st = r.formats?.[fmt];
-    const cls = fmtCleared(r, fmt) ? 'done' : st && st.streak ? 'mid' : '';
-    const t = `${FORMAT_LABEL[fmt] || fmt}: ${st ? `${st.streak || 0}/${FORMAT_TARGET} in a row` : 'not started'}`;
-    return `<span class="fmt-chip ${cls}" title="${esc(t)}">${esc(FORMAT_LABEL[fmt] || fmt)}</span>`;
+    const done = fmtCleared(r, fmt);
+    const cls = [done ? 'done' : st && st.best ? 'mid' : '', fmt === currentFmt ? 'cur' : ''].join(' ').trim();
+    const t = `${FORMAT_LABEL[fmt] || fmt}: ${done ? 'cleared' : st && st.best ? `best ${st.best}/${FORMAT_TARGET} in a row` : 'not started yet'}`;
+    return `<span class="fmt-chip ${cls}" title="${esc(t)}">${done ? '\u2713 ' : ''}${esc(FORMAT_LABEL[fmt] || fmt)}</span>`;
   }).join('');
 }
 
@@ -1095,6 +1097,16 @@ function nextDrillQuestion() {
   d.lastOk = null;
 }
 
+/** a closed-set question gets real options; an open one gets nothing fake */
+function drillOptionsHtml(cur) {
+  const opts = optionsFor(cur);
+  if (!opts.length) return '';
+  return `<div class="optrow" id="drill-opts">
+    <span class="nb-label">${cur.a && /\s>\s/.test(String(cur.a)) ? 'Tap the items in order \u2014 start with the first' : 'Choose one'}</span>
+    <div class="optlist">${opts.map((o) => `<button type="button" class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  </div>`;
+}
+
 function viewDrill() {
   const d = fmState.drill;
   if (!d) return viewFormulas();
@@ -1109,19 +1121,20 @@ function viewDrill() {
         <button class="btn ghost" id="drill-exit" style="padding:8px 12px;font-size:12.5px">\u2190 Exit</button>
         <span class="pill" title="${esc(f.t)}">\u{1F9EA} ${esc(f.t)}</span>
         <span class="pill fmt">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')}</span>
-        <span class="pill ${d.lastOk === true ? 'good' : d.lastOk === false ? 'bad' : ''}">${curFmtStreak}/${FORMAT_TARGET} in a row</span>
+        <span class="pill ${d.lastOk === true ? 'good' : d.lastOk === false ? 'bad' : ''}" title="A format is cleared after ${FORMAT_TARGET} correct answers in a row">format streak ${Math.min(curFmtStreak, FORMAT_TARGET)}/${FORMAT_TARGET}</span>
         <span style="flex:1"></span>
         <span class="mono dim-lock">${d.n} answered</span>
       </div>
       <div class="drill-steps">${Array.from({ length: FORMAT_TARGET }, (_, i) =>
         `<i class="${i < curFmtStreak ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id)}</div>
+      <div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id, d.currentFmt)}</div>
 
       <div class="card" style="margin-top:16px">
         <div class="drill-tag">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')} question \u00b7 ${done ? '\u2713 mastered, staying sharp' : `question ${d.n + 1}`}</div>
         <p class="qtext" style="margin:10px 0 14px">${esc(cur.q || '')}</p>
+        ${typeof cur.a === 'number' ? '' : drillOptionsHtml(cur)}
         <div class="row" style="align-items:flex-start;margin-top:12px">
-          <input class="inp" id="drill-in" placeholder="Your answer" autocomplete="off" spellcheck="false"
+          <input class="inp" id="drill-in" placeholder="${typeof cur.a === 'number' ? 'Your answer' : 'Write your answer'}" autocomplete="off" spellcheck="false"
                  inputmode="${typeof cur.a === 'number' ? 'text' : 'text'}" style="flex:1;min-width:180px" />
           <button class="btn primary" id="drill-check">Check</button>
         </div>
@@ -1129,7 +1142,7 @@ function viewDrill() {
         <div class="tiny" style="margin-top:6px">
           ${typeof cur.a === 'number'
             ? 'Any format works: <b>4.6e-6</b>, <b>4.6×10⁻⁶</b>, <b>4.6 x 10^-6</b>, <b>0.0000046</b>, <b>1/6</b>, <b>5%</b>. Units are optional.'
-            : 'Type the name or formula \u2014 spelling is matched loosely.'}
+            : (drillOptionsHtml(cur) ? 'Tap an option above, or type it \u2014 spelling is matched loosely.' : 'Write the answer in your own words \u2014 the ideas in it are what is checked, not one keyword.')}
         </div>
         ${typeof cur.a !== 'number' && cur.a ? '<button class="btn ghost" id="drill-hint" style="margin-top:10px;padding:7px 12px;font-size:12.5px">\u{1F4A1} Hint</button><div id="drill-hintbox" class="hintbox"></div>' : ''}
         <div id="drill-fb" style="margin-top:14px"></div>
@@ -1155,6 +1168,18 @@ function similarity(a, b) {
   return 1 - dp[m][n] / Math.max(m, n);
 }
 
+const WHY_TEXT = {
+  'nothing in the answer matches the model answer': 'Nothing you wrote appears in the model answer \u2014 check the idea, not the wording.',
+  'missing a key idea': 'Part of the model answer is missing. Compare the numbered steps below.',
+  'too short': 'That is too short to check \u2014 write the idea in a few words.',
+  'not a yes/no answer': 'This one needs a plain yes or no.',
+  'no yes/no verdict found': 'Start the answer with yes or no.',
+  'yes/no does not match': 'The yes/no answer is the other way round.',
+  'a ranking needs': 'This is an order question \u2014 tap the items in sequence or type them with > between.',
+  'item ': 'One item is in the wrong place. Check the reasoning, not the spelling.',
+  'contradicts the answer': 'That contradicts the chemistry in the model answer.',
+};
+
 function gradeDrill() {
   const d = fmState.drill;
   if (!d || d.answered) return;
@@ -1170,15 +1195,12 @@ function gradeDrill() {
   if (typeof cur.a === 'number') {
     const parsed = parseNumeric(val);
     ok = parsed !== null && Math.abs(parsed - cur.a) <= Math.max(cur.tol || 0, Math.abs(cur.a) * 0.02);
-  } else if (cur.check) {
-    // the drill's matcher is trusted only while the answer stays near the size
-    // of the real one — see matchText()
-    ok = matchText(cur, val) || (String(cur.a).length > 8 && similarity(
-      String(val).toLowerCase().replace(/[\s–\-—]/g, ''),
-      String(cur.a).toLowerCase().replace(/[\s\-—]/g, ''),
-    ) > 0.82);
   } else {
-    ok = matchText(cur, val);
+    // every written answer goes through the same grader: synonyms first, then
+    // real overlap with the model answer and its worked steps
+    const verdict = gradeText(cur, val);
+    ok = verdict.ok;
+    cur._why = WHY_TEXT[verdict.why] || (verdict.why.startsWith('item') ? WHY_TEXT['item '] : '');
   }
   d.answered = true;
   d.lastOk = ok;
@@ -1196,6 +1218,7 @@ function gradeDrill() {
   fb.innerHTML = `
     <div class="verdict ${ok ? 'ok' : 'no'}">
       <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
+      ${ok || typeof cur.a === 'number' ? '' : `<div class="tiny" style="margin:-4px 0 8px">${esc(cur._why || '')}</div>`}
       <div class="vb">
         <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
         ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
@@ -1211,10 +1234,10 @@ function gradeDrill() {
     </div>`;
   // show the streak immediately: pips and the pill update in place
   document.querySelectorAll('.drill-steps i').forEach((el, i) => el.classList.toggle('on', i < curFmtNow.streak));
-  document.querySelectorAll('.fmt-chips').forEach((row) => { row.outerHTML = `<div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id)}</div>`; });
+  document.querySelectorAll('.fmt-chips').forEach((row) => { row.outerHTML = `<div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id, d.currentFmt)}</div>`; });
   const pill = document.querySelector('.hud .pill.good, .hud .pill.bad, .hud .pill:nth-of-type(3)');
   if (pill) {
-    pill.textContent = `${curFmtNow.streak}/${FORMAT_TARGET} in a row`;
+    pill.textContent = `format streak ${Math.min(curFmtNow.streak, FORMAT_TARGET)}/${FORMAT_TARGET}`;
     pill.classList.toggle('good', ok);
     pill.classList.toggle('bad', !ok);
   }
@@ -1265,11 +1288,12 @@ function wireDrill() {
   const inp = document.getElementById('drill-in');
   const read = document.getElementById('drill-read');
   const numericQ = typeof (fmState.drill?.current || {}).a === 'number';
+  if (read && !numericQ) { read.className = 'readback'; read.textContent = ''; }
 
   /* live read-back: show the student what their answer MEANS before they commit */
   const showRead = () => {
     if (!read || !inp) return;
-    // a text answer is not a number — never tell the student it is unreadable
+    // a text answer is never measured against a number
     if (!numericQ) { read.className = 'readback'; read.textContent = ''; return; }
     const raw = inp.value.trim();
     if (!raw) { read.className = 'readback'; read.textContent = ''; return; }
@@ -1322,6 +1346,28 @@ function wireDrill() {
   document.querySelectorAll('[data-np-ins]').forEach((b) => {
     b.onclick = () => insert(b.getAttribute('data-np-ins') || '');
   });
+  /* options: a plain answer, a yes/no, or a ranking built by tapping in order */
+  const isRank = (fmState.drill?.current?.a && /\s>\s/.test(String(fmState.drill.current.a))) || false;
+  document.querySelectorAll('#drill-opts [data-opt]').forEach((b) => {
+    b.onclick = () => {
+      if (!inp) return;
+      const txt = b.getAttribute('data-opt');
+      if (isRank) {
+        const parts = inp.value.split('>').map((x) => x.trim()).filter(Boolean);
+        if (parts.includes(txt)) return;
+        parts.push(txt);
+        inp.value = parts.join(' > ');
+        b.classList.add('used');
+        b.disabled = true;
+      } else {
+        inp.value = txt;
+        document.querySelectorAll('#drill-opts [data-opt]').forEach((o) => o.classList.toggle('sel', o === b));
+      }
+      inp.focus();
+      showRead();
+    };
+  });
+
   const hint = document.getElementById('drill-hint');
   if (hint) {
     hint.onclick = () => {

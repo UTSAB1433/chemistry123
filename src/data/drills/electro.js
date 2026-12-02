@@ -87,10 +87,11 @@ const RECIP = {
     }),
     /* K from logK */
     () => {
-      const n = pick([1, 2]), E = pick([0.15, 0.20, 0.30, 0.45]);
-      const logK = (n * E) / 0.0591;
+      // keep log K in a range a student can actually write: 0.5 to 5
+      const n = pick([1, 2]), logK = nice(0.5, 5, 0.5);
       const K = Math.pow(10, logK);
-      return { fmt: 'inverse', q: `A cell with n = ${n} and E°cell = ${E} V operates at 298 K. Calculate K꜀ (nearest power of ten is fine — answer as a plain number in scientific terms, e.g. 1e12).`, a: K, steps: ['log K꜀ = nE°/0.0591', `log K꜀ = ${logK.toFixed(2)}`, `K꜀ = 10^${logK.toFixed(2)} = ${sci(K)}`], tol: K * 0.3 };
+      const E = (logK * 0.0591) / n;
+      return { fmt: 'inverse', q: `A cell with n = ${n} and E°cell = ${E.toFixed(3)} V operates at 298 K. Calculate K꜀ (answer as a number in scientific notation, e.g. 1e12; a factor of ten out is accepted).`, a: K, steps: ['log K꜀ = nE°/0.0591', `log K꜀ = (${n} × ${E.toFixed(3)})/0.0591 = ${logK.toFixed(2)}`, `K꜀ = 10^${logK.toFixed(2)} = ${sci(K)}`], tol: K * 0.3 };
     },
     txt('reasoning', 'If E°cell is large and positive, is K꜀ greater than 1 or less than 1?', 'greater than 1', ['log K꜀ = nE°/0.0591, so a positive E° gives a positive log K.', 'Positive log K means K > 1 — products are favoured.'], /greater|>|more than 1|above 1/i),
   ],
@@ -438,15 +439,16 @@ const RECIP = {
   'i-cfse': [
     num('direct', () => {
       const t2g = pick([1, 2, 3, 4, 5, 6]), eg = pick([0, 1, 2]);
-      return { q: `An octahedral complex has ${t2g} electrons in t₂g and ${eg} in e₉. Calculate the CFSE in units of Δ₀ (2 d.p.).`, a: -0.4 * t2g + 0.6 * eg, unit: 'Δ₀', tol: 0.02, steps: ['CFSE = [−0.4 n(t₂g) + 0.6 n(e₉)]Δ₀', `= [−0.4 × ${t2g} + 0.6 × ${eg}]Δ₀ = ${(-0.4 * t2g + 0.6 * eg).toFixed(2)}Δ₀`] };
+      const cfse = Number((-0.4 * t2g + 0.6 * eg).toFixed(2));
+      return { q: `An octahedral complex has ${t2g} electrons in t₂g and ${eg} in e₉. Calculate the CFSE in units of Δ₀ (2 d.p.).`, a: cfse, unit: 'Δ₀', tol: 0.02, steps: ['CFSE = [−0.4 n(t₂g) + 0.6 n(e₉)]Δ₀', `= [−0.4 × ${t2g} + 0.6 × ${eg}]Δ₀ = ${cfse.toFixed(2)}Δ₀`] };
     }),
     /* high vs low spin CFSE for the same d-count */
     () => {
       const d = pick([4, 5, 6, 7]);
       const hs = { 4: [3, 1], 5: [3, 2], 6: [4, 2], 7: [5, 2] }[d];
       const ls = { 4: [4, 0], 5: [5, 0], 6: [6, 0], 7: [6, 1] }[d];
-      const cfseHs = -0.4 * hs[0] + 0.6 * hs[1];
-      const cfseLs = -0.4 * ls[0] + 0.6 * ls[1];
+      const cfseHs = Number((-0.4 * hs[0] + 0.6 * hs[1]).toFixed(2));
+      const cfseLs = Number((-0.4 * ls[0] + 0.6 * ls[1]).toFixed(2));
       return { fmt: 'multi-step', q: `For a d${String(d).replace(/[0-9]/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])} ion in an octahedral field, work out the HIGH-spin configuration, then give its CFSE in units of Δ₀.`, a: cfseHs, unit: 'Δ₀', tol: 0.02, steps: [`High spin d${d}: t₂g${hs[0]} e₉${hs[1]}`, `CFSE = −0.4 × ${hs[0]} + 0.6 × ${hs[1]} = ${cfseHs.toFixed(2)}Δ₀`, `(low spin would be ${cfseLs.toFixed(2)}Δ₀)`] };
     },
     order('compare', 'Order these d⁶ octahedral complexes by CFSE magnitude, largest first: [Co(CN)₆]³⁻ (low spin), [CoF₆]³⁻ (high spin), [Co(H₂O)₆]³⁺ (high spin).', ['[Co(CN)₆]³⁻', '[CoF₆]³⁻', '[Co(H₂O)₆]³⁺'], 'Low spin d⁶ gains the most CFSE; high-spin d⁶ gives two paired electrons and much less.'),

@@ -4,7 +4,20 @@ import { pick, num, txt } from './_helpers.js';
 const SUP = { 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
 
 /** helper: a "which reagent?" or "name the product" question from a case table */
-const caseQ = (fmt, rows, build) => () => ({ fmt, ...build(pick(rows)) });
+const caseQ = (fmt, rows, build) => () => {
+  const r = build(pick(rows));
+  // When the same table can appear in several questions, hand the learner the
+  // full list of possibilities as tappable options — that is the only way a
+  // "which of these" question is fair to answer on a phone.
+  if (!r.options && rows.length >= 3 && rows.length <= 6) {
+    const uniq = [...new Set(rows.map((x) => String(x.p ?? x.m ?? x.res ?? x.car ?? x.colour ?? x.b ?? x.a ?? x.role ?? x.level ?? '')).filter(Boolean))];
+    // only offer a table as options when its own values are the answers
+    const ans = String(r.a);
+    const fits = uniq.some((o) => o === ans || ans.startsWith(o) || o.startsWith(ans) || ans.includes(o));
+    if (uniq.length >= 3 && uniq.length <= 6 && fits && uniq.length < 6) r.options = uniq;
+  }
+  return { fmt, ...r };
+};
 
 const RECIP = {
   /* ---------------- HALOALKANES ---------------- */
@@ -14,11 +27,11 @@ const RECIP = {
       { rx: '(CH₃)₃C–Br', m: 'SN1', why: 'tertiary — stable cation, blocked backside' },
       { rx: 'CH₃Cl', m: 'SN2', why: 'methyl — no steric hindrance at all' },
       { rx: 'CH₃CH₂–Br', m: 'SN2', why: 'primary — unhindered and the cation is too unstable' },
-      { rx: '(CH₃)₂CH–Cl', m: 'SN1/SN2', why: 'secondary — genuinely in between' },
+      { rx: '(CH₃)₂CH–Cl', m: 'both', why: 'secondary — genuinely in between SN1 and SN2' },
       { rx: 'C₆H₅CH₂Cl', m: 'SN1', why: 'benzylic — resonance-stabilised cation' },
       { rx: 'CH₂=CH–Cl', m: 'neither', why: 'vinylic — C–Cl has double-bond character' },
       { rx: 'C₆H₅Cl', m: 'neither', why: 'aryl — inert to both routes' },
-    ], (c) => ({ q: `Which mechanism does ${c.rx} prefer: SN1, SN2, both or neither?`, a: c.m, steps: [c.m, c.why], check: (v) => { const t = String(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return c.m === 'SN1/SN2' ? /both|sn1sn2|sn2sn1/.test(t) : t.includes(c.m.toLowerCase().replace(/[^a-z0-9]/g, '')); } })),
+    ], (c) => ({ q: `Which mechanism does ${c.rx} prefer: SN1, SN2, both or neither?`, a: c.m, steps: [c.m, c.why], check: (v) => { const t = String(v).toLowerCase().replace(/[^a-z0-9]/g, ''); return c.m === 'both' ? /both|sn1sn2|sn2sn1|either/.test(t) : t.includes(c.m.toLowerCase().replace(/[^a-z0-9]/g, '')); } })),
     /* rank them */
     () => {
       const sets = [
@@ -48,7 +61,7 @@ const RECIP = {
       { rx: 'CH₃CH₂Cl + NaI (dry acetone)', a: 'I' },
       { rx: 'CH₃CH₂Br + NaI (dry acetone)', a: 'I' },
       { rx: '(CH₃)₂CHCl + KI (dry acetone)', a: 'I' },
-    ], (c) => ({ q: `${c.rx} → R–? + NaX. Which halogen ends up on the carbon? (Give the symbol.)`, a: c.a, steps: ['Iodide is the better nucleophile in dry acetone.', 'NaI is soluble in acetone, NaBr/NaCl are not — precipitation drives the exchange.'], check: (v) => /^i(odo)?$/i.test(String(v).trim()) })),
+    ], (c) => ({ q: `${c.rx} → R–? + NaX. Which halogen ends up on the carbon? (Give the symbol.)`, a: c.a, options: ['F', 'Cl', 'Br', 'I'], steps: ['Iodide is the better nucleophile in dry acetone.', 'NaI is soluble in acetone, NaBr/NaCl are not — precipitation drives the exchange.'], check: (v) => /^i(odo)?$/i.test(String(v).trim()) })),
     txt('reasoning', 'Why is dry acetone the solvent of choice for the Finkelstein reaction?', 'insolubl', ['NaI dissolves in acetone but NaCl and NaBr do not.', 'The sodium halide that forms precipitates out, pulling the equilibrium to the iodide.'], /insolubl|precipitat|not solubl/i),
     txt('reasoning', 'Can the Finkelstein reaction be used to make an alkyl fluoride?', 'no', ['Fluoride is a poor nucleophile in these conditions and NaF is insoluble in acetone.', 'Alkyl fluorides need the Swarts reaction (AgF, Hg₂F₂, CoF₂).'], /^no/i),
   ],

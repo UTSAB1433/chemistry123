@@ -1,0 +1,302 @@
+// ============ grading a written answer: several ideas, not one keyword ============
+/**
+ * A "why" question cannot be graded by one regex. "SN1 gives a racemic mixture.
+ * Why?" has a two-part model answer — a planar carbocation AND attack from both
+ * faces — so a student who writes either half is right, and a student who writes
+ * a sentence containing the word "planar" by accident should not be.
+ *
+ * The grader here scores the student's answer against the model answer and its
+ * worked steps:
+ *   • curated synonyms (a template's `accept` list) always pass
+ *   • an answer that contains the model answer passes
+ *   • a yes/no answer is decided by its first few words
+ *   • otherwise the answer must share real content words with the model answer
+ *     AND have most of its own words present there, so a stream of keywords
+ *     cannot pass
+ */
+
+const SUB = { '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4', '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9' };
+const SUP = { '\u2070': '0', '\u00b9': '1', '\u00b2': '2', '\u00b3': '3', '\u2074': '4', '\u2075': '5', '\u2076': '6', '\u2077': '7', '\u2078': '8', '\u2079': '9' };
+
+/** lowercase, unify sub/superscripts, unify dashes, keep chemical formulas intact */
+export function normText(s) {
+  return String(s ?? '')
+    .replace(/[\u2080-\u2089]/g, (c) => SUB[c] || c)
+    .replace(/[\u2070-\u2079]/g, (c) => SUP[c] || c)
+    .replace(/[\u207b]/g, '-')
+    .replace(/[\u207a]/g, '+')
+    .replace(/[\u2192\u21d2\u27f6]/g, ' to ')
+    .replace(/[\u2013\u2014]/g, '-')
+    .toLowerCase()
+    .replace(/[\u00d7\u00b7]/g, ' x ')
+    .replace(/[^a-z0-9+\-(). ]+/g, ' ')
+    .replace(/\.(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** words that carry no chemistry */
+const STOP = new Set((
+  'a an the is are was were be been being am of in on at to for with and or but if then than that this these those it its as by from into during ' +
+  'which who whom whose what why how when where do does did done can could should would may might must will shall have has had having also so because since while about above below over under again further once here there ' +
+  'all any each few more most other some such only own same too very just now then thus hence therefore however answer type give name also please sir maam ma\'am ' +
+  'he she they them his her their we you your i me my our us one two'
+).split(/\s+/));
+
+const stem = (w) => {
+  if (w.length <= 4) return w;
+  return w.replace(/(ies)$/, 'y').replace(/(ses|es)$/, 's').replace(/(ing|ed|es|s)$/, '').replace(/e$/, '') || w;
+};
+
+/** the words that actually mean something, with subscripts/dashes already folded */
+export function contentWords(s) {
+  return normText(s)
+    .split(/[^a-z0-9+\-().]+/)
+    .map((w) => w.replace(/^[-().]+|[-().]+$/g, ''))
+    .filter((w) => w.length >= 2 && !STOP.has(w))
+    .map(stem)
+    .filter((w) => w.length >= 2 && !STOP.has(w));
+}
+
+const YESNO = {
+  yes: 'yes', y: 'yes', yeah: 'yes', positive: 'yes', pos: 'yes', true: 'yes', present: 'yes', feasible: 'yes', spontaneous: 'yes',
+  no: 'no', n: 'no', not: 'no', negative: 'no', neg: 'no', false: 'no', absent: 'no', infeasible: 'no', impossible: 'no',
+};
+const isYesNo = (a) => Boolean(YESNO[normText(a).split(' ')[0]]);
+
+/** species named anywhere in a stem: He, N₂, CO₂, Mg, H₂SO₄ … */
+export const speciesIn = (text) => (String(text || '').match(/(?:^|[\s,(])([A-Z][a-z]?[0-9]?|[A-Z]{2,3})(?=[\s,:.)]|$)/g) || [])
+  .map((x) => x.trim().replace(/[,(]+/g, ''))
+  .filter((x) => x.length <= 4 && !/^(At|In|For|If|The|Answer|Type|Name|Give|K|Pa|To|Of|Is|As)$/i.test(x));
+
+/** shared vocabularies: a question that asks "which is stronger?" has five answers */
+export const WORD_SETS = [
+  ['greater', 'less', 'equal'],
+  ['increase', 'decrease', 'no change'],
+  ['positive', 'negative', 'zero'],
+  ['primary', 'secondary', 'tertiary'],
+  ['SN1', 'SN2', 'both', 'neither'],
+  ['carbylamine', 'Hinsberg'],
+  ['instant', '5 min', 'slow'],
+  ['five', 'six', 'three', 'one'],
+  ['ortho', 'meta', 'para'],
+  ['acidic', 'neutral', 'basic'],
+  ['strong', 'weak'],
+  ['ether', 'alcohol'],
+  ['glycosidic', 'peptide', 'phosphodiester'],
+  ['proteins', 'nucleic acids'],
+  ['primary', 'secondary', 'tertiary'],
+  ['carbylamine', 'Hinsberg'],
+  ['SN1', 'SN2', 'both', 'neither'],
+  ['lowers', 'raises'],
+  ['glycosidic', 'peptide'],
+  ['more', 'less', 'same'],
+  ['greater than 1', 'less than 1', 'equal to 1'],
+];
+
+/** how many of the student's meaningful words also appear in the model answer */
+export function overlap(raw, cur) {
+  const ref = new Set(contentWords([cur.a, ...(cur.steps || []), ...(cur.accept || []).filter((x) => typeof x === 'string')].join(' ')));
+  const typed = contentWords(raw);
+  const hits = typed.filter((w) => ref.has(w));
+  const anchor = new Set(contentWords(cur.a));
+  const anchorHits = hits.filter((w) => anchor.has(w));
+  return { typed, hits, anchorHits, ref, ratio: typed.length ? hits.length / typed.length : 0 };
+}
+
+/**
+ * @returns {{ok: boolean, why: string}} verdict plus a one-line reason
+ */
+export function gradeText(cur, raw) {
+  const v = normText(raw);
+  if (!v) return { ok: false, why: 'empty' };
+  const a = normText(cur.a);
+
+  // 1. answers the template explicitly lists as synonyms
+  for (const acc of cur.accept || []) {
+    if (acc instanceof RegExp) { if (acc.test(String(raw))) return { ok: true, why: 'accepted alternative' }; continue; }
+    const n = normText(acc);
+    if (!n) continue;
+    if (v === n || (` ${v} `).includes(` ${n} `) || (n.length >= 4 && v.includes(n))) return { ok: true, why: 'accepted alternative' };
+  }
+
+  // 2. contradictions the template forbids outright
+  for (const bad of cur.forbid || []) {
+    const rx = bad instanceof RegExp ? bad : new RegExp(String(bad), 'i');
+    if (rx.test(String(raw))) return { ok: false, why: 'contradicts the answer' };
+  }
+
+  // 3. yes / no
+  if (isYesNo(cur.a)) {
+    const want = YESNO[a.split(' ')[0]];
+    const words = v.split(' ');
+    if (words.length > 8) return { ok: false, why: 'not a yes/no answer' };
+    for (const w of words.slice(0, 4)) if (YESNO[w]) return { ok: YESNO[w] === want, why: YESNO[w] === want ? 'yes/no matches' : 'yes/no does not match' };
+    return { ok: false, why: 'no yes/no verdict found' };
+  }
+
+  // 4. a RANKING: compare the two chains token by token, ignoring formatting
+  if (/\s>\s/.test(String(cur.a))) {
+    const want = String(cur.a).split('>').map((x) => normText(x).replace(/[^a-z0-9+()]/g, ''));
+    const got = String(raw).split('>').map((x) => normText(x).replace(/[^a-z0-9+()]/g, '')).filter(Boolean);
+    if (got.length !== want.length) return { ok: false, why: `a ranking needs ${want.length} items, ${got.length} given` };
+    const wrong = want.findIndex((w, i) => w !== got[i]);
+    if (wrong === -1) return { ok: true, why: 'the order is right' };
+    return { ok: false, why: `item ${wrong + 1} is in the wrong place` };
+  }
+
+  // 5. the model answer, said in the student's own words
+  if (a && (v === a || (` ${v} `).includes(` ${a} `))) return { ok: true, why: 'matches the model answer' };
+  // without its locants: "tribromophenol" for "2,4,6-tribromophenol"
+  const bare = a.replace(/^[0-9,\-.\s]+/, '').trim();
+  if (bare && bare !== a && (v === bare || v.includes(bare)) && bare.length >= 5) return { ok: true, why: 'name matches (locants omitted)' };
+
+  // an element symbol answered by its name: He / helium, N / nitrogen
+  const ELEMENTS = { he: 'helium', li: 'lithium', be: 'beryllium', b: 'boron', c: 'carbon', n: 'nitrogen', o: 'oxygen', f: 'fluorine', ne: 'neon', na: 'sodium', mg: 'magnesium', al: 'aluminium', si: 'silicon', p: 'phosphorus', s: 'sulphur', cl: 'chlorine', ar: 'argon', k: 'potassium', ca: 'calcium', fe: 'iron', cu: 'copper', zn: 'zinc', br: 'bromine', i: 'iodine', ag: 'silver', hg: 'mercury', mn: 'manganese', cr: 'chromium', ni: 'nickel', co: 'cobalt', sn: 'tin', pb: 'lead' };
+  const el = ELEMENTS[a.trim()];
+  if (el && v.includes(el)) return { ok: true, why: 'element named in full' };
+  if (ELEMENTS[v.trim()] && Object.entries(ELEMENTS).some(([sym, name]) => name === v.trim() && normText(sym) === a)) return { ok: true, why: 'element named in full' };
+
+  const { typed, hits, anchorHits, ratio } = overlap(raw, cur);
+  if (!typed.length) return { ok: false, why: 'too short' };
+  const multiWord = a.includes(' ');
+  const reasoning = cur.fmt === 'reasoning' || (cur.steps || []).join(' ').split(' ').length > 12;
+  // the answer's own ideas must be present, unless this is a "why" question
+  // where any two ideas from the worked solution count
+  const enough = reasoning ? hits.length >= 2 : (multiWord ? hits.length >= Math.max(2, Math.ceil(contentWords(cur.a).length / 2)) : hits.length >= 1);
+  const anchored = reasoning ? (anchorHits.length >= 1 || hits.length >= 2) : anchorHits.length >= 1;
+  const tidy = ratio >= 0.34;   // most of what they wrote must be on topic
+  if (enough && anchored && tidy) return { ok: true, why: 'covers the key ideas' };
+  if (!hits.length) return { ok: false, why: 'nothing in the answer matches the model answer' };
+  return { ok: false, why: 'missing a key idea' };
+}
+
+/**
+ * The tappable options for a question, when it really has a small closed set of
+ * answers (yes/no, a ranking, or a list the question itself names). Returns []
+ * when free typing is the honest answer — never a bank of irrelevant words.
+ */
+export function optionsFor(cur) {
+  // an ORDER question is answered by tapping the items in a sequence, so its
+  // "options" are the items themselves — never a single-choice list
+  if (/\s>\s/.test(String(cur.a ?? ''))) {
+    const items = String(cur.a).split('>').map((x) => x.trim()).filter(Boolean);
+    for (let i = items.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+    return items;
+  }
+  if (Array.isArray(cur.options) && cur.options.length) {
+    // the real answer must be among them, otherwise they are noise
+    const key = normText(cur.a).replace(/[^a-z0-9+()]/g, '');
+    const fits = cur.options.some((o) => {
+      const n = normText(o).replace(/[^a-z0-9+()]/g, '');
+      return n && (n === key || key.startsWith(n) || n.startsWith(key) || key.includes(n) || n.includes(key));
+    });
+    if (fits) return cur.options.slice(0, 6);
+  }
+  // "explain why" answers are prose: a bank of chips would just be guesswork
+  if (cur.fmt === 'reasoning' && !isYesNo(String(cur.a ?? ''))) return [];
+  const a = String(cur.a ?? '');
+  const shuf = (list) => { const out = list.slice(); for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
+  if (typeof cur.a === 'number') return [];
+  if (/^(yes|no)$/i.test(a.trim())) return ['yes', 'no'];
+  if (/^(no reaction|reaction)$/i.test(a.trim())) return ['no reaction', 'a reaction happens'];
+  // a ranking: the items of the answer, shuffled
+  const q = String(cur.q || '');
+  const species = speciesIn(q);
+  const norm = (s) => normText(s).replace(/[^a-z0-9+()]/g, '');
+  const answerKey = norm(a).slice(0, 12);
+  const candidates = [];
+  // "…prefer: SN1, SN2, both or neither?"  /  "Answer feasible or not feasible."
+  const afterColon = q.match(/[:\u2014]\s*([^?:]{3,110})\?/);
+  const afterAnswer = q.match(/\banswer\s+["“']?([^?.!]{2,90})/i);
+  const afterBracket = q.match(/\((?:answer:?\s*)?([a-z0-9 ,/⁺⁻²³]{2,40})\)/i);
+  // two quoted alternatives, e.g. Answer "positive, not spontaneous" or "negative, spontaneous".
+  const quoted = q.match(/[\u201c"]([^\u201d"]{2,40})[\u201d"]\s*or\s*[\u201c"]([^\u201d"]{2,40})[\u201d"]/);
+  if (quoted) candidates.push(quoted[1].trim(), quoted[2].trim());
+  for (const m of [afterColon, afterAnswer]) {
+    if (!m) continue;
+    const parts = m[1].replace(/["“”']/g, '').split(/\s+or\s+|,\s*|\s*\/\s*/i).map((s) => s.trim()).filter((s) => s && s.length <= 24);
+    if (parts.length >= 2 && parts.length <= 6) candidates.push(...parts);
+  }
+  if (afterBracket) {
+    const parts = afterBracket[1].split(/\s+or\s+|\s*\/\s*|,\s*/i).map((s) => s.trim()).filter(Boolean);
+    if (parts.length === 2 && parts.every((p) => p.length <= 14)) candidates.push(...parts);
+  }
+  let uniq = [...new Set(candidates.map((c) => c.replace(/\.$/, '')))];
+  // "which of these…" questions name their candidates; offer exactly those
+  if (uniq.length < 2) {
+    const words = q.split(/[^A-Za-z0-9\u2080-\u2089\u00b2\u00b3\u207a\u207b()']+/).filter(Boolean);
+    const named = [];
+    for (let i = 0; i < words.length; i += 1) {
+      const w = words[i];
+      if (!/^[A-Z]/.test(w)) continue;
+      // a two-letter capital that is really an element formula (He, Li, Mg) counts
+      if (w.length > 2 || !/^[A-Z][a-z]?$/.test(w)) continue;   // element symbols or one short word
+      named.push(w.replace(/^.*:/, '').replace(/[.,;:!?]+$/, '').replace(/:.*$/, ''));
+    }
+    const BORING = /^(Which|What|Why|Is|Does|How|In|At|The|A|An|If|For|Two|From|Answer|Type|Name|Give|At|K|Pa|Kg|M|L|S|Kj|Mol|G|Cm|Mm|Nm|Dm|V|E|N|T)$/i;
+    const counts = new Map();
+    for (const x of named) counts.set(x, (counts.get(x) || 0) + 1);
+    const setQ = [...counts.entries()]
+      .filter(([x]) => !BORING.test(x) && normText(x).length >= 1)
+      .map(([x]) => x);
+    // a gas/element list (He, N2, CO2) is only a candidate list when the
+    // question actually asks which of them something is — otherwise it is just
+    // data in the stem
+    const asksWhich = /\bwhich\b|\bmost\b|\bleast\b|\bstrongest\b|\bweakest\b|\bhighest\b|\blowest\b/i.test(q);
+    if (asksWhich) {
+      // drop the stem's units and connectives, then take the names it lists
+      const names = setQ.filter((x) => !/^(At|In|For|If|Two|The|Answer|Type|Name|Give|K|Pa|Kg|M|L|S|V|E|N|T|Cm|Mm|Dm|Nm|Mol|G)$/i.test(x));
+      if (names.length >= 1 && names.length <= 5) {
+        uniq = [...new Set(names.concat(speciesIn(q)))];
+      }
+    }
+  }
+  // an element or halogen asked for by symbol: F, Cl, Br, I / the common few
+  if (uniq.length < 2 && /^(F|Cl|Br|I|S|P|C|N|O|H)$/i.test(a.trim())) {
+    uniq = ['F', 'Cl', 'Br', 'I'];
+  }
+  // fall back to a shared vocabulary when the question asks for one of its words
+  if (uniq.length < 2) {
+    const words = new Set(normText(q).split(' '));
+    const hit = WORD_SETS.find((ws) => {
+      const inQ = ws.filter((w) => w.split(' ').every((p) => words.has(p)));
+      const ans = ws.some((w) => {
+        const n = norm(w).replace(/[^a-z0-9+()]/g, '');
+        return n.length >= 3 && (normText(a).replace(/[^a-z0-9+()]/g, '') === n
+          || normText(a).replace(/[^a-z0-9+()]/g, '').startsWith(n));
+      });
+      return inQ.length >= 2 && ans;
+    });
+    if (hit) uniq = hit.slice();
+  }
+  if (uniq.length < 2) {
+    // the question itself must name one of the vocabulary's words, otherwise a
+    // set could attach to a question that has nothing to do with it
+    const qn = ` ${normText(q)} `;
+    const set = WORD_SETS.find((ws) => ws.some((w) => {
+      const n = norm(w);
+      return n.length >= 3 && qn.includes(` ${n.split(' ')[0]}`) && !/\bnothing\b|\bnever\b/i.test(q);
+    }) && ws.some((w) => {
+      const n = norm(w).replace(/[^a-z0-9+()]/g, '');
+      const parts = answerKey.split('/');
+      return parts.some((p) => p && (p === n || p.startsWith(n) || n.startsWith(p)));
+    }));
+    if (set) uniq = set.slice();
+  }
+
+  if (uniq.length < 2 && species.length >= 2 && species.length <= 5 && /\bamong\b|\bwhich of\b|\bthese\b|\bstrongest\b|\bweakest\b/i.test(q)) {
+    uniq = species.slice();
+  }
+  if (uniq.length < 2 || uniq.length > 6) return [];
+  // only offer them if the real answer is genuinely one of them
+  const normOpt = (o) => norm(o).replace(/[^a-z0-9+()]/g, '');
+  const parts = answerKey.split('/').filter(Boolean).map((x) => x.replace(/^(a|an|the)/, '')).filter(Boolean);
+  const same = (o) => {
+    const n = normOpt(o).replace(/^(a|an|the)/, '');
+    if (!n) return false;
+    return parts.some((p) => p && (p === n || p.startsWith(n) || n.startsWith(p) || p.includes(n) || n.includes(p)));
+  };
+  return uniq.some(same) ? uniq : [];
+
+}
