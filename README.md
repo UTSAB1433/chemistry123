@@ -23,8 +23,11 @@ CSS + app inlined, zero network requests). No build step is required to host it.
 
 Everything on the site side is already done:
 
-* `CNAME` in the repo root names `class12.allchemist.in`, so GitHub Pages serves the site
-  under that host once the DNS record exists.
+* The page declares `https://class12.allchemist.in/` as its canonical URL, and the build
+  carries a `CNAME` file for that host. **The CNAME is deliberately not committed yet:**
+  the moment GitHub Pages sees a custom domain it redirects the existing
+  `utsab1433.github.io` link there, and that link must not break while the DNS record is
+  still missing. Add it back (one line, `class12.allchemist.in`) together with the DNS step.
 * The page declares `https://class12.allchemist.in/` as its canonical URL and its
   installable-app name is **CHEM 100 · AllChemist**.
 
