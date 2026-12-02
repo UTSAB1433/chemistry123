@@ -34,7 +34,7 @@ const RECIP = {
         { g: 'CO₂', K: 1.67e8 }, { g: 'O₂', K: 7.6e8 }, { g: 'N₂', K: 1.6e9 }, { g: 'He', K: 1.4e5 },
       ].sort(() => Math.random() - 0.5);
       const best = gases.slice().sort((a, b) => a.K - b.K)[0];
-      return { fmt: 'compare', q: `At 298 K the Kₕ values are ${gases.map((x) => `${x.g}: ${sci(x.K)} Pa`).join(', ')}. Which gas is the MOST soluble at the same partial pressure?`, a: best.g, steps: ['Solubility x = p/Kₕ, so the SMALLEST Kₕ gives the largest mole fraction.', `Smallest Kₕ belongs to ${best.g}.`], check: (v) => String(v).toLowerCase().replace(/[₀-₉]/g, '').trim().includes(best.g.toLowerCase()) };
+      return { fmt: 'compare', q: `At 298 K the Kₕ values are ${gases.map((x) => `${x.g}: ${sci(x.K)} Pa`).join(', ')}. Which gas is the MOST soluble at the same partial pressure?`, a: best.g, options: gases.map((x) => x.g), steps: ['Solubility x = p/Kₕ, so the SMALLEST Kₕ gives the largest mole fraction.', `Smallest Kₕ belongs to ${best.g}.`], check: (v) => String(v).toLowerCase().replace(/[₀-₉]/g, '').trim().includes(best.g.toLowerCase()) };
     },
   ],
 
@@ -144,7 +144,7 @@ const RECIP = {
         { s: '0.1 m glucose', i: 1 }, { s: '0.1 m NaCl', i: 2 }, { s: '0.1 m CaCl₂', i: 3 }, { s: '0.1 m Al₂(SO₄)₃', i: 5 },
       ].sort(() => Math.random() - 0.5);
       const best = opts.slice().sort((a, b) => b.i - a.i)[0];
-      return { fmt: 'compare', q: `Which of these has the LOWEST freezing point: ${opts.map((o) => o.s).join(', ')}?`, a: best.s, steps: ['ΔTբ ∝ i × m; all have m = 0.1, so the largest i wins.', `${best.s} gives i = ${best.i}, the largest particle count.`], check: (v) => String(v).toLowerCase().includes(best.s.split(' ')[1].toLowerCase().slice(0, 4)) };
+      return { fmt: 'compare', q: `Which of these has the LOWEST freezing point: ${opts.map((o) => o.s).join(', ')}?`, a: best.s, options: opts.map((o) => o.s), steps: ['ΔTբ ∝ i × m; all have m = 0.1, so the largest i wins.', `${best.s} gives i = ${best.i}, the largest particle count.`], check: (v) => String(v).toLowerCase().includes(best.s.split(' ')[1].toLowerCase().slice(0, 4)) };
     },
   ],
 

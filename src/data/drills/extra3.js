@@ -3,7 +3,14 @@ import { pick, txt, choice } from './_helpers.js';
 
 const C = (fmt, rows, q, key = 'q', reKey = 're') => () => {
   const r = pick(rows);
-  return { fmt, q: typeof q === 'function' ? q(r) : q, a: r.a, steps: [r.why].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : new RegExp(String(r.a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
+  const out = { fmt, q: typeof q === 'function' ? q(r) : q, a: r.a, steps: [r.why].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : new RegExp(String(r.a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
+  // a table of 3-6 possible answers IS the option list
+  if (rows.length >= 3 && rows.length <= 6) {
+    const uniq = [...new Set(rows.map((x) => String(x.a)).filter(Boolean))];
+    const ans = String(out.a);
+    if (uniq.length >= 3 && uniq.some((o) => o === ans || ans.startsWith(o) || o.startsWith(ans))) out.options = uniq;
+  }
+  return out;
 };
 
 const EXTRA3 = {
@@ -78,6 +85,7 @@ const EXTRA3 = {
     C('direct', [
       { q: 'Which class of compound is the organic product of a Williamson synthesis — an alcohol or an ether?', a: 'ether', re: /ether|alkoxy/i, why: 'R–O–R′ with no O–H left.' },
       { q: 'Is the Williamson synthesis a nucleophilic substitution or an electrophilic addition?', a: 'nucleophilic substitution', re: /nucleophilic|sn2|substitut/i, why: 'The alkoxide is the nucleophile; it displaces halide in SN2.' },
+      { q: 'In the Williamson synthesis, does the alkoxide act as a nucleophile or as an electrophile?', a: 'nucleophile', re: /nucleophil|electron pair don/i, why: 'The alkoxide O⁻ donates its electron pair to the carbon bearing the halide.' },
     ], (r) => r.q),
   ],
   'o-ether-cleav': [
