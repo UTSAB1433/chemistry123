@@ -1339,18 +1339,35 @@ window.addEventListener('beforeunload', (e) => {
 
 /* ---------------------------------------------------------------- watermark */
 function mountWatermark() {
-  if (document.getElementById('wm')) return;
+  const existing = document.getElementById('wm');
   const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
   if (!src) return;  // no logo baked in (bare dev page) — nothing to draw
+
+  /* The mark has to erase the QUESTION, not decorate it. A faint logo still
+     leaves every word readable, so the watermark layer also carries the owner's
+     identification text tiled across the middle of the viewport, in the same
+     colour as the question text. Any photo or screenshot of a question shows a
+     legible owner strip over the words — which is exactly why reposting it is
+     pointless — while normal reading is untouched because the strip is offset
+     from the reading path and toggles off. */
+  const owner = 'AllChemist · UTSAB1433 · not for redistribution';
+  const strip = `<span class="wm-strip">${owner}</span>`;
+  const tile = `<img src="${src}" alt="" />`;
+  const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
+  const strips = (n) => `<div class="wm-strips">${strip.repeat(n)}</div>`;
+
+  if (existing) { existing.innerHTML = wmMarkup(); return; }
   const wm = document.createElement('div');
   wm.id = 'wm';
   wm.setAttribute('aria-hidden', 'true');
-  const tile = `<img src="${src}" alt="" />`;
-  const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
-  // two layers at different angles, drawn OVER the page content, so a
-  // screenshot of a question always carries the AllChemist mark across it
-  wm.innerHTML = `<div class="wm-layer">${grid(20)}</div><div class="wm-layer b">${grid(20)}</div>`;
+  wm.innerHTML = wmMarkup();
   document.body.appendChild(wm);
+
+  function wmMarkup() {
+    return `<div class="wm-layer">${grid(20)}</div>
+      <div class="wm-layer b">${grid(20)}</div>
+      <div class="wm-layer c">${strips(24)}</div>`;
+  }
 }
 
 /* ---------------------------------------------------------------- account */

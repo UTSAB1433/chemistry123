@@ -159,6 +159,33 @@ html[data-theme="dark"] body::before {
 /* dark backgrounds need a touch more opacity for the mark to read */
 html[data-theme="dark"] #wm img { opacity: calc(var(--watermark-op) * 1.9); }
 html[data-wm="off"] #wm { display: none; }
+/* the owner strip: legible owner text tiled across the screen */
+#wm .wm-layer.c { transform: rotate(-20deg); }
+#wm .wm-strips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9vh 3vw;
+  width: 100%;
+  height: 100%;
+  align-content: space-around;
+  justify-items: center;
+}
+#wm .wm-strip {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 820;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--txt);
+  opacity: 0.16;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  transform: rotate(90deg);
+}
+html[data-theme="dark"] #wm .wm-strip { mix-blend-mode: screen; opacity: 0.12; }
+/* when the shield trips, the mark comes forward with the blur */
+html.shield-hit #wm .wm-strip { opacity: 0.5; }
+
 /* one-time account nudge, sits under the top bar */
 #wm .wm-nudge { display: none; }
 
@@ -628,6 +655,18 @@ html[data-theme="dark"] .ma-opt.no { background: rgba(251,113,133,.06); }
 /* ---------- phone: never let a card spill off the screen ---------- */
 @media (max-width: 640px) {
   .shell { padding-left: 12px; padding-right: 12px; }
+  .verdict { padding: 12px 13px; border-radius: 14px; }
+  .verdict .vb { font-size: 13.5px; }
+  .ma-head { padding: 9px 11px; font-size: 14.5px; }
+  .ma-why { font-size: 13.4px; line-height: 1.62; }
+  .ma-opts-head { margin: 13px 0 6px; }
+  .ma-opt { gap: 3px 8px; padding: 9px 10px; font-size: 13px; }
+  .ma-reason { font-size: 12.6px; line-height: 1.55; }
+  .resultbar { padding: 11px 13px; gap: 10px; }
+  .rb-head { font-size: 14px; }
+  /* keep the reading column tight so a phone shows a whole question at once */
+  .qtext { margin-bottom: 16px !important; }
+  .opts { gap: 8px; }
   .qtext { font-size: 16.5px; line-height: 1.55; }
   .opt { padding: 13px 12px; font-size: 14.5px; }
   .opt .k { flex: 0 0 auto; }
@@ -707,3 +746,24 @@ html[data-theme="dark"] .ma-opt.no { background: rgba(251,113,133,.06); }
   .fsym dd { margin-bottom: 7px; }
   .fdrill .btn { width: 100%; }
 }
+
+/* ---------- result banner: one line of verdict, then the answer ---------- */
+.resultbar {
+  display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  padding: 13px 16px; border-radius: 15px; margin-top: 18px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  animation: rise .24s cubic-bezier(.2,.9,.2,1);
+}
+.resultbar.ok { background: rgba(15,157,99,.08); border-color: rgba(15,157,99,.3); }
+.resultbar.partial { background: rgba(180,83,9,.07); border-color: rgba(180,83,9,.28); }
+.resultbar.no { background: rgba(225,29,72,.06); border-color: rgba(225,29,72,.26); }
+.rb-icon { font-size: 19px; line-height: 1.2; flex: 0 0 auto; }
+.rb-body { flex: 1; min-width: 140px; }
+.rb-head { font-weight: 820; font-size: 14.5px; color: var(--txt); }
+.rb-note { font-size: 13px; line-height: 1.55; color: var(--muted); margin-top: 3px; }
+.rb-chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rb-chips .chip { font-size: 10.5px; padding: 3px 8px; }
+.nextrow { margin-top: 16px; }
+/* the model-answer card should not waste a screen of padding */
+.verdict { padding: 15px 17px; margin-top: 12px; }
+.verdict .vh { margin-bottom: 10px; }

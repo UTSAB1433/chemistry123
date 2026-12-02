@@ -205,38 +205,34 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   function finish(ok, partial, note, score) {
     lockUi();
     const cls = ok ? 'ok' : partial ? 'partial' : 'no';
-    const icon = ok ? '✅' : partial ? '🟡' : '❌';
-    const head = ok ? 'Correct' : partial ? 'Almost' : 'Not yet';
+    const icon = ok ? '\u2705' : partial ? '\u{1F7E1}' : '\u274C';
+    const head = ok ? 'Correct' : partial ? 'Almost \u2014 partly right' : 'Not yet';
     const label = q.type === 'mcq' ? 'Model answer & reason' : q.type === 'numeric' ? 'Working & value' : 'Model answer';
+    const m = Math.round(mastery(q) * 100);
+    // one compact result banner instead of two stacked boxes repeating "Correct"
     fb.innerHTML = `
-      <div class="verdict ${cls}">
-        <div class="vh">${icon} ${head}${q.type === 'text' && typeof score === 'number' ? ` · estimated ${score}%` : ''}</div>
-        <div class="vb">${esc(note || '')}</div>
+      <div class="resultbar ${cls}">
+        <span class="rb-icon">${icon}</span>
+        <div class="rb-body">
+          <div class="rb-head">${head}${q.type === 'text' && typeof score === 'number' ? ` \u00b7 estimated ${score}%` : ''}</div>
+          ${note ? `<div class="rb-note">${esc(note)}</div>` : ''}
+        </div>
+        <div class="rb-chips">
+          ${q.src ? `<span class="chip src">${esc(q.src)}</span>` : ''}
+          <span class="chip ${m > 70 ? 'good' : m > 35 ? 'warn' : 'bad'}">mastery ${m}%</span>
+        </div>
       </div>
-      <div class="verdict ${ok ? 'ok' : 'partial'}">
-        <div class="vh">📘 ${label}</div>
+      <div class="verdict ${ok ? 'ok' : partial}">
+        <div class="vh">\u{1F4D8} ${label}</div>
         <div class="vb">${modelAnswerHtml(q)}</div>
       </div>
-      ${ok ? '' : `<div class="row" style="margin-top:14px">
-        <button class="btn big primary" id="next">Got it → next</button>
-        <span class="dim-lock">This item will come back to you until you get it twice in a row.</span>
-      </div>`}
-      ${ok ? `<div class="row" style="margin-top:14px"><button class="btn big primary" id="next">Next →</button></div>` : ''}
-    `;
+      <div class="row nextrow">
+        <button class="btn big primary" id="next">${ok ? 'Next \u2192' : 'Got it \u2192 next'}</button>
+        ${ok ? '' : '<span class="dim-lock">This item comes back until you get it twice in a row.</span>'}
+      </div>`;
     const nb = fb.querySelector('#next');
     if (nb) nb.onclick = () => onDone && onDone(ok, partial);
-    renderMark(host, q);
     return ok;
-  }
-
-  function renderMark(container, question) {
-    const m = mastery(question);
-    const div = document.createElement('div');
-    div.className = 'row';
-    div.style.marginTop = '14px';
-    div.innerHTML = `<span class="chip">${question.src ? '📄 ' + esc(question.src) : ''}</span>
-      <span class="chip ${m > 0.7 ? 'good' : m > 0.35 ? 'warn' : 'bad'}">mastery ${Math.round(m * 100)}%</span>`;
-    container.appendChild(div);
   }
 
   submit.onclick = () => {

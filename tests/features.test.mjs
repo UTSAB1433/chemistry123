@@ -139,8 +139,15 @@ console.log('\n--- 5. watermark markup ---');
 // file supplies window.__MARK__. Check the markup contract and the CSS z-order.
 const { readFileSync } = await import('node:fs');
 const appSrc = readFileSync('src/app.js', 'utf8');
-assert(/wm\.innerHTML = `<div class="wm-layer">\$\{grid\(20\)\}<\/div><div class="wm-layer b">/.test(appSrc),
+assert(/wm-layer">\$\{grid\(20\)\}/.test(appSrc) && /wm-layer b">\$\{grid\(20\)\}/.test(appSrc),
   'watermark renders two tiled layers of logo marks');
+assert(/wm-layer c">\$\{strips\(24\)\}/.test(appSrc) && /not for redistribution/.test(appSrc),
+  'an owner strip is tiled over the question so a capture is identifiable');
+assert(appSrc.includes('not for redistribution'),
+  'the strip names the owner plainly');
+const cssText = readFileSync('src/styles.css', 'utf8');
+assert(cssText.includes('html.shield-hit #wm .wm-strip { opacity: 0.5; }'),
+  'the owner strip comes forward while the shield trips');
 assert(/wm\.setAttribute\('aria-hidden', 'true'\)/.test(appSrc), 'watermark is aria-hidden (decorative)');
 const css = readFileSync('src/styles.css', 'utf8');
 const wmBlock = css.slice(css.indexOf('\n#wm {'), css.indexOf('html[data-wm="off"] #wm'));
