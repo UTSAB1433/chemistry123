@@ -38,7 +38,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CHEM 100 · AllChemist — ISC XII Board Prep</title>
+<title>CHEM 100 · AllChemist — ISC Class 12 Board Prep</title>
 <meta name="description" content="Adaptive ISC Class 12 Chemistry practice built from the AllChemist notes — MCQ, numericals, estimated answer checking, and a gauntlet you cannot leave until you are flawless." />
 <meta name="theme-color" content="#ffffff" />
 <meta name="color-scheme" content="light dark" />
@@ -47,11 +47,11 @@ const html = `<!DOCTYPE html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="CHEM 100" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CHEM 100 · AllChemist — ISC XII Chemistry board prep" />
+<meta property="og:title" content="CHEM 100 · AllChemist — ISC Class 12 Chemistry board prep" />
 <meta property="og:site_name" content="AllChemist" />
 <meta property="og:description" content="${NQ} questions across all ten chapters, adaptive drilling, and a gauntlet that resets the run on a single miss. Open on phone or laptop." />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="CHEM 100 — ISC XII Chemistry board prep" />
+<meta name="twitter:title" content="CHEM 100 — ISC Class 12 Chemistry board prep" />
 <meta name="twitter:description" content="${NQ} exam-grade questions, adaptive drilling, gauntlet mode. Works on phone and laptop." />
 <link rel="canonical" href="https://class12.allchemist.in/" />
 <meta name="application-name" content="CHEM 100 · AllChemist" />
