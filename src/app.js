@@ -1,15 +1,15 @@
 // ============ CHEM 100 · app ============
 import { UNITS, UNIT_BY_ID, UNITS_BY_SECTION, SECTIONS } from './data/units.js';
 import { BANK, BY_ID as _byId } from './data/bank.js';
-import { grade } from './engine/grade.js';
+import { grade, parseNumeric, readBack, prettyNumber } from './engine/grade.js';
 import {
   state, save, resetAll, record, mastery, unitMastery, overallMastery, weakUnits,
   unresolvedCount, pick, shuffled, stats, logRun, lifetimeMistakes, rec,
   snapshotState, mergeState,
 } from './engine/state.js';
-import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys } from './views/components.js';
+import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPadHtml, wireNumericPad } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
-import { drillFor, MASTERY_TARGET, sci } from './data/formula-drills.js';
+import { drillFor, MASTERY_TARGET, sci, wordsFor } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
@@ -1001,6 +1001,15 @@ function nextDrillQuestion() {
   d.lastOk = null;
 }
 
+function namePadHtml(cur) {
+  const words = cur.words || (fmState.drill && wordsFor(fmState.drill.id)) || [];
+  if (!words.length) return '';
+  return `<div class="namebank" id="namebank">
+    <span class="nb-label">Words you may need \u2014 tap to add:</span>
+    ${words.map((w) => `<button type="button" class="nbw" data-nb="${esc(w)}">${esc(w)}</button>`).join('')}
+  </div>`;
+}
+
 function viewDrill() {
   const d = fmState.drill;
   if (!d) return viewFormulas();
@@ -1022,12 +1031,20 @@ function viewDrill() {
 
       <div class="card" style="margin-top:16px">
         <div class="drill-tag">${done ? '\u2713 mastered \u2014 staying sharp' : `question ${d.n + 1}`} \u00b7 fresh every time</div>
-        <p class="qtext" style="margin:10px 0 18px">${esc(cur.q || '')}</p>
-        <div class="row" style="align-items:flex-start">
-          <input class="inp" id="drill-in" placeholder="Your answer \u2014 number, formula or name" autocomplete="off" style="flex:1;min-width:200px" />
+        <p class="qtext" style="margin:10px 0 14px">${esc(cur.q || '')}</p>
+        ${typeof cur.a === 'number' ? numericPadHtml() : namePadHtml(cur)}
+        <div class="row" style="align-items:flex-start;margin-top:12px">
+          <input class="inp" id="drill-in" placeholder="Your answer" autocomplete="off" spellcheck="false"
+                 inputmode="${typeof cur.a === 'number' ? 'text' : 'text'}" style="flex:1;min-width:180px" />
           <button class="btn primary" id="drill-check">Check</button>
         </div>
-        <p class="tiny" style="margin-top:8px">Numbers are accepted within 2 % \u00b7 scientific notation like 4.6e-6 works \u00b7 names are matched loosely.</p>
+        <div class="readback" id="drill-read"></div>
+        <div class="tiny" style="margin-top:6px">
+          ${typeof cur.a === 'number'
+            ? 'Any format works: <b>4.6e-6</b>, <b>4.6×10⁻⁶</b>, <b>4.6 x 10^-6</b>, <b>0.0000046</b>, <b>1/6</b>, <b>5%</b>. Units are optional.'
+            : 'Type the name or formula \u2014 spelling is matched loosely.'}
+        </div>
+        ${typeof cur.a !== 'number' && cur.a ? '<button class="btn ghost" id="drill-hint" style="margin-top:10px;padding:7px 12px;font-size:12.5px">\u{1F4A1} Hint</button><div id="drill-hintbox" class="hintbox"></div>' : ''}
         <div id="drill-fb" style="margin-top:14px"></div>
       </div>
 
@@ -1036,6 +1053,19 @@ function viewDrill() {
         <div class="feq" style="margin:0">${esc(f.eq)}</div>
       </div>
     </div>`;
+}
+
+function similarity(a, b) {
+  if (!a.length || !b.length) return 0;
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
 }
 
 function gradeDrill() {
@@ -1048,13 +1078,17 @@ function gradeDrill() {
   if (!val) { inp.focus(); return; }
   const cur = d.current;
   let ok;
-  const numeric = typeof cur.a === 'number';
-  if (cur.check) ok = Boolean(cur.check(val));
-  else if (numeric) {
-    const parsed = Number(String(val).replace(/,/g, '').replace(/×\s*10\^?/i, 'e').replace(/[^0-9eE+\-.]/g, ''));
-    ok = isFinite(parsed) && Math.abs(parsed - cur.a) <= Math.max(cur.tol || 0, Math.abs(cur.a) * 0.02);
+  // A numeric answer ALWAYS goes through the shared parser — a generator's own
+  // check can never quietly use Number() and reject "4×10^-5".
+  if (typeof cur.a === 'number') {
+    const parsed = parseNumeric(val);
+    ok = parsed !== null && Math.abs(parsed - cur.a) <= Math.max(cur.tol || 0, Math.abs(cur.a) * 0.02);
+  } else if (cur.check) {
+    ok = Boolean(cur.check(val));
   } else {
-    ok = String(val).toLowerCase().replace(/\s+/g, ' ').includes(String(cur.a).toLowerCase());
+    const typed = String(val).toLowerCase().replace(/[\s–\-—]/g, '');
+    const want = String(cur.a).toLowerCase().replace(/[\s–\-—]/g, '');
+    ok = typed === want || typed.includes(want) || (want.length > 5 && similarity(typed, want) > 0.82);
   }
   d.answered = true;
   d.lastOk = ok;
@@ -1069,6 +1103,7 @@ function gradeDrill() {
       <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
       <div class="vb">
         <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
+        ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
         <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
         ${ok ? '' : `<div class="tiny">A wrong answer resets the streak \u2014 that is deliberate. The same formula will come back with different numbers.</div>`}
       </div>
@@ -1078,6 +1113,15 @@ function gradeDrill() {
       <button class="btn primary big" id="drill-next">Next question \u2192</button>
       <button class="btn ghost" id="drill-stop">Back to the sheet</button>
     </div>`;
+  // show the streak immediately: pips and the pill update in place
+  document.querySelectorAll('.drill-steps i').forEach((el, i) => el.classList.toggle('on', i < rec.streak));
+  const pill = document.querySelector('.hud .pill:nth-of-type(2)');
+  if (pill) {
+    pill.textContent = `${rec.streak}/${MASTERY_TARGET} in a row`;
+    pill.classList.toggle('good', ok);
+    pill.classList.toggle('bad', !ok);
+  }
+
   const nb = fb.querySelector('#drill-next');
   if (nb) nb.onclick = () => { nextDrillQuestion(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const sb = fb.querySelector('#drill-stop');
@@ -1122,16 +1166,96 @@ function wireFormulas() {
 function wireDrill() {
   if (route.name !== 'drill') return;
   const inp = document.getElementById('drill-in');
+  const read = document.getElementById('drill-read');
+
+  /* live read-back: show the student what their answer MEANS before they commit */
+  const showRead = () => {
+    if (!read || !inp) return;
+    const raw = inp.value.trim();
+    if (!raw) { read.className = 'readback'; read.textContent = ''; return; }
+    const back = readBack(raw);
+    if (!back) { read.className = 'readback bad'; read.textContent = '\u26a0\ufe0f Could not read that as a number yet'; return; }
+    read.className = 'readback ok';
+    read.innerHTML = `<span class="rb-arrow">\u2192</span> read as <b>${esc(back.text)}</b>`;
+  };
+
   if (inp) {
-    inp.onkeydown = (e) => { if (e.key === 'Enter') gradeDrill(); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); gradeDrill(); } };
+    inp.oninput = showRead;
     inp.focus();
+    inp.setSelectionRange?.(inp.value.length, inp.value.length);
   }
+
+  /* the keypad inserts exactly what the parser accepts */
+  const insert = (text) => {
+    if (!inp) return;
+    const at = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, at) + text + inp.value.slice(end);
+    const caret = at + text.length;
+    inp.focus();
+    inp.setSelectionRange?.(caret, caret);
+    showRead();
+  };
+  document.querySelectorAll('[data-np]').forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.np;
+      if (k === 'del') {
+        if (!inp) return;
+        const at = inp.selectionStart ?? inp.value.length;
+        const end = inp.selectionEnd ?? inp.value.length;
+        if (at !== end) inp.value = inp.value.slice(0, at) + inp.value.slice(end);
+        else if (at > 0) inp.value = inp.value.slice(0, at - 1) + inp.value.slice(at);
+        inp.focus();
+        inp.setSelectionRange?.(Math.max(0, at - 1), Math.max(0, at - 1));
+        showRead();
+        return;
+      }
+      if (k === 'e') return insert('e-');
+      if (k === '\u00f7') return insert('/');
+      if (k === '\u00d7') return insert('*');
+      if (k === '\u2212') return insert('-');
+      if (k === '\u207b\u00b9') return insert('^-1');
+      return insert(k);
+    };
+  });
+  document.querySelectorAll('[data-np-ins]').forEach((b) => {
+    b.onclick = () => insert(b.getAttribute('data-np-ins') || '');
+  });
+  document.querySelectorAll('[data-nb]').forEach((b) => {
+    b.onclick = () => {
+      if (!inp) return;
+      const sep = inp.value && !/\s$/.test(inp.value) ? ' ' : '';
+      inp.value += sep + b.getAttribute('data-nb');
+      inp.focus();
+      showRead();
+    };
+  });
+
+  const hint = document.getElementById('drill-hint');
+  if (hint) {
+    hint.onclick = () => {
+      const box = document.getElementById('drill-hintbox');
+      const d = fmState.drill;
+      const f = d && FORMULAS.find((x) => x.id === d.id);
+      if (!box) return;
+      box.style.display = 'block';
+      box.innerHTML = f ? `<b>Formula:</b> ${esc(f.eq)}<br/><span class="dim-lock">${esc(f.hook || f.why)}</span>` : '';
+      hint.style.display = 'none';
+    };
+  }
+
   const btn = document.getElementById('drill-check');
   if (btn) btn.onclick = gradeDrill;
   const ex = document.getElementById('drill-exit');
   if (ex) ex.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
-}
 
+  /* after answering: Enter goes to the next question */
+  const nextBtn = document.getElementById('drill-next');
+  if (nextBtn && inp) {
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); nextBtn.click(); } };
+  }
+}
 
 function viewExam() {
   if (route.session?.exam) return viewExamRun(route.session);
