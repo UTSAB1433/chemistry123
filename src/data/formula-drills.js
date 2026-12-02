@@ -802,25 +802,39 @@ DRILLS['o-sandmeyer'] = () => {
 };
 
 /* ------------------------------------------------------------------ exports */
-/** How many questions it takes to "master" one formula. */
-export const MASTERY_TARGET = 5;
+/**
+ * Rounds 1-3 gave each formula a single generator, so "mastery" could be earned
+ * by answering the same sentence five times with different numbers. Round 4
+ * replaces that with a FORMAT library (./drills/index.js): every formula offers
+ * several genuinely different shapes of question — direct substitution,
+ * rearrangement, a multi-step calculation, a ranking, and an explanation — and
+ * each format has to be cleared on its own.
+ */
+import { drawFor, formatsFor, FORMAT_TARGET, FORMAT_LABEL, TEMPLATE_COUNT as TEMPLATES } from './drills/index.js';
 
-/** The drill for a formula id, or null when it has no generator yet. */
-export function drillFor(formula) {
-  const make = DRILLS[formula.id];
-  if (make) return make;
-  // fallback: reuse the sheet's worked example with new numbers where possible
-  return () => ({
-    q: formula.ex.q,
-    a: formula.ex.a, tol: 0, unit: '',
-    check: (v) => {
-      const a = String(formula.ex.a).toLowerCase();
-      const b = String(v).toLowerCase();
-      const nums = (String(formula.ex.a).match(/-?\d+\.?\d*/g) || [])[0];
-      return (nums && b.includes(nums)) || (a.length > 4 && b.length > 2 && a.includes(b.slice(0, 4)));
-    },
-    steps: formula.ex.steps,
-  });
+/** How many questions it takes to "master" one formula (legacy count, kept for the UI). */
+export const MASTERY_TARGET = 5;
+export { FORMAT_TARGET, FORMAT_LABEL };
+export const FORMATS_PER_FORMULA = formatsFor;
+export const TEMPLATE_COUNT = TEMPLATES;
+
+/**
+ * The drill for a formula: a zero-argument function that draws one fresh
+ * question. Pass a format name to force a particular shape of question.
+ */
+export function drillFor(formula, fmt) {
+  return () => {
+    const q = drawFor(formula.id, fmt);
+    if (q) return q;
+    // fallback (should not happen): the sheet's worked example, unchanged
+    return {
+      fmt: 'direct',
+      q: formula.ex.q,
+      a: formula.ex.a, tol: 0, unit: '',
+      check: (v) => String(v).toLowerCase().includes(String(formula.ex.a).toLowerCase().slice(0, 6)),
+      steps: formula.ex.steps,
+    };
+  };
 }
 
 export const DRILL_COUNT = Object.keys(DRILLS).length;
