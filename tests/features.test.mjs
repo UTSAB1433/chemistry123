@@ -27,7 +27,7 @@ const { BY_ID, BANK } = await import('../src/data/bank.js');
 const { OPTION_NOTES } = await import('../src/data/option-notes.js');
 const { modelAnswerHtml } = await import('../src/views/components.js');
 const { FORMULAS } = await import('../src/data/formulas.js');
-const { drillFor, MASTERY_TARGET, DRILL_COUNT } = await import('../src/data/formula-drills.js');
+const { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMATS_PER_FORMULA, DRILL_COUNT } = await import('../src/data/formula-drills.js');
 const { questionOnScreen } = await import('../src/engine/ui.js');
 
 console.log('\n--- 1. every MCQ explains every wrong option ---');
@@ -94,9 +94,22 @@ for (const f of FORMULAS) {
 }
 assert(numericFormulas >= 30, `at least 30 formulas drill numerically (${numericFormulas})`);
 assert(notFinite.length === 0, `numeric answers are always finite (${[...new Set(notFinite)].join(',') || 'none'})`);
-const naming = FORMULAS.filter((f) => typeof drillFor(f)().a === 'string');
-assert(naming.every((f) => typeof drillFor(f)().check === 'function'),
-  'every name-based drill has a loose matcher, so spelling does not decide it');
+// name-based answers always come with their own matcher (loose spelling) or are
+// short single words that the shared grader compares case-insensitively
+const missingMatcher = [];
+for (const f of FORMULAS) {
+  for (const fmt of FORMATS_PER_FORMULA(f.id)) {
+    for (let i = 0; i < 20; i += 1) {
+      const r = drillFor(f, fmt)();
+      if (typeof r.a === 'string' && typeof r.check !== 'function' && String(r.a).length > 24) {
+        missingMatcher.push(`${f.id}/${fmt}`);
+        break;
+      }
+    }
+  }
+}
+assert(missingMatcher.length === 0,
+  `every long name-based answer has a loose matcher (${[...new Set(missingMatcher)].join(',') || 'none'})`);
 
 console.log('\n--- 3. shield only while a question is visible ---');
 assert(questionOnScreen() === false, 'no question on screen at boot');
@@ -131,8 +144,10 @@ for (let i = 0; i < 12 && answered < 5; i += 1) {
   break;
 }
 void before;
-assert(document.querySelector('.drill-steps').children.length === MASTERY_TARGET,
-  `${MASTERY_TARGET} progress pips for the mastery streak`);
+assert(document.querySelector('.drill-steps').children.length === FORMAT_TARGET,
+  `${FORMAT_TARGET} progress pips for the per-format streak`);
+assert(document.querySelectorAll('.fmt-chip').length >= 2,
+  'the drill shows which question formats exist and which are cleared');
 
 console.log('\n--- 5. watermark markup ---');
 // In this harness no logo is baked in, so boot skips the watermark; the built

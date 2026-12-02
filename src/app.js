@@ -9,7 +9,7 @@ import {
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPadHtml, wireNumericPad } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
-import { drillFor, MASTERY_TARGET, sci, wordsFor } from './data/formula-drills.js';
+import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci, wordsFor } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
@@ -778,6 +778,8 @@ function wireMistakes() {
 
 /* ---------------------------------------------------------------- FORMULAS */
 const fmState = { cat: 'all', q: '', open: {}, drill: null, masteredOnly: false };
+// exposed only so the test harness can read the answer it should type
+try { Object.defineProperty(window, '__fmDrill', { get: () => fmState.drill, configurable: true }); } catch { /* ignore */ }
 
 /* ---------- formula practice: 5 to master, then endless fresh questions ----------
  * Every formula has a generator, so each practice run builds NEW questions with
@@ -791,19 +793,77 @@ function fmSave(all) {
   try { window.localStorage.setItem(FM_KEY, JSON.stringify(all)); } catch { /* ignore */ }
   try { window.dispatchEvent(new Event('chem100:activity')); } catch { /* ignore */ }
 }
-function fmRecord(id, ok) {
+/**
+ * Progress is kept PER FORMAT. A record looks like
+ *   { seen, right, wrong, formats: { direct: {streak, best}, ... }, mastered: bool }
+ * and `streak`/`best` at the top level are the overall figures shown in the UI.
+ */
+function fmBlank() { return { seen: 0, right: 0, wrong: 0, streak: 0, best: 0, formats: {} }; }
+function fmFmt(r, fmt) { return r.formats[fmt] || (r.formats[fmt] = { streak: 0, best: 0, seen: 0 }); }
+function fmRecord(id, ok, fmt) {
   const all = fmLoad();
-  const r = all[id] || (all[id] = { right: 0, wrong: 0, streak: 0, best: 0, seen: 0 });
+  const r = all[id] || (all[id] = fmBlank());
+  if (!r.formats) r.formats = {};
   r.seen += 1;
   if (ok) { r.right += 1; r.streak += 1; r.best = Math.max(r.best, r.streak); }
   else { r.wrong += 1; r.streak = 0; }
+  if (fmt) {
+    const f = fmFmt(r, fmt);
+    f.seen += 1;
+    if (ok) { f.streak += 1; f.best = Math.max(f.best || 0, f.streak); }
+    else f.streak = 0;
+  }
   fmSave(all);
   return r;
 }
-const fmRec = (id) => fmLoad()[id] || { right: 0, wrong: 0, streak: 0, best: 0, seen: 0 };
-/** a formula is mastered once five straight answers land (wrong ones reset the streak) */
-const fmMastered = (id) => fmRec(id).best >= MASTERY_TARGET;
-const fmProgress = (id) => Math.min(1, fmRec(id).streak / MASTERY_TARGET);
+const fmRec = (id) => {
+  const r = fmLoad()[id];
+  if (!r) return fmBlank();
+  if (!r.formats) r.formats = {};
+  return r;
+};
+/** a format is cleared after FORMAT_TARGET correct answers in a row */
+const fmtCleared = (r, fmt) => (r.formats?.[fmt]?.best || 0) >= FORMAT_TARGET;
+/** every format of the formula cleared => the formula is mastered */
+function fmMastered(id) {
+  const fmts = FORMATS_PER_FORMULA(id);
+  if (!fmts.length) return (fmRec(id).best || 0) >= MASTERY_TARGET;
+  const r = fmRec(id);
+  return fmts.every((f) => fmtCleared(r, f));
+}
+/** 0..1 = fraction of the formula's formats already cleared */
+function fmProgress(id) {
+  const fmts = FORMATS_PER_FORMULA(id);
+  if (!fmts.length) return Math.min(1, (fmRec(id).streak || 0) / MASTERY_TARGET);
+  const r = fmRec(id);
+  return fmts.filter((f) => fmtCleared(r, f)).length / fmts.length;
+}
+/** the format the learner has not cleared yet (or the weakest one), then random */
+function fmNextFormat(id) {
+  const fmts = FORMATS_PER_FORMULA(id);
+  if (!fmts.length) return null;
+  const r = fmRec(id);
+  const open = fmts.filter((f) => !fmtCleared(r, f));
+  if (open.length) {
+    // prefer the format with the fewest visits so all shapes get airtime
+    const min = Math.min(...open.map((f) => r.formats?.[f]?.seen || 0));
+    const least = open.filter((f) => (r.formats?.[f]?.seen || 0) === min);
+    return least[Math.floor(Math.random() * least.length)];
+  }
+  return fmts[Math.floor(Math.random() * fmts.length)];
+}
+
+/** little row of format chips: cleared / in progress / untouched */
+function fmtChips(id) {
+  const fmts = FORMATS_PER_FORMULA(id);
+  const r = fmRec(id);
+  return fmts.map((fmt) => {
+    const st = r.formats?.[fmt];
+    const cls = fmtCleared(r, fmt) ? 'done' : st && st.streak ? 'mid' : '';
+    const t = `${FORMAT_LABEL[fmt] || fmt}: ${st ? `${st.streak || 0}/${FORMAT_TARGET} in a row` : 'not started'}`;
+    return `<span class="fmt-chip ${cls}" title="${esc(t)}">${esc(FORMAT_LABEL[fmt] || fmt)}</span>`;
+  }).join('');
+}
 
 function formulaCard(f) {
   const isOpen = fmState.open[f.id];
@@ -854,10 +914,11 @@ function formulaCard(f) {
             <div class="fblabel">Practice till you own it</div>
             <div class="fdrilltext">
               ${done
-                ? 'Mastered \u2014 every new run still gives you fresh questions, never the same one twice.'
-                : `Answer ${MASTERY_TARGET} in a row, each one freshly generated, and this formula is yours.`}
+                ? 'Mastered in every format \u2014 new runs still mix fresh questions from all of them.'
+                : `${FORMATS_PER_FORMULA(f.id).length} question formats, ${TEMPLATE_COUNT} templates in all \u2014 clear each format (${FORMAT_TARGET} right in a row) and the formula is yours.`}
               <div class="fmbar-mini"><i style="width:${pct}%"></i></div>
-              <span class="tiny">best streak ${rec.best || 0}/${MASTERY_TARGET} \u00b7 ${rec.seen || 0} attempted</span>
+              <div class="fmt-chips">${fmtChips(f.id)}</div>
+              <span class="tiny">${Math.round(pct * 100)}% of formats cleared \u00b7 ${rec.seen || 0} attempted</span>
             </div>
           </div>
           <button class="btn primary" data-fpractice="${f.id}">${done ? 'Practice again' : rec.streak ? 'Resume practice' : 'Practice \u2192'}</button>
@@ -982,6 +1043,7 @@ function startFormulaDrill(id) {
     started: Date.now(),
     masteredBefore: fmMastered(id),
     current: null,
+    currentFmt: null,
     answered: false,
     lastOk: null,
   };
@@ -995,8 +1057,12 @@ function nextDrillQuestion() {
   const d = fmState.drill;
   if (!d) return;
   const f = FORMULAS.find((x) => x.id === d.id);
-  const gen = drillFor(f);
+  // pick the shape first: an uncleared format gets priority, so the learner
+  // cannot tick a formula off by only ever meeting its easiest question.
+  const fmt = fmNextFormat(d.id);
+  const gen = drillFor(f, fmt || undefined);
   d.current = gen();
+  d.currentFmt = d.current.fmt || fmt || 'direct';
   d.answered = false;
   d.lastOk = null;
 }
@@ -1017,20 +1083,23 @@ function viewDrill() {
   const rec = fmRec(d.id);
   const done = fmMastered(d.id);
   const cur = d.current || {};
+  const curFmtStreak = rec.formats?.[d.currentFmt]?.streak || 0;
   return `
     <div class="qwrap">
       <div class="hud">
         <button class="btn ghost" id="drill-exit" style="padding:8px 12px;font-size:12.5px">\u2190 Exit</button>
         <span class="pill" title="${esc(f.t)}">\u{1F9EA} ${esc(f.t)}</span>
-        <span class="pill ${d.lastOk === true ? 'good' : d.lastOk === false ? 'bad' : ''}">${rec.streak}/${MASTERY_TARGET} in a row</span>
+        <span class="pill fmt">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')}</span>
+        <span class="pill ${d.lastOk === true ? 'good' : d.lastOk === false ? 'bad' : ''}">${curFmtStreak}/${FORMAT_TARGET} in a row</span>
         <span style="flex:1"></span>
         <span class="mono dim-lock">${d.n} answered</span>
       </div>
-      <div class="drill-steps">${Array.from({ length: MASTERY_TARGET }, (_, i) =>
-        `<i class="${i < rec.streak ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="drill-steps">${Array.from({ length: FORMAT_TARGET }, (_, i) =>
+        `<i class="${i < curFmtStreak ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id)}</div>
 
       <div class="card" style="margin-top:16px">
-        <div class="drill-tag">${done ? '\u2713 mastered \u2014 staying sharp' : `question ${d.n + 1}`} \u00b7 fresh every time</div>
+        <div class="drill-tag">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')} question \u00b7 ${done ? '\u2713 mastered, staying sharp' : `question ${d.n + 1}`}</div>
         <p class="qtext" style="margin:10px 0 14px">${esc(cur.q || '')}</p>
         ${typeof cur.a === 'number' ? numericPadHtml() : namePadHtml(cur)}
         <div class="row" style="align-items:flex-start;margin-top:12px">
@@ -1094,10 +1163,13 @@ function gradeDrill() {
   d.lastOk = ok;
   d.n += 1;
   if (ok) d.right += 1;
-  const rec = fmRecord(d.id, ok);
+  const beforeMastered = fmMastered(d.id);
+  const rec = fmRecord(d.id, ok, d.currentFmt);
   d.streak = rec.streak;
+  const curFmtNow = rec.formats?.[d.currentFmt] || { streak: 0 };
+  const justCleared = ok && curFmtNow.streak === FORMAT_TARGET;
+  const justMastered = ok && !beforeMastered && fmMastered(d.id);
   inp.disabled = true;
-  const justMastered = ok && rec.streak === MASTERY_TARGET;
   fb.innerHTML = `
     <div class="verdict ${ok ? 'ok' : 'no'}">
       <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
@@ -1105,19 +1177,21 @@ function gradeDrill() {
         <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
         ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
         <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
-        ${ok ? '' : `<div class="tiny">A wrong answer resets the streak \u2014 that is deliberate. The same formula will come back with different numbers.</div>`}
+        ${ok ? '' : `<div class="tiny">A wrong answer resets this format's streak \u2014 that is deliberate. The same format will come back with different numbers.</div>`}
       </div>
     </div>
-    ${justMastered ? `<div class="mastered-banner">\u{1F3C6} Formula mastered \u2014 ${MASTERY_TARGET} in a row. You can keep drilling it; the questions stay fresh.</div>` : ''}
+    ${justCleared && !justMastered ? `<div class="clear-banner">\u2713 <b>${esc(FORMAT_LABEL[d.currentFmt] || d.currentFmt)}</b> format cleared. Next: a shape you have not done yet.</div>` : ''}
+    ${justMastered ? `<div class="mastered-banner">\u{1F3C6} Formula mastered \u2014 every question format cleared. Keep drilling; the questions stay fresh.</div>` : ''}
     <div class="row" style="margin-top:14px">
       <button class="btn primary big" id="drill-next">Next question \u2192</button>
       <button class="btn ghost" id="drill-stop">Back to the sheet</button>
     </div>`;
   // show the streak immediately: pips and the pill update in place
-  document.querySelectorAll('.drill-steps i').forEach((el, i) => el.classList.toggle('on', i < rec.streak));
-  const pill = document.querySelector('.hud .pill:nth-of-type(2)');
+  document.querySelectorAll('.drill-steps i').forEach((el, i) => el.classList.toggle('on', i < curFmtNow.streak));
+  document.querySelectorAll('.fmt-chips').forEach((row) => { row.outerHTML = `<div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id)}</div>`; });
+  const pill = document.querySelector('.hud .pill.good, .hud .pill.bad, .hud .pill:nth-of-type(3)');
   if (pill) {
-    pill.textContent = `${rec.streak}/${MASTERY_TARGET} in a row`;
+    pill.textContent = `${curFmtNow.streak}/${FORMAT_TARGET} in a row`;
     pill.classList.toggle('good', ok);
     pill.classList.toggle('bad', !ok);
   }
