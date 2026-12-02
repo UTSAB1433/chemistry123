@@ -50,11 +50,11 @@ const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter |
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand" data-nav="home" style="cursor:pointer" title="AllChemist · CHEM 100">
+      <div class="brand" data-nav="home" style="cursor:pointer" title="CHEM 100 \u00b7 AllChemist \u00b7 Class 12">
         ${logoImg(34, '', true)}
         <span>
           <span class="bname">CHEM 100</span>
-          <small>AllChemist · ISC XII</small>
+          <small>AllChemist \u00b7 Class 12</small>
         </span>
       </div>
       <div class="spacer"></div>
@@ -73,11 +73,11 @@ function shell(inner) {
       ${logoImg(38, '', true)}
       <div style="flex:1;min-width:180px">
         <div style="font-size:13px;font-weight:700;color:var(--txt)">AllChemist — Science Behind Success</div>
-        <div class="tiny" style="margin-top:2px">Notes, question banks and papers by sir. This trainer is built directly from them.</div>
+        <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>
       </div>
       <div class="row" style="gap:6px">
         <button class="iconbtn" id="wm-toggle" title="Toggle the AllChemist watermark" aria-label="Toggle watermark">${ui.watermark ? '\u{1F441}\ufe0f' : '\u{1F576}\ufe0f'}</button>
-        <span class="tiny">${BANK.length} questions · ISC 2027 syllabus</span>
+        <span class="tiny">${BANK.length} questions \u00b7 ISC Class 12 syllabus</span>
       </div>
     </footer>
   `;
@@ -306,7 +306,7 @@ function planCard(weak, s) {
 async function shareApp() {
   const url = location.href.split('#')[0];
   const data = {
-    title: 'CHEM 100 — ISC XII Chemistry board prep',
+    title: 'CHEM 100 \u2014 ISC Class 12 Chemistry board prep',
     text: `${BANK.length} questions across all ten ISC chapters, adaptive drilling, and a Gauntlet that resets the run on one miss.`,
     url,
   };

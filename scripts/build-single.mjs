@@ -53,6 +53,8 @@ const html = `<!DOCTYPE html>
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="CHEM 100 — ISC XII Chemistry board prep" />
 <meta name="twitter:description" content="${NQ} exam-grade questions, adaptive drilling, gauntlet mode. Works on phone and laptop." />
+<link rel="canonical" href="https://class12.allchemist.in/" />
+<meta name="application-name" content="CHEM 100 · AllChemist" />
 <link rel="icon" href="${MARK}" />
 <meta property="og:image" content="${LOGO}" />
 <link rel="apple-touch-icon" href="${MARK}" />

@@ -1,4 +1,4 @@
-# CHEM 100 — ISC XII Chemistry board prep
+# CHEM 100 — ISC Class 12 Chemistry · AllChemist
 
 An adaptive practice app for the ISC Class 12 Chemistry board paper, built directly from the
 **23 PDFs in your Google Drive folder `CHEMISTRY`** (the AllChemist notes and question papers).
@@ -11,12 +11,44 @@ No framework, no build step, no dependencies at runtime. `index.html` + ES modul
 
 | Link | What it is |
 |---|---|
+| **`https://class12.allchemist.in/`** | the intended address (see *Custom domain* below — needs the DNS record and one DNS check) |
 | `https://raw.githack.com/UTSAB1433/chemistry123/main/index.html` | serves the repo as a live website (works immediately, no setup) |
 | `https://utsab1433.github.io/chemistry123/` | GitHub Pages — needs Pages switched on once in repo Settings |
 | `https://app.netlify.com/drop` | drag the repo folder in, get your own URL in ~10 seconds |
 
 The repo root **is** the built site: `index.html` is a single self-contained file (148 KB,
 CSS + app inlined, zero network requests). No build step is required to host it.
+
+## Custom domain — `class12.allchemist.in`
+
+Everything on the site side is already done:
+
+* `CNAME` in the repo root names `class12.allchemist.in`, so GitHub Pages serves the site
+  under that host once the DNS record exists.
+* The page declares `https://class12.allchemist.in/` as its canonical URL and its
+  installable-app name is **CHEM 100 · AllChemist**.
+
+What has to happen at the registrar (a one-time, five-minute job — the domain has to be
+bought and its DNS pointed, which only its owner can do):
+
+1. Buy `allchemist.in` (or move it to Cloudflare/Namecheap if it is already yours).
+2. Add **one** DNS record (until it exists, the GitHub Pages URL shows a
+   "domain not configured" page — that is expected, the app itself is untouched):
+
+   | Type | Name | Value | TTL |
+   |---|---|---|---|
+   | `CNAME` | `class12` | `utsab1433.github.io` | automatic / 300 |
+
+   (If the provider refuses a CNAME on an apex and you want `allchemist.in` itself to work,
+   add the four A records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+   `185.199.111.153` instead — but `class12.allchemist.in` is the cleaner address.)
+3. In the repo: **Settings → Pages → Custom domain** = `class12.allchemist.in`, then tick
+   **Enforce HTTPS** once the certificate is issued (usually a few minutes).
+4. Firebase: **Authentication → Settings → Authorized domains** → add
+   `class12.allchemist.in`, otherwise sign-in is blocked on the new host.
+
+The `utsab1433.github.io` address keeps working and simply redirects to the custom domain,
+so old links and QR codes do not break.
 
 Progress is stored per-browser in `localStorage`, so every friend keeps their own mastery,
 streak and mistake bank — nobody overwrites anybody else.

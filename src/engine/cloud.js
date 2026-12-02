@@ -112,7 +112,7 @@ function friendly(err) {
   if (c.includes('API_KEY_INVALID') || c.includes('API key not valid') || c.includes('INVALID_API_KEY'))
     return 'This build has no valid Firebase API key, so accounts cannot be created yet. Open Settings below and paste your project\u2019s Web API key \u2014 sign-up will work immediately.';
   if (c.includes('API_KEY_HTTP_REFERRER_BLOCKED') || c.includes('requests-from-referer-are-blocked'))
-    return 'Firebase is blocking this address. In Google Cloud Console \u2192 APIs & Services \u2192 Credentials \u2192 your browser key, add https://utsab1433.github.io/* (and http://localhost/*) to the allowed referrers.';
+    return 'Firebase is blocking this address. In Google Cloud Console \u2192 APIs & Services \u2192 Credentials \u2192 your browser key, add https://class12.allchemist.in/*, https://utsab1433.github.io/* and http://localhost/* to the allowed referrers.';
   if (c.includes('OPERATION_NOT_ALLOWED')) return 'Email sign-in is disabled for this Firebase project. Enable it in the Firebase console \u2192 Authentication \u2192 Sign-in method.';
   if (c.includes('PERMISSION_DENIED') || c.includes('rules')) return 'Firebase denied the write. The Realtime Database rules must allow the signed-in user to read/write their own node.';
   if (c.includes('Failed to fetch') || c.includes('NetworkError')) return 'No connection to Firebase — progress is still saved on this device.';
