@@ -34,7 +34,7 @@ const RECIP = {
         { g: 'CO₂', K: 1.67e8 }, { g: 'O₂', K: 7.6e8 }, { g: 'N₂', K: 1.6e9 }, { g: 'He', K: 1.4e5 },
       ].sort(() => Math.random() - 0.5);
       const best = gases.slice().sort((a, b) => a.K - b.K)[0];
-      return { fmt: 'compare', q: `At 298 K the Kₕ values are ${gases.map((x) => `${x.g}: ${sci(x.K)} Pa`).join(', ')}. Which gas is the MOST soluble at the same partial pressure?`, a: best.g, steps: ['Solubility x = p/Kₕ, so the SMALLEST Kₕ gives the largest mole fraction.', `Smallest Kₕ belongs to ${best.g}.`], check: (v) => String(v).toLowerCase().replace(/[₀-₉]/g, '').includes(best.g.toLowerCase().slice(0, 2)) };
+      return { fmt: 'compare', q: `At 298 K the Kₕ values are ${gases.map((x) => `${x.g}: ${sci(x.K)} Pa`).join(', ')}. Which gas is the MOST soluble at the same partial pressure?`, a: best.g, steps: ['Solubility x = p/Kₕ, so the SMALLEST Kₕ gives the largest mole fraction.', `Smallest Kₕ belongs to ${best.g}.`], check: (v) => String(v).toLowerCase().replace(/[₀-₉]/g, '').trim().includes(best.g.toLowerCase()) };
     },
   ],
 

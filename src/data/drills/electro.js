@@ -31,7 +31,7 @@ const RECIP = {
         { r: 'Ag + Zn²⁺', e: 0.80 - 0.76 - 0.44, s: 'not feasible' },
       ];
       const c = pick(cases);
-      return { fmt: 'reasoning', q: `Is the reaction ${c.r} spontaneous under standard conditions? Answer feasible or not feasible.`, a: c.s, steps: [`E°cell would be ${c.e.toFixed(2)} V.`, c.e > 0 ? 'Positive E° means ΔG° is negative, so the reaction proceeds.' : 'Negative E° means ΔG° is positive, so it does not proceed.'], check: (v) => (c.s === 'feasible' ? /feas|yes|spontane/i.test(String(v)) && !/not|no/i.test(String(v)) : /not|no|non/i.test(String(v))) };
+      return { fmt: 'reasoning', q: `Is the reaction ${c.r} spontaneous under standard conditions? Answer feasible or not feasible.`, a: c.s, steps: [`E°cell would be ${c.e.toFixed(2)} V.`, c.e > 0 ? 'Positive E° means ΔG° is negative, so the reaction proceeds.' : 'Negative E° means ΔG° is positive, so it does not proceed.'], check: (v) => { const t = String(v).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); const no = /\b(not|no|non|infeasible|impossible|never)\b/.test(t); const yes = /\b(feasible|yes|spontaneous|spontaneously|proceeds|possible|goes)\b/.test(t); return c.s === 'feasible' ? yes && !no : no || /\binfeasible\b/.test(t); } };
     },
   ],
 
@@ -75,8 +75,7 @@ const RECIP = {
     },
     /* sign reasoning */
     () => {
-      const pos = Math.random() > 0.5;
-      return { fmt: 'reasoning', q: `A cell has a NEGATIVE E°cell. Is ΔG° positive or negative, and is the cell reaction spontaneous? Answer "positive, not spontaneous" or "negative, spontaneous".`, a: pos ? 'x' : 'positive, not spontaneous', steps: ['ΔG° = −nFE°. A negative E° gives a POSITIVE ΔG°.', 'A positive ΔG° means the reaction is not spontaneous as written.'], check: (v) => /positive/i.test(String(v)) && /not/i.test(String(v)) };
+      return { fmt: 'reasoning', q: `A cell has a NEGATIVE E°cell. Is ΔG° positive or negative, and is the cell reaction spontaneous? Answer "positive, not spontaneous" or "negative, spontaneous".`, a: 'positive, not spontaneous', steps: ['ΔG° = −nFE°. A negative E° gives a POSITIVE ΔG°.', 'A positive ΔG° means the reaction is not spontaneous as written.'], check: (v) => /positive/i.test(String(v)) && /not/i.test(String(v)) };
     },
   ],
 

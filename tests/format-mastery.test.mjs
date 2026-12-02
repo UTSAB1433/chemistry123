@@ -107,7 +107,7 @@ click(document.querySelector('#drill-check'));
 const after = JSON.parse(window.localStorage.getItem('chem100.formulas.v1') || '{}')['p-henry'];
 const stillCleared = Object.entries(after.formats).filter(([, x]) => (x.best || 0) >= FORMAT_TARGET).length;
 assert(stillCleared === clearedNow, 'cleared formats stay cleared after a wrong answer in another format');
-assert((after.formats[fmtNow]?.streak || 0) === 0, 'the current format streak dropped to zero');
+assert((after.formats[fmtNow]?.streak || 0) === 0, `the current format streak dropped to zero (${fmtNow} → ${JSON.stringify(after.formats[fmtNow])})`);
 assert(after.wrong >= 1, 'the miss was counted');
 console.log('  ✓ a miss resets only the format being practised');
 
