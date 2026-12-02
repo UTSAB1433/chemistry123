@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { FORMATS_PER_FORMULA, TEMPLATE_COUNT, FORMAT_TARGET, MASTERY_TARGET, drillFor } from '../src/data/formula-drills.js';
 import { RECIPES, FORMAT_LABEL } from '../src/data/drills/index.js';
 import { FORMULAS } from '../src/data/formulas.js';
-import { parseNumeric, prettyNumber } from '../src/engine/grade.js';
+import { parseNumeric, prettyNumber, matchText } from '../src/engine/grade.js';
 
 const DRAWS = 200;
 let draws = 0;
@@ -100,6 +100,38 @@ ok(`every formula holds at least 8 distinct questions; the shallowest is ${Math.
 const distinct = [...seenText.values()].reduce((n, s) => n + s.size, 0);
 assert(distinct > 3000, `the library holds thousands of distinct questions (${distinct} observed)`);
 ok(`${distinct} distinct questions actually observed in one 200-draw pass`);
+
+console.log('\n--- 3b. never accept an answer that is not the answer ---');
+// A drill's own matcher is loose on purpose ("helium" for "He"). It must not
+// become a wildcard: "definitely-not-the-answer" passed as "no" for weeks
+// because /no/ matches inside the word "not".
+const JUNK = ['definitely-not-the-answer-12345', 'zzz', 'a.b.c', 'qwertyuiop', '.', '('];
+const tooLoose = [];
+for (const f of FORMULAS) {
+  for (const fmt of FORMATS_PER_FORMULA(f.id)) {
+    for (let i = 0; i < 30; i += 1) {
+      const r = drillFor(f, fmt)();
+      if (typeof r.a !== 'string') continue;
+      for (const j of JUNK) {
+        if (matchText(r, j)) { tooLoose.push(`${f.id}/${fmt} accepted "${j}" for "${String(r.a).slice(0, 24)}"`); break; }
+      }
+    }
+  }
+}
+assert.equal(tooLoose.length, 0, `nonsense is rejected:\n    ${[...new Set(tooLoose)].slice(0, 8).join('\n    ')}`);
+ok('nonsense typed into a name question is marked wrong');
+
+// …while real spellings and synonyms still pass
+const accepted = [
+  [{ a: 'no' }, 'no'], [{ a: 'no' }, 'No.'], [{ a: 'not feasible' }, 'infeasible'],
+  [{ a: 'positive, not spontaneous' }, 'positive, not spontaneous'],
+  [{ a: 'He', check: (v) => v.toLowerCase().includes('he') }, 'helium'],
+  [{ a: 'CH₃CH₂OH' }, 'ch3ch2oh'],
+  [{ a: '2,4,6-tribromophenol', check: (v) => /tribromo/i.test(v) }, 'tribromophenol'],
+];
+const rejected = accepted.filter(([cur, typed]) => !matchText(cur, typed));
+assert.equal(rejected.length, 0, `legitimate answers accepted (${rejected.map((x) => x[1]).join(', ')})`);
+ok('legitimate answers, spellings and synonyms are still accepted');
 
 console.log('\n--- 4. mastery model ---');
 assert.equal(FORMAT_TARGET, 2, 'a format needs 2 right in a row');

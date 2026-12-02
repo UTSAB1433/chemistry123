@@ -839,44 +839,6 @@ export function drillFor(formula, fmt) {
 
 export const DRILL_COUNT = Object.keys(DRILLS).length;
 
-/** Words shown as tappable chips for a formula's naming questions. */
-export function wordsFor(formulaId) {
-  return DRILL_WORDS[formulaId] || [];
-}
-
-/* ------------------------------------------------------------------ word banks */
-/**
- * Recognition answers are made of a small vocabulary; giving the student those
- * words as tappable chips turns "I know it but cannot spell it on a phone" into
- * a non-problem — without handing them the answer, because every chip in the
- * bank is a legitimate option and several are wrong.
- */
-export const DRILL_WORDS = {
-  'o-sn': ['SN1', 'SN2', 'both', 'neither'],
-  'o-markov': ['CH₃', 'CH₂', 'CH', 'Br', 'Cl', 'CH₃Br', 'CH₂Br'],
-  'o-finkelstein': ['F', 'Cl', 'Br', 'I'],
-  'o-grignard': ['CH₃', 'C₂H₅', 'OH', 'CH₂OH', 'CH(OH)', 'COOH', 'CO', '(CH₃)₃C'],
-  'o-wurtz': ['CH₃', 'C₂H₅', '(CH₃)₂CH', 'C₆H₅', 'butane', 'ethane'],
-  'o-iodoform': ['yes', 'no'],
-  'o-lucas': ['instant', '5 min', 'slow'],
-  'o-oxidation': ['CH₃CHO', 'CH₃COCH₃', 'no reaction', 'C₆H₅CHO'],
-  'o-williamson': ['C₂H₅OCH₃', 'C₆H₅OCH₃', 'CH₃OC₂H₅'],
-  'o-reimer': ['salicylaldehyde', 'salicylic acid', 'ortho', 'meta', 'para'],
-  'o-kolbe': ['salicylic acid', 'CO₂', 'ortho', 'meta', 'para'],
-  'o-ether-cleav': ['CH₃I', 'C₂H₅I', '2', '1'],
-  'o-acidity': ['>', 'picric acid', 'p-nitrophenol', 'phenol', 'ethanol', 'CCl₃COOH', 'CHCl₂COOH', 'CH₂ClCOOH', 'CH₃COOH', 'HCOOH', 'C₆H₅COOH'],
-  'o-phenol-br2': ['2,4,6-tribromophenol', 'p-bromophenol', '2,4,6-tribromoaniline'],
-  'o-amine-basicity': ['(CH₃)₂NH', '(CH₃)₃N', 'C₆H₅NH₂', 'weaker', 'stronger'],
-  'o-hoffmann': ['methylamine', 'ethylamine', 'propylamine', 'aniline'],
-  'o-gabriel': ['CH₃NH₂', 'C₂H₅NH₂', 'C₆H₅NH₂', 'propylamine'],
-  'o-tests': ['positive', 'negative'],
-  'o-hno2': ['yes', 'no'],
-  'o-sandmeyer': ['chlorobenzene', 'bromobenzene', 'iodobenzene', 'fluorobenzene', 'benzene', 'phenol', 'benzonitrile'],
-  'o-azo': ['orange', 'yellow', 'orange-red'],
-  'o-aniline-protect': ['1', '2', '3', 'CH₃COCl', 'acid', 'alkali', '2,4,6-tribromoaniline'],
-  'o-glucose': ['n-hexane', 'gluconic acid', 'saccharic acid', 'sorbitol', 'glucosazone'],
-  'o-sugars': ['yes', 'no'],
-  'o-bond': ['peptide', 'glycosidic', 'phosphodiester'],
-  'o-chloroform': ['phosgene', 'trichloromethane'],
-  'o-dehydration': ['propene', 'but-1-ene', 'but-2-ene', '2-methylpropene'],
-};
+/* Word banks are intentionally gone: a row of formula chips under a question
+ * told the student nothing useful and invited them to stack all of them into the
+ * answer box. Spelling is matched loosely by the grader instead. */

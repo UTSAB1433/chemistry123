@@ -216,6 +216,67 @@ export function parseNumeric(raw) {
   return v;
 }
 
+/* ---------------------------------------------------------------- text answers */
+const SUBS = { '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4', '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9' };
+const normText = (t) => String(t ?? '')
+  .replace(/[\u2080-\u2089]/g, (c) => SUBS[c] || c)
+  .toLowerCase()
+  .replace(/[\u2013\u2014-]/g, ' ')
+  .replace(/[^a-z0-9\u2080-\u2089.]+/g, ' ')
+  .replace(/\.+(?=\s|$)/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const YES_NO = {
+  yes: 'yes', y: 'yes', yeah: 'yes', positive: 'yes', pos: 'yes', true: 'yes', present: 'yes', feasible: 'yes', spontaneous: 'yes',
+  no: 'no', n: 'no', not: 'no', negative: 'no', neg: 'no', false: 'no', absent: 'no', infeasible: 'no', impossible: 'no',
+};
+
+/**
+ * Grade a NAME / FORMULA answer.
+ *
+ * The drill's own matcher may accept synonyms ("helium" for "He", "dichlorocarbene"
+ * for "carbene") but it can never be the whole story: a loose regex like /no/
+ * matches inside "definitely-not-the-answer". So the matcher is only consulted
+ * once the typed text is plausibly the same *thing* as the answer:
+ *   • yes/no answers are decided by their first word and nothing else
+ *   • a typed answer containing the real answer is always right
+ *   • otherwise the matcher may pass only a short answer that shares the
+ *     opening stem of the real one
+ */
+export function matchText(cur, raw) {
+  const v = normText(raw);
+  const a = normText(cur && cur.a);
+  if (!v) return false;
+  const check = cur && typeof cur.check === 'function' ? cur.check : null;
+  if (!a) return check ? Boolean(check(String(raw))) : false;
+  if (v === a) return true;
+
+  const words = v.split(' ');
+  const first = YES_NO[a.split(' ')[0]];
+  if (first) {
+    // A yes/no answer is a short one. Look for the verdict in the first few
+    // words ("definitely not feasible" is a no), but never in a long sentence,
+    // where an incidental "not" says nothing about the student's answer.
+    if (v.length > 28) return false;
+    for (const w of words.slice(0, 3)) if (YES_NO[w]) return YES_NO[w] === first;
+    return false;
+  }
+  // their whole answer, phrase-intact, sits inside what they typed
+  if (a.length >= 2 && ` ${v} `.includes(` ${a} `)) return true;
+  if (a.length >= 4 && v.includes(a)) return true;
+  if (!check) return false;
+  if (v.length > a.length * 2 + 8) return false;
+  // a synonym is only believable when it shares the start of the real answer,
+  // and a multi-word answer must have its first word present as a real word
+  // the "name" part of the answer: ignore leading locants like "2,4,6-"
+  const head = a.split(' ').find((w) => /[a-z]{3,}/.test(w)) || a.split(' ')[0];
+  if (a.includes(' ') && !words.includes(head)) return false;
+  const stem = head.slice(0, Math.min(5, head.length));
+  if (stem.length >= 3 && !v.includes(stem)) return false;
+  return Boolean(check(String(raw)));
+}
+
 /** What the student typed, echoed back so they can see we read it correctly. */
 export function readBack(raw) {
   const v = parseNumeric(raw);

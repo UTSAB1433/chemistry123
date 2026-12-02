@@ -1,7 +1,7 @@
 // ============ CHEM 100 · app ============
 import { UNITS, UNIT_BY_ID, UNITS_BY_SECTION, SECTIONS } from './data/units.js';
 import { BANK, BY_ID as _byId } from './data/bank.js';
-import { grade, parseNumeric, readBack, prettyNumber } from './engine/grade.js';
+import { grade, parseNumeric, readBack, prettyNumber, matchText } from './engine/grade.js';
 import {
   state, save, resetAll, record, mastery, unitMastery, overallMastery, weakUnits,
   unresolvedCount, pick, shuffled, stats, logRun, lifetimeMistakes, rec,
@@ -9,7 +9,7 @@ import {
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPadHtml, wireNumericPad } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
-import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci, wordsFor } from './data/formula-drills.js';
+import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
@@ -794,48 +794,66 @@ function fmSave(all) {
   try { window.dispatchEvent(new Event('chem100:activity')); } catch { /* ignore */ }
 }
 /**
- * Progress is kept PER FORMAT. A record looks like
- *   { seen, right, wrong, formats: { direct: {streak, best}, ... }, mastered: bool }
- * and `streak`/`best` at the top level are the overall figures shown in the UI.
+ * Progress is kept PER FORMAT and is a RATCHET: once something has been
+ * earned it is never taken away again.
+ *   { seen, right, wrong, best, mastered, formats: { direct: {streak, best, seen}, … } }
+ * `streak` is not persisted — it lives in memory while the drill is open, so a
+ * wrong answer breaks the run but cannot delete a cleared format.
  */
-function fmBlank() { return { seen: 0, right: 0, wrong: 0, streak: 0, best: 0, formats: {} }; }
-function fmFmt(r, fmt) { return r.formats[fmt] || (r.formats[fmt] = { streak: 0, best: 0, seen: 0 }); }
+const FM_REC_VERSION = 2;
+const fmBlank = () => ({ v: FM_REC_VERSION, seen: 0, right: 0, wrong: 0, streak: 0, best: 0, mastered: false, formats: {} });
+function fmFmt(r, fmt) {
+  if (!r.formats) r.formats = {};
+  return r.formats[fmt] || (r.formats[fmt] = { streak: 0, best: 0, seen: 0 });
+}
 function fmRecord(id, ok, fmt) {
   const all = fmLoad();
   const r = all[id] || (all[id] = fmBlank());
   if (!r.formats) r.formats = {};
+  if (typeof r.mastered !== 'number' && typeof r.mastered !== 'boolean') r.mastered = Boolean(r.mastered);
   r.seen += 1;
-  if (ok) { r.right += 1; r.streak += 1; r.best = Math.max(r.best, r.streak); }
+  if (ok) { r.right += 1; r.streak += 1; r.best = Math.max(r.best || 0, r.streak); }
   else { r.wrong += 1; r.streak = 0; }
   if (fmt) {
     const f = fmFmt(r, fmt);
     f.seen += 1;
-    if (ok) { f.streak += 1; f.best = Math.max(f.best || 0, f.streak); }
+    if (ok) { f.streak = (f.streak || 0) + 1; f.best = Math.max(f.best || 0, f.streak); }
     else f.streak = 0;
   }
+  // the ratchet: mastery, once earned, is permanent
+  if (fmMasteredFrom(r, id)) r.mastered = true;
+  r.v = FM_REC_VERSION;
   fmSave(all);
   return r;
 }
 const fmRec = (id) => {
-  const r = fmLoad()[id];
+  const all = fmLoad();
+  const r = all[id];
   if (!r) return fmBlank();
   if (!r.formats) r.formats = {};
   return r;
 };
-/** a format is cleared after FORMAT_TARGET correct answers in a row */
+/** a format is cleared after FORMAT_TARGET correct answers in a row (best ever) */
 const fmtCleared = (r, fmt) => (r.formats?.[fmt]?.best || 0) >= FORMAT_TARGET;
+const everStreak = (r) => Math.max(r?.best || 0, r?.streak || 0);
 /** every format of the formula cleared => the formula is mastered */
-function fmMastered(id) {
+function fmMasteredFrom(r, id) {
+  if (r.mastered) return true;
+  // Migration: records written before per-format mastery earned their badge by
+  // five in a row. Losing that badge on upgrade is unacceptable, so honour it
+  // for ever and simply write it down as mastered.
+  if (r.v !== FM_REC_VERSION && (r.best || 0) >= MASTERY_TARGET) return true;
   const fmts = FORMATS_PER_FORMULA(id);
-  if (!fmts.length) return (fmRec(id).best || 0) >= MASTERY_TARGET;
-  const r = fmRec(id);
+  if (!fmts.length) return everStreak(r) >= MASTERY_TARGET;
   return fmts.every((f) => fmtCleared(r, f));
 }
+function fmMastered(id) { return fmMasteredFrom(fmRec(id), id); }
 /** 0..1 = fraction of the formula's formats already cleared */
 function fmProgress(id) {
   const fmts = FORMATS_PER_FORMULA(id);
-  if (!fmts.length) return Math.min(1, (fmRec(id).streak || 0) / MASTERY_TARGET);
   const r = fmRec(id);
+  if (r.mastered) return 1;
+  if (!fmts.length) return Math.min(1, everStreak(r) / MASTERY_TARGET);
   return fmts.filter((f) => fmtCleared(r, f)).length / fmts.length;
 }
 /** the format the learner has not cleared yet (or the weakest one), then random */
@@ -851,6 +869,15 @@ function fmNextFormat(id) {
     return least[Math.floor(Math.random() * least.length)];
   }
   return fmts[Math.floor(Math.random() * fmts.length)];
+}
+
+/** the streak of the formula being drilled — kept in memory, never persisted */
+function fmRunStreak() { return (fmState.drill && fmState.drill.run ? fmState.drill.run.streak : 0) || 0; }
+
+/** how many of a formula's question formats are cleared */
+function clearedCount(id) {
+  const r = fmRec(id);
+  return FORMATS_PER_FORMULA(id).filter((f) => fmtCleared(r, f)).length;
 }
 
 /** little row of format chips: cleared / in progress / untouched */
@@ -882,7 +909,7 @@ function formulaCard(f) {
           ${done
             ? '<span class="fm-badge done">✓ mastered</span>'
             : rec.seen
-              ? `<span class="fm-badge">${rec.streak}/${MASTERY_TARGET}</span>`
+              ? `<span class="fm-badge">${clearedCount(f.id)}/${FORMATS_PER_FORMULA(f.id).length} formats</span>`
               : '<span class="fm-badge new">new</span>'}
           <span class="fchev">${isOpen ? '\u2212' : '+'}</span>
         </div>
@@ -914,11 +941,11 @@ function formulaCard(f) {
             <div class="fblabel">Practice till you own it</div>
             <div class="fdrilltext">
               ${done
-                ? 'Mastered in every format \u2014 new runs still mix fresh questions from all of them.'
-                : `${FORMATS_PER_FORMULA(f.id).length} question formats, ${TEMPLATE_COUNT} templates in all \u2014 clear each format (${FORMAT_TARGET} right in a row) and the formula is yours.`}
+                ? `Mastered \u2014 it stays mastered. New runs still mix fresh questions${clearedCount(f.id) < FORMATS_PER_FORMULA(f.id).length ? `, and you have cleared ${clearedCount(f.id)} of ${FORMATS_PER_FORMULA(f.id).length} formats under the new drills` : ' from every format'}.`
+                : `${FORMATS_PER_FORMULA(f.id).length} question formats, ${TEMPLATE_COUNT} templates in all \u2014 clear each format (${FORMAT_TARGET} right in a row) and the formula is yours. A miss never deletes what you earned.`}
               <div class="fmbar-mini"><i style="width:${pct}%"></i></div>
               <div class="fmt-chips">${fmtChips(f.id)}</div>
-              <span class="tiny">${Math.round(pct * 100)}% of formats cleared \u00b7 ${rec.seen || 0} attempted</span>
+              <span class="tiny">${clearedCount(f.id)} of ${FORMATS_PER_FORMULA(f.id).length} formats cleared \u00b7 ${rec.seen || 0} attempted \u00b7 mastery is permanent once earned</span>
             </div>
           </div>
           <button class="btn primary" data-fpractice="${f.id}">${done ? 'Practice again' : rec.streak ? 'Resume practice' : 'Practice \u2192'}</button>
@@ -1009,7 +1036,7 @@ function viewFormulas() {
       <div class="fblabel" style="margin-bottom:8px">How the practice works</div>
       <div class="row" style="gap:18px;flex-wrap:wrap">
         <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">1 \u00b7 Pick a formula</b><br/>Open any card and read the legend, the example and the trap.</div>
-        <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">2 \u00b7 Practice</b><br/>${MASTERY_TARGET} correct answers in a row, every question newly generated.</div>
+        <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">2 \u00b7 Practice</b><br/>Each formula has several question formats \u2014 clear them all to master it. A wrong answer never deletes progress.</div>
         <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">3 \u00b7 Stay sharp</b><br/>After mastery you can still drill it \u2014 the question is never the same twice.</div>
       </div>
     </div>`}
@@ -1046,6 +1073,7 @@ function startFormulaDrill(id) {
     currentFmt: null,
     answered: false,
     lastOk: null,
+    run: { streak: 0 },   // in memory only: resets freely, nothing is lost
   };
   route.name = 'drill';
   nextDrillQuestion();
@@ -1067,15 +1095,6 @@ function nextDrillQuestion() {
   d.lastOk = null;
 }
 
-function namePadHtml(cur) {
-  const words = cur.words || (fmState.drill && wordsFor(fmState.drill.id)) || [];
-  if (!words.length) return '';
-  return `<div class="namebank" id="namebank">
-    <span class="nb-label">Words you may need \u2014 tap to add:</span>
-    ${words.map((w) => `<button type="button" class="nbw" data-nb="${esc(w)}">${esc(w)}</button>`).join('')}
-  </div>`;
-}
-
 function viewDrill() {
   const d = fmState.drill;
   if (!d) return viewFormulas();
@@ -1083,7 +1102,7 @@ function viewDrill() {
   const rec = fmRec(d.id);
   const done = fmMastered(d.id);
   const cur = d.current || {};
-  const curFmtStreak = rec.formats?.[d.currentFmt]?.streak || 0;
+  const curFmtStreak = fmRunStreak();
   return `
     <div class="qwrap">
       <div class="hud">
@@ -1101,7 +1120,6 @@ function viewDrill() {
       <div class="card" style="margin-top:16px">
         <div class="drill-tag">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')} question \u00b7 ${done ? '\u2713 mastered, staying sharp' : `question ${d.n + 1}`}</div>
         <p class="qtext" style="margin:10px 0 14px">${esc(cur.q || '')}</p>
-        ${typeof cur.a === 'number' ? numericPadHtml() : namePadHtml(cur)}
         <div class="row" style="align-items:flex-start;margin-top:12px">
           <input class="inp" id="drill-in" placeholder="Your answer" autocomplete="off" spellcheck="false"
                  inputmode="${typeof cur.a === 'number' ? 'text' : 'text'}" style="flex:1;min-width:180px" />
@@ -1153,21 +1171,26 @@ function gradeDrill() {
     const parsed = parseNumeric(val);
     ok = parsed !== null && Math.abs(parsed - cur.a) <= Math.max(cur.tol || 0, Math.abs(cur.a) * 0.02);
   } else if (cur.check) {
-    ok = Boolean(cur.check(val));
+    // the drill's matcher is trusted only while the answer stays near the size
+    // of the real one — see matchText()
+    ok = matchText(cur, val) || (String(cur.a).length > 8 && similarity(
+      String(val).toLowerCase().replace(/[\s–\-—]/g, ''),
+      String(cur.a).toLowerCase().replace(/[\s\-—]/g, ''),
+    ) > 0.82);
   } else {
-    const typed = String(val).toLowerCase().replace(/[\s–\-—]/g, '');
-    const want = String(cur.a).toLowerCase().replace(/[\s–\-—]/g, '');
-    ok = typed === want || typed.includes(want) || (want.length > 5 && similarity(typed, want) > 0.82);
+    ok = matchText(cur, val);
   }
   d.answered = true;
   d.lastOk = ok;
   d.n += 1;
   if (ok) d.right += 1;
   const beforeMastered = fmMastered(d.id);
+  if (!d.run) d.run = { streak: 0 };
+  d.run.streak = ok ? d.run.streak + 1 : 0;
   const rec = fmRecord(d.id, ok, d.currentFmt);
-  d.streak = rec.streak;
-  const curFmtNow = rec.formats?.[d.currentFmt] || { streak: 0 };
-  const justCleared = ok && curFmtNow.streak === FORMAT_TARGET;
+  d.streak = d.run.streak;
+  const curFmtNow = { streak: d.run.streak };
+  const justCleared = ok && d.run.streak === FORMAT_TARGET;
   const justMastered = ok && !beforeMastered && fmMastered(d.id);
   inp.disabled = true;
   fb.innerHTML = `
@@ -1241,10 +1264,13 @@ function wireDrill() {
   if (route.name !== 'drill') return;
   const inp = document.getElementById('drill-in');
   const read = document.getElementById('drill-read');
+  const numericQ = typeof (fmState.drill?.current || {}).a === 'number';
 
   /* live read-back: show the student what their answer MEANS before they commit */
   const showRead = () => {
     if (!read || !inp) return;
+    // a text answer is not a number — never tell the student it is unreadable
+    if (!numericQ) { read.className = 'readback'; read.textContent = ''; return; }
     const raw = inp.value.trim();
     if (!raw) { read.className = 'readback'; read.textContent = ''; return; }
     const back = readBack(raw);
@@ -1296,16 +1322,6 @@ function wireDrill() {
   document.querySelectorAll('[data-np-ins]').forEach((b) => {
     b.onclick = () => insert(b.getAttribute('data-np-ins') || '');
   });
-  document.querySelectorAll('[data-nb]').forEach((b) => {
-    b.onclick = () => {
-      if (!inp) return;
-      const sep = inp.value && !/\s$/.test(inp.value) ? ' ' : '';
-      inp.value += sep + b.getAttribute('data-nb');
-      inp.focus();
-      showRead();
-    };
-  });
-
   const hint = document.getElementById('drill-hint');
   if (hint) {
     hint.onclick = () => {
@@ -1548,7 +1564,7 @@ function mountWatermark() {
      legible owner strip over the words — which is exactly why reposting it is
      pointless — while normal reading is untouched because the strip is offset
      from the reading path and toggles off. */
-  const owner = 'AllChemist · UTSAB1433 · not for redistribution';
+  const owner = 'AllChemist by Arijit Sir · not for redistribution';
   const strip = `<span class="wm-strip">${owner}</span>`;
   const tile = `<img src="${src}" alt="" />`;
   const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
