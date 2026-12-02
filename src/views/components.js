@@ -1,4 +1,4 @@
-import { grade } from '../engine/grade.js';
+import { grade, readBack } from '../engine/grade.js';
 import { record, rec, mastery } from '../engine/state.js';
 import { UNITS } from '../data/units.js';
 import { OPTION_NOTES } from '../data/option-notes.js';
@@ -73,6 +73,66 @@ function optionNotes(q) {
  *   .ma-opts   every option, marked right/wrong, each wrong one explained
  *   details    for written items — the points the checker looks for
  */
+
+/** The keypad markup a phone student needs; also used by the formula drill. */
+export function numericPadHtml() {
+  const keys = [
+    ['7', '8', '9', '\u00f7'],
+    ['4', '5', '6', '\u00d7'],
+    ['1', '2', '3', '\u2212'],
+    ['.', '0', 'e', '^'],
+    ['\u207b\u00b9', '(', ')', 'del'],
+  ];
+  return `<div class="numpad">
+    ${keys.map((row) => row.map((k) => {
+      const label = k === 'del' ? '\u232b' : k === 'e' ? '\u00d710\u207f' : k;
+      const cls = /^[0-9.]$/.test(k) ? 'np-digit' : k === 'del' ? 'np-del' : 'np-op';
+      return `<button type="button" class="${cls}" data-np="${k}">${label}</button>`;
+    }).join('')).join('')}
+  </div>
+  <div class="np-quick">
+    ${['e-6', 'e-5', 'e-4', 'e-3', 'e-2', 'e-1'].map((x) => `<button type="button" class="npq" data-np-ins="${x}">${x}</button>`).join('')}
+  </div>`;
+}
+
+/** Wire a keypad inside `host` to `inp`, reporting every change through `onChange`. */
+export function wireNumericPad(host, inp, onChange) {
+  if (!inp) return;
+  const insert = (text) => {
+    const at = inp.selectionStart ?? inp.value.length;
+    const end = inp.selectionEnd ?? inp.value.length;
+    inp.value = inp.value.slice(0, at) + text + inp.value.slice(end);
+    const caret = at + text.length;
+    inp.focus();
+    inp.setSelectionRange?.(caret, caret);
+    if (onChange) onChange();
+  };
+  host.querySelectorAll('[data-np]').forEach((b) => {
+    b.onclick = () => {
+      const k = b.dataset.np;
+      if (k === 'del') {
+        const at = inp.selectionStart ?? inp.value.length;
+        const end = inp.selectionEnd ?? inp.value.length;
+        if (at !== end) inp.value = inp.value.slice(0, at) + inp.value.slice(end);
+        else if (at > 0) inp.value = inp.value.slice(0, at - 1) + inp.value.slice(at);
+        inp.focus();
+        inp.setSelectionRange?.(Math.max(0, at - 1), Math.max(0, at - 1));
+        if (onChange) onChange();
+        return;
+      }
+      if (k === 'e') return insert('e-');
+      if (k === '\u00f7') return insert('/');
+      if (k === '\u00d7') return insert('*');
+      if (k === '\u2212') return insert('-');
+      if (k === '\u207b\u00b9') return insert('^-1');
+      return insert(k);
+    };
+  });
+  host.querySelectorAll('[data-np-ins]').forEach((b) => {
+    b.onclick = () => insert(b.getAttribute('data-np-ins') || '');
+  });
+}
+
 export function modelAnswerHtml(q) {
   if (q.type === 'mcq') {
     const notes = optionNotes(q);
@@ -164,19 +224,56 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   } else if (q.type === 'numeric') {
     zone.innerHTML = `
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input class="inp numeric" id="num" inputmode="decimal" placeholder="Type the value… e.g. 2.5e5" style="max-width:320px" ${autoFocus ? 'autofocus' : ''}/>
+        <input class="inp numeric" id="num" inputmode="text" placeholder="Your answer — any format" style="max-width:320px" ${autoFocus ? 'autofocus' : ''}/>
         <span class="chip">${esc(q.unit || 'no unit')}</span>
       </div>
-      <p class="tiny" style="margin-top:10px">Scientific notation allowed: 2.5e5 or 2.5x10^5. Sign matters.</p>`;
+      <div class="readback" id="num-read"></div>
+      ${numericPadHtml()}
+      <p class="tiny" style="margin-top:8px">
+        All of these are accepted: <b>4.6e-6</b> · <b>4.6×10⁻⁶</b> · <b>4.6 x 10^-6</b> · <b>0.0000046</b> · <b>1/6</b> · <b>5%</b>.
+        Units are optional; sign matters.
+      </p>`;
     const inp = zone.querySelector('#num');
-    inp.oninput = () => { value = inp.value; submit.disabled = !inp.value.trim(); };
+    const read = zone.querySelector('#num-read');
+    const liveRead = () => {
+      if (!read) return;
+      const raw = inp.value.trim();
+      if (!raw) { read.className = 'readback'; read.textContent = ''; return; }
+      const back = readBack(raw);
+      if (!back) { read.className = 'readback bad'; read.textContent = '\u26a0\ufe0f Not a number we can read yet'; return; }
+      read.className = 'readback ok';
+      read.innerHTML = `<span class="rb-arrow">\u2192</span> read as <b>${esc(back.text)}</b>`;
+    };
+    inp.oninput = () => { value = inp.value; submit.disabled = !inp.value.trim(); liveRead(); };
     inp.onkeydown = (e) => { if (e.key === 'Enter' && inp.value.trim()) submit.click(); };
+    wireNumericPad(zone, inp, liveRead);
     submit.disabled = true;
   } else {
+    const keyChips = (q.keys || []).slice(0, 6).map((k) => {
+      const short = String(k).split(/[.,;:]/)[0].slice(0, 42);
+      return `<button type="button" class="nbw" data-add="${esc(short)}">${esc(short)}</button>`;
+    }).join('');
     zone.innerHTML = `<textarea class="inp" id="txt" rows="6" placeholder="Write your answer the way you would in the board paper — include the equation, condition or reason." ${autoFocus ? 'autofocus' : ''}></textarea>
-      <p class="tiny" style="margin-top:10px">Estimated checker: it scores your key points and vocabulary against the model answer.</p>`;
+      <div class="row" style="margin-top:8px;gap:10px">
+        <span class="tiny" id="txt-count">0 characters</span>
+        <span class="tiny dim-lock">Estimated checker: it scores your key points and vocabulary against the model answer.</span>
+      </div>
+      ${keyChips ? `<div class="namebank" style="margin-top:10px"><span class="nb-label">Ideas the answer should mention — tap to drop one in</span>${keyChips}</div>` : ''}`;
     const ta = zone.querySelector('#txt');
-    ta.oninput = () => { value = ta.value; submit.disabled = ta.value.trim().length < 2; };
+    const count = zone.querySelector('#txt-count');
+    ta.oninput = () => {
+      value = ta.value;
+      submit.disabled = ta.value.trim().length < 2;
+      if (count) count.textContent = `${ta.value.length} characters · ${ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0} words`;
+    };
+    zone.querySelectorAll('[data-add]').forEach((b) => {
+      b.onclick = () => {
+        const sep = ta.value && !/\s$/.test(ta.value) ? ' ' : '';
+        ta.value += sep + b.getAttribute('data-add');
+        ta.focus();
+        ta.oninput();
+      };
+    });
   }
 
   function lockUi() {

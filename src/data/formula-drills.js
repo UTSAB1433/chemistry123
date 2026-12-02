@@ -15,6 +15,8 @@
  * on the sheet, reshuffled with new distractors — so no formula is unpractised.
  */
 
+import { parseNumeric } from '../engine/grade.js';
+
 const R = (min, max, dp = 0) => {
   const v = min + Math.random() * (max - min);
   return dp ? Number(v.toFixed(dp)) : Math.round(v);
@@ -28,14 +30,14 @@ const nice = (min, max, step = 1) => {
 const close = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= Math.max(tol, Math.abs(b) * 0.02);
 
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-const sup = (n) => String(n).split('').map((c) => SUP[c] || c).join('');
+const sup = (n) => String(n).split('').map((c) => (c === '-' ? '\u207b' : SUP[c] || c)).join('');
 /** 486000 -> 4.86 × 10⁵ ; 0.00046 -> 4.6 × 10⁻⁴ */
 export function sci(v, dp = 2) {
   if (!isFinite(v) || v === 0) return '0';
   const exp = Math.floor(Math.log10(Math.abs(v)));
   if (exp >= -2 && exp <= 3) return String(Number(v.toFixed(dp + Math.max(0, -exp))));
   const mant = v / Math.pow(10, exp);
-  return `${Number(mant.toFixed(dp))} × 10${exp < 0 ? '⁻' : ''}${sup(Math.abs(exp))}`;
+  return `${Number(mant.toFixed(dp))} × 10${sup(exp)}`;
 }
 
 /* ------------------------------------------------------------------ physical */
@@ -47,9 +49,8 @@ const DRILLS = {
     const x = p / Kh;
     return {
       q: `Henry’s law constant for a gas in water is Kₕ = ${sci(Kh)} atm at 298 K. Its partial pressure above the water is ${p} atm. Find the mole fraction of the dissolved gas.`,
-      a: x, tol: Math.max(x * 0.04, 1e-9), unit: 'x',
-      steps: ['p = Kₕ · x  ⇒  x = p / Kₕ', `x = ${p} / ${sci(Kh)}`, `x = ${sci(x)}`],
-      check: (v) => close(v, x, x * 0.05),
+      a: x, tol: Math.max(x * 0.04, 1e-9), unit: '',
+      steps: ['p = Kₕ · x  ⇒  x = p / Kₕ', `x = ${p} / (${sci(Kh)})`, `x = ${sci(x)}`],
     };
   },
   'p-raoult': () => {
@@ -697,7 +698,9 @@ const DRILLS = {
     ];
     const c = pick(cases);
     return { q: c.q, a: c.a, tol: 0, unit: '', steps: c.steps,
-      check: (v) => (typeof c.a === 'number' ? Number(String(v).replace(/[^0-9]/g, '')) === c.a : String(v).toLowerCase().includes(String(c.a).toLowerCase())) };
+      check: (v) => (typeof c.a === 'number'
+        ? (parseNumeric(v) !== null && Math.abs(parseNumeric(v) - c.a) < 1e-6)
+        : String(v).toLowerCase().includes(String(c.a).toLowerCase())) };
   },
   'o-glucose': () => {
     const cases = [
@@ -821,3 +824,45 @@ export function drillFor(formula) {
 }
 
 export const DRILL_COUNT = Object.keys(DRILLS).length;
+
+/** Words shown as tappable chips for a formula's naming questions. */
+export function wordsFor(formulaId) {
+  return DRILL_WORDS[formulaId] || [];
+}
+
+/* ------------------------------------------------------------------ word banks */
+/**
+ * Recognition answers are made of a small vocabulary; giving the student those
+ * words as tappable chips turns "I know it but cannot spell it on a phone" into
+ * a non-problem — without handing them the answer, because every chip in the
+ * bank is a legitimate option and several are wrong.
+ */
+export const DRILL_WORDS = {
+  'o-sn': ['SN1', 'SN2', 'both', 'neither'],
+  'o-markov': ['CH₃', 'CH₂', 'CH', 'Br', 'Cl', 'CH₃Br', 'CH₂Br'],
+  'o-finkelstein': ['F', 'Cl', 'Br', 'I'],
+  'o-grignard': ['CH₃', 'C₂H₅', 'OH', 'CH₂OH', 'CH(OH)', 'COOH', 'CO', '(CH₃)₃C'],
+  'o-wurtz': ['CH₃', 'C₂H₅', '(CH₃)₂CH', 'C₆H₅', 'butane', 'ethane'],
+  'o-iodoform': ['yes', 'no'],
+  'o-lucas': ['instant', '5 min', 'slow'],
+  'o-oxidation': ['CH₃CHO', 'CH₃COCH₃', 'no reaction', 'C₆H₅CHO'],
+  'o-williamson': ['C₂H₅OCH₃', 'C₆H₅OCH₃', 'CH₃OC₂H₅'],
+  'o-reimer': ['salicylaldehyde', 'salicylic acid', 'ortho', 'meta', 'para'],
+  'o-kolbe': ['salicylic acid', 'CO₂', 'ortho', 'meta', 'para'],
+  'o-ether-cleav': ['CH₃I', 'C₂H₅I', '2', '1'],
+  'o-acidity': ['>', 'picric acid', 'p-nitrophenol', 'phenol', 'ethanol', 'CCl₃COOH', 'CHCl₂COOH', 'CH₂ClCOOH', 'CH₃COOH', 'HCOOH', 'C₆H₅COOH'],
+  'o-phenol-br2': ['2,4,6-tribromophenol', 'p-bromophenol', '2,4,6-tribromoaniline'],
+  'o-amine-basicity': ['(CH₃)₂NH', '(CH₃)₃N', 'C₆H₅NH₂', 'weaker', 'stronger'],
+  'o-hoffmann': ['methylamine', 'ethylamine', 'propylamine', 'aniline'],
+  'o-gabriel': ['CH₃NH₂', 'C₂H₅NH₂', 'C₆H₅NH₂', 'propylamine'],
+  'o-tests': ['positive', 'negative'],
+  'o-hno2': ['yes', 'no'],
+  'o-sandmeyer': ['chlorobenzene', 'bromobenzene', 'iodobenzene', 'fluorobenzene', 'benzene', 'phenol', 'benzonitrile'],
+  'o-azo': ['orange', 'yellow', 'orange-red'],
+  'o-aniline-protect': ['1', '2', '3', 'CH₃COCl', 'acid', 'alkali', '2,4,6-tribromoaniline'],
+  'o-glucose': ['n-hexane', 'gluconic acid', 'saccharic acid', 'sorbitol', 'glucosazone'],
+  'o-sugars': ['yes', 'no'],
+  'o-bond': ['peptide', 'glycosidic', 'phosphodiester'],
+  'o-chloroform': ['phosgene', 'trichloromethane'],
+  'o-dehydration': ['propene', 'but-1-ene', 'but-2-ene', '2-methylpropene'],
+};

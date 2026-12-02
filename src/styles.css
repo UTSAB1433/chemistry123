@@ -767,3 +767,49 @@ html[data-theme="dark"] .ma-opt.no { background: rgba(251,113,133,.06); }
 /* the model-answer card should not waste a screen of padding */
 .verdict { padding: 15px 17px; margin-top: 12px; }
 .verdict .vh { margin-bottom: 10px; }
+
+/* ---------- answer entry: keypad, read-back, word chips ---------- */
+.numpad {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 4px 0 8px;
+}
+.numpad button {
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--txt);
+  border-radius: 11px; min-height: 46px; font-size: 17px; font-weight: 760;
+  font-family: inherit; cursor: pointer; touch-action: manipulation;
+  transition: background .12s, transform .08s;
+}
+.numpad button:active { transform: scale(.96); background: var(--panel-3); }
+.numpad .np-op { color: var(--brand); }
+.numpad .np-del { color: var(--bad); font-size: 19px; }
+.np-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.npq {
+  border: 1px dashed var(--line-2); background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 720;
+  font-family: var(--mono); cursor: pointer;
+}
+.npq:active { background: var(--soft-2); }
+.readback {
+  font-size: 12.5px; margin-top: 7px; min-height: 18px; color: var(--dim);
+  font-family: var(--mono); letter-spacing: .01em;
+}
+.readback.ok { color: var(--good); }
+.readback.bad { color: var(--warn); }
+.readback b { color: var(--txt); font-weight: 800; }
+.rb-arrow { opacity: .6; margin-right: 4px; }
+.namebank { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 4px; }
+.nb-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 820; color: var(--dim); width: 100%; }
+.nbw {
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--txt);
+  border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700;
+  font-family: inherit; cursor: pointer; touch-action: manipulation;
+}
+.nbw:active { background: var(--panel-3); transform: scale(.97); }
+.hintbox {
+  display: none; margin-top: 10px; padding: 11px 13px; border-radius: 11px;
+  background: rgba(109,71,245,.06); border: 1px solid rgba(109,71,245,.25);
+  font-size: 13px; line-height: 1.6; color: var(--muted);
+}
+/* desktop does not need a keypad */
+@media (min-width: 900px) and (hover: hover) {
+  .numpad, .np-quick { display: none; }
+}
