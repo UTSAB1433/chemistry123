@@ -66,5 +66,56 @@ box.dispatchEvent(new dom.window.Event('input'));
 await new Promise((r) => setTimeout(r, 350));
 ok($('#view').textContent.includes('Nothing matched'), 'empty state for no results');
 
+/* The symbol legend must match the SUBJECT of the entry. R is an alkyl group in a
+   reaction scheme and the gas constant only in a physical-chemistry formula;
+   the same goes for K, C, n, m, i, p, x, t. (A screenshot caught the sheet
+   explaining "R = gas constant" on the Grignard card.) */
+const PHYS_MEANING = /gas constant|Henry.s constant|van.t Hoff factor|Faraday constant|equilibrium constant|rate constant|molar concentration|molality:|molar mass|moles of electrons|osmotic pressure|mole fraction/i;
+let legendWrong = 0;
+for (const card of $$('.fcard')) {
+  card.click();
+  const eq = card.querySelector('.feq')?.textContent || '';
+  if (!/→/.test(eq)) continue;                       // a reaction scheme, not a formula
+  for (const dd of card.querySelectorAll('dd')) {
+    if (PHYS_MEANING.test(dd.textContent)) legendWrong += 1;
+  }
+}
+ok(legendWrong === 0, `no reaction entry explains R, K or C as a physics quantity (${legendWrong} found)`);
+
+// and the reverse: a physical-chemistry formula must never fall back to the
+// chemistry glossary (R as an alkyl group in the Nernst equation would be absurd)
+let physWrong = 0;
+for (const card of $$('.fcard')) {
+  const id = card.dataset.fid || '';
+  card.querySelector('.fhead')?.click();
+  const joined = [...card.querySelectorAll('dd')].map((x) => x.textContent).join(' ');
+  if (/alkyl group|halogen atom|proton \(acid\)|precipitate\)/.test(joined) && /^p-/.test(id)) physWrong += 1;
+}
+ok(physWrong === 0, `no physical-chemistry formula borrows the reaction glossary (${physWrong} found)`);
+
+// a symbol formula must not show a CHEMISTRY meaning by mistake either
+let physMissing = 0;
+for (const card of $$('.fcard')) {
+  const eq = card.querySelector('.feq')?.textContent || '';
+  if (!/→/.test(eq) && /Kₕ|ΔTᵇ|ΔTᶠ|π =/.test(eq)) {
+    if (!card.querySelector('dt')) physMissing += 1;
+  }
+}
+ok(physMissing === 0, `every symbol formula still explains its symbols (${physMissing} bare)`);
+
+// and the chemistry meanings are actually given
+// (earlier checks left a search query in the box, so clear it first)
+$$('[data-fcat]').find((b) => b.dataset.fcat === 'all').click();
+box.value = '';
+box.dispatchEvent(new dom.window.Event('input'));
+await new Promise((r) => setTimeout(r, 350));
+const grignardCard = $$('.fcard').find((c) => /Grignard/.test(c.textContent));
+ok(Boolean(grignardCard), 'the Grignard card is on the sheet');
+grignardCard?.click();
+const gText = grignardCard ? grignardCard.textContent : '';
+ok(/alkyl group/i.test(gText), 'Grignard card explains R as an alkyl group');
+ok(/halogen atom/i.test(gText), 'and X as a halogen');
+ok(/magnesium/i.test(gText), 'and MgX as the Grignard bond');
+
 console.log(fails.length ? `\nFAILURES: ${fails.length}` : '\nFORMULA REFERENCE VERIFIED');
 process.exit(fails.length ? 1 : 0);

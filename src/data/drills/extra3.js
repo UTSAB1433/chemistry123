@@ -34,7 +34,7 @@ const EXTRA3 = {
       { q: 'Name the reagent mixture that makes chloroform from acetone in the laboratory. (It is the same reagent used in the iodoform test.)', a: 'bleaching powder', re: /bleach|chlorinated lime|caocl2/i, why: 'Acetone + bleaching powder gives CHCl₃; this is the haloform reaction.' },
       { q: 'Give the formula of the antiseptic that chloroform once replaced.', a: 'CHI₃', re: /chi3|chi₃|iodoform/i, why: 'Iodoform was the older antiseptic.' },
       { q: 'In CHCl₃ the three C–Cl bond dipoles add up to a net molecular dipole. Is chloroform polar or non-polar?', a: 'polar', re: /polar/i, why: 'The tetrahedral shape does not cancel the C–H and C–Cl dipoles, so μ ≈ 1.04 D.' },
-      { q: 'Which halogen atoms are present in chloroform — give their number.', a: '3', re: /3|three/i, why: 'CHCl₃ has three chlorines.' },
+      { q: 'Which halogen atoms are present in chloroform — give their number.', a: '3', re: /3|three/i, why: 'Chloroform is CHCl₃: one carbon, one hydrogen and three chlorine atoms — the name tells you the number.' },
       { q: 'Chloroform is stored with a small amount of a second liquid. Give its formula.', a: 'C₂H₅OH', re: /c2h5oh|ethanol|ethyl alcohol/i, why: 'About 1 % ethanol destroys any phosgene formed.' },
     ], (r) => r.q),
   ],
@@ -62,7 +62,7 @@ const EXTRA3 = {
     C('direct', [
       { q: 'The Reimer–Tiemann reaction needs a strong base. Which ion provides it?', a: 'OH⁻', re: /hydroxide|oh-|oh⁻|naoh/i, why: 'Aqueous NaOH both forms the phenoxide and liberates the carbene.' },
       { q: 'What is the formula of the sodium salt formed before acidification in the Reimer–Tiemann reaction?', a: 'C₆H₄(OH)CHO', re: /c6h4|salicylaldehyde salt|sodium salicyl/i, why: 'The ring keeps its –OH; the new –CHO goes ortho.' },
-      { q: 'Name the smell/odour family of salicylaldehyde.', a: 'almond', re: /almond|marzipan|cherry/i, why: 'Salicylaldehyde smells of almonds.' },
+      { q: 'Name the smell/odour family of salicylaldehyde.', a: 'almond', re: /almond|marzipan|cherry/i, why: 'Salicylaldehyde (2-hydroxybenzaldehyde) is the compound behind the almond/marzipan smell.' },
       { q: 'Besides salicylaldehyde, which POSITIONAL isomer is formed in small amounts? (ortho, meta or para)', a: 'para', re: /para|4-pos/i, why: 'The phenoxide also directs para, giving some p-hydroxybenzaldehyde.' },
       { q: 'Is the Reimer–Tiemann reaction an electrophilic substitution of the ring or a nucleophilic one?', a: 'electrophilic', re: /electrophil/i, why: 'The carbene is the electrophile attacking the activated ring.' },
     ], (r) => r.q),
@@ -87,14 +87,14 @@ const EXTRA3 = {
       { rx: 'CH₃CH₂CH₂CH₂ONa + CH₃I', p: 'C₄H₉OCH₃' },
     ], (r) => `What ether is formed from ${r.rx}? (Type the condensed formula.)`, 'q', 're'),
     C('direct', [
-      { q: 'Which class of compound is the organic product of a Williamson synthesis — an alcohol or an ether?', a: 'ether', re: /ether|alkoxy/i, why: 'R–O–R′ with no O–H left.' },
+      { q: 'Which class of compound is the organic product of a Williamson synthesis — an alcohol or an ether?', a: 'ether', re: /ether|alkoxy/i, why: 'The alkoxide attacks the alkyl halide and the halogen leaves: R–ONa + R′–X → R–O–R′ + NaX, an ether with no O–H left.' },
       { q: 'Is the Williamson synthesis a nucleophilic substitution or an electrophilic addition?', a: 'nucleophilic substitution', re: /nucleophilic|sn2|substitut/i, why: 'The alkoxide is the nucleophile; it displaces halide in SN2.' },
       { q: 'In the Williamson synthesis, does the alkoxide act as a nucleophile or as an electrophile?', a: 'nucleophile', re: /nucleophil|electron pair don/i, why: 'The alkoxide O⁻ donates its electron pair to the carbon bearing the halide.' },
     ], (r) => r.q),
   ],
   'o-ether-cleav': [
     C('direct', [
-      { q: 'CH₃OCH₃ + excess HI → which single alkyl iodide? Give its formula.', a: 'CH₃I', re: /ch3i|ch₃i|methyl iod/i, why: 'Both methyls become methyl iodide.' },
+      { q: 'CH₃OCH₃ + excess HI → which single alkyl iodide? Give its formula.', a: 'CH₃I', re: /ch3i|ch₃i|methyl iod/i, why: 'With excess HI both C–O bonds are cleaved, so one molecule of dimethyl ether gives two molecules of methyl iodide.' },
       { q: 'C₆H₅OC₂H₅ + HI → phenol + which iodide? Give its formula.', a: 'C₂H₅I', re: /c2h5i|c₂h₅i|ethyl iod/i, why: 'The aryl–O bond survives; the ethyl group takes the iodine.' },
       { q: 'Which acid is used to cleave an ether in the laboratory — HCl, HBr or HI?', a: 'HI', re: /hi|hydroiodic/i, why: 'HI is the strongest and fastest of the three.' },
       { q: 'Cleavage of diethyl ether with one mole of HI gives ethanol plus which compound?', a: 'C₂H₅I', re: /c2h5i|ethyl iod|iodoethane/i, why: 'One C–O bond breaks: ethanol + ethyl iodide.' },
@@ -113,7 +113,7 @@ const EXTRA3 = {
   'o-amine-basicity': [
     C('direct', [
       { q: 'Name the strongest base among CH₃NH₂, NH₃ and C₆H₅NH₂.', a: 'CH₃NH₂', re: /methylamine|ch3nh2|methanamine/i, why: 'The +I methyl group raises electron density on N; aniline’s lone pair is delocalised.' },
-      { q: 'Which is more basic: ammonia or aniline?', a: 'ammonia', re: /ammonia|nh3/i, why: 'pKb 4.75 vs 9.4.' },
+      { q: 'Which is more basic: ammonia or aniline?', a: 'ammonia', re: /ammonia|nh3/i, why: 'Ammonia has pKb 4.75; aniline has pKb 9.4, because the lone pair on its nitrogen is delocalised into the ring and is not free to accept a proton.' },
       { q: 'Which is more basic: ethylamine or aniline?', a: 'ethylamine', re: /ethylamine|ethanamine/i, why: 'The alkyl group donates; the ring withdraws.' },
       { q: 'Adding a –NO₂ group to aniline makes it a stronger or weaker base?', a: 'weaker', re: /weak/i, why: 'The nitro group pulls electron density out of the ring.' },
       { q: 'In the gas phase, does the basicity order of methylamines follow the number of alkyl groups?', a: 'yes', re: /^y/i, why: 'Without water, only the +I effect matters.' },
@@ -170,7 +170,7 @@ const EXTRA3 = {
       { q: 'In the protection sequence, which compound is the intermediate after acetylation?', a: 'acetanilide', re: /acetanilid/i, why: 'Aniline + acetyl chloride → acetanilide.' },
       { q: 'Acetanilide is nitrated. Where does the nitro group go — ortho/para or meta?', a: 'ortho/para', re: /ortho|para|o\/p/i, why: 'The –NHCOCH₃ is still an o/p director, just weaker.' },
       { q: 'Why is acetic anhydride preferred over acetyl chloride in practice?', a: 'gentler', re: /mild|gentl|less|cheap|safe/i, why: 'It is less violent and cheaper, and does not make HCl fumes.' },
-      { q: 'After bromination of acetanilide, which product dominates — para-bromoacetanilide or ortho?', a: 'para', re: /para|4-pos/i, why: 'Steric crowding sends bromine para.' },
+      { q: 'After bromination of acetanilide, which product dominates — para-bromoacetanilide or ortho?', a: 'para', re: /para|4-pos/i, why: 'The bulky –NHCOCH₃ group blocks the position next to it, so bromine goes para; the amide also keeps the ring from over-brominating.' },
       { q: 'Besides acetylation, name one other way to reduce the reactivity of aniline’s ring.', a: 'salt formation', re: /salt|protonat|benzenediazonium|nitration control/i, why: 'Protonating it to the anilinium ion deactivates the ring completely.' },
     ], (r) => r.q),
   ],
