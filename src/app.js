@@ -968,37 +968,143 @@ function formulaCard(f) {
     </div>`;
 }
 
-/** Plain-language legend for the symbols in an equation, built from the text. */
+/* Plain-language legend for the symbols in an equation.
+ *
+ * The generic legend (R = gas constant, K = equilibrium constant, …) belongs to
+ * PHYSICAL CHEMISTRY only. In a reaction scheme R is an alkyl group, X is a
+ * halogen, Δ is heat, K is potassium and C is carbon — showing the physical
+ * meanings there is not a typo, it is wrong chemistry. So:
+ *   1. a general symbol seen in a reaction is explained in its REACTION sense;
+ *   2. a lesson can override any symbol with `f.sym = { 'R': '…' }`;
+ *   3. a reaction scheme that needs no glossary says so instead of inventing one.
+ */
+const CHEM_SYM = {
+  'R': 'an alkyl group — a carbon chain of any length (R′ is a second one)',
+  'R′': 'a second alkyl group, different from R',
+  'Ar': 'an aryl group — a benzene ring attached to the rest of the molecule',
+  'X': 'a halogen atom: F, Cl, Br or I',
+  'Nu': 'a nucleophile — the species that attacks the carbon',
+  'E⁺': 'an electrophile — the species that accepts a pair of electrons',
+  'MgX': 'the magnesium–halogen bond of a Grignard reagent',
+  'HX': 'a hydrogen halide: HF, HCl, HBr or HI',
+  'OH⁻': 'hydroxide ion',
+  'H⁺': 'a proton (acid)',
+  'Δ': 'heat — warm or reflux the mixture',
+  'hν': 'light — the reaction is photochemical',
+  '↓': 'the product separates out as a solid (precipitate)',
+  '↑': 'the product escapes as a gas',
+  '1°': 'primary — the functional group sits on a carbon bonded to one other carbon',
+  '2°': 'secondary — the functional carbon is bonded to two others',
+  '3°': 'tertiary — the functional carbon is bonded to three others',
+  'aq': 'aqueous — dissolved in water',
+  'alc': 'alcoholic — dissolved in ethanol or methanol',
+  'conc.': 'concentrated',
+  'dil.': 'dilute',
+  'excess': 'the reagent is in excess, so it reacts more than once',
+  'KOH': 'potassium hydroxide — the base',
+  'NaOH': 'sodium hydroxide — the base',
+  'Z': 'atomic number of the central metal',
+  'Σ': 'sum of everything that follows',
+  'EAN': 'effective atomic number \u2014 electrons around the metal once the ligands have donated (18 or 36 means a stable shell)',
+  'CFSE': 'crystal field stabilisation energy \u2014 the net energy gain from splitting the d orbitals',
+  '\u0394\u2080': 'the crystal-field splitting of the d orbitals (10 Dq)',
+  't\u2082g': 'the lower three d orbitals of an octahedral complex',
+  'e\u2089': 'the upper two d orbitals of an octahedral complex',
+  'and': 'and',
+  '\u226b': 'much, much greater than \u2014 a difference of several powers of ten',
+  '>': 'greater than \u2014 the order of the ranking, strongest first',
+  'radii': 'atomic or ionic radius',
+  'reducing': 'reducing sugar \u2014 it has a free aldehyde/ketone group and reduces Fehling\u2019s or Tollens\u2019 reagent',
+  'non-reducing': 'no free aldehyde/ketone group, so it does not reduce those reagents',
+};
+const PHYS_SYM = {
+  'K\u2095': 'Henry\u2019s constant \u2014 pressure units; bigger K\u2095 means the gas is LESS soluble',
+  'x': 'mole fraction of the solute in the liquid',
+  'p': 'partial pressure of the gas above the solution',
+  '\u03c0': 'osmotic pressure \u2014 always in the same units as the gas constant you use',
+  'C': 'molar concentration in mol L\u207b\u00b9',
+  'R': 'gas constant: 0.0821 L atm K\u207b\u00b9 mol\u207b\u00b9, or 8.314 J K\u207b\u00b9 mol\u207b\u00b9',
+  'T': 'absolute temperature in kelvin \u2014 never \u00b0C',
+  'i': 'van\u2019t Hoff factor \u2014 particles actually present per formula unit',
+  'm': 'molality: moles of solute per kilogram of SOLVENT',
+  'M': 'molar mass in g mol\u207b\u00b9 (or molarity, depending on the formula)',
+  '\u0394T': 'the shift in boiling or freezing point, in K (\u00b0C steps are the same size)',
+  '\u0394T\u1d47': 'elevation of boiling point \u2014 how much the boiling point rises',
+  '\u0394T\u1da0': 'depression of freezing point \u2014 how much the freezing point falls',
+  'K\u1d47': 'ebullioscopic constant of the solvent (water: 0.512 K kg mol\u207b\u00b9)',
+  'K\u1da0': 'cryoscopic constant of the solvent (water: 1.86 K kg mol\u207b\u00b9)',
+  'P\u209c\u2092\u209c': 'total vapour pressure above the mixture',
+  'p\u2081\u00b0': 'vapour pressure of the pure solvent (or of pure component 1)',
+  'n\u2081': 'moles of component 1 \u2014 the solvent',
+  'n\u2082': 'moles of the solute',
+  'w\u2081': 'mass of the solvent, in grams in these formulas',
+  'w\u2082': 'mass of the solute, in grams in these formulas',
+  'M\u2082': 'molar mass of the solute \u2014 the unknown these formulas find',
+  'V': 'volume of solution, in litres',
+  'K\u1d47': 'ebullioscopic constant of the solvent (water: 0.512 K kg mol\u207b\u00b9)',
+  'K\u1da0': 'cryoscopic constant of the solvent (water: 1.86 K kg mol\u207b\u00b9)',
+  'K\u1d9c': 'equilibrium constant written in concentrations',
+  'k\u2032': 'the observed (pseudo) rate constant',
+  '[A]': 'concentration of A at that moment',
+  '[B]': 'concentration of B at that moment',
+  '[A]\u2080': 'starting concentration of A',
+  '\u0394[A]': 'change in the concentration of A',
+  't\u00bd': 'half-life \u2014 the time for half the reactant to be used up',
+  'Q': 'reaction quotient \u2014 the equilibrium expression filled with the current concentrations',
+  '\u03bd\u208a': 'number of cations one formula unit gives',
+  '\u03bb\u208a': 'limiting ionic conductivity of the cation',
+  '\u03bb\u208b': 'limiting ionic conductivity of the anion',
+  '\u03ba': 'conductivity of the solution',
+  '\u03c1': 'resistivity of the material',
+  'G': 'conductance, in siemens',
+  'Z': 'atomic number of the central metal',
+  'Ea': 'activation energy \u2014 the barrier the reaction must climb',
+  'A': 'frequency factor (pre-exponential factor) in the Arrhenius equation',
+  'E': 'electrode or cell potential in volts',
+  'E\u00b0': 'standard potential: 1 M, 1 atm, 298 K',
+  'n': 'moles of electrons transferred, or number of unpaired electrons',
+  'F': 'Faraday constant, 96500 C mol\u207b\u00b9',
+  '\u0394G\u00b0': 'standard Gibbs energy change in J or kJ mol\u207b\u00b9',
+  'K': 'equilibrium constant, or a rate constant \u2014 check the units',
+  't': 'time in seconds unless the question says otherwise',
+  'k': 'rate constant \u2014 its units tell you the order',
+  '\u03bb': 'wavelength in metres (convert nm first)',
+  '\u00b5': 'spin-only magnetic moment in Bohr magnetons',
+  '\u039b': 'molar conductivity in S cm\u00b2 mol\u207b\u00b9',
+  '\u03b1': 'degree of dissociation \u2014 a fraction between 0 and 1',
+};
+/* A reaction scheme or a ranking is not a symbol formula: the physical legend
+   has nothing to say about it. Decided by the chapter, not by the presence of an
+   arrow — a kinetics formula can contain one ("rate = k'[A][B] → rate = k[A]"). */
+const IS_REACTION = (f) => f.cat === 'organic' || f.cat === 'inorganic';
+
 function symbolRows(f) {
-  const map = {
-    'K\u2095': 'Henry\u2019s constant \u2014 pressure units; bigger K\u2095 means the gas is LESS soluble',
-    'x': 'mole fraction of the solute in the liquid',
-    'p': 'partial pressure of the gas above the solution',
-    '\u03c0': 'osmotic pressure \u2014 always in the same units as the gas constant you use',
-    'C': 'molar concentration in mol L\u207b\u00b9',
-    'R': 'gas constant: 0.0821 L atm K\u207b\u00b9 mol\u207b\u00b9, or 8.314 J K\u207b\u00b9 mol\u207b\u00b9',
-    'T': 'absolute temperature in kelvin \u2014 never \u00b0C',
-    'i': 'van\u2019t Hoff factor \u2014 particles actually present per formula unit',
-    'm': 'molality: moles of solute per kilogram of SOLVENT',
-    'M': 'molar mass in g mol\u207b\u00b9 (or molarity, depending on the formula)',
-    '\u0394T': 'the shift in boiling or freezing point, in K (\u00b0C steps are the same size)',
-    'E': 'electrode or cell potential in volts',
-    'E\u00b0': 'standard potential: 1 M, 1 atm, 298 K',
-    'n': 'moles of electrons transferred, or number of unpaired electrons',
-    'F': 'Faraday constant, 96500 C mol\u207b\u00b9',
-    '\u0394G\u00b0': 'standard Gibbs energy change in J or kJ mol\u207b\u00b9',
-    'K': 'equilibrium constant, or a rate constant \u2014 check the units',
-    't': 'time in seconds unless the question says otherwise',
-    'k': 'rate constant \u2014 its units tell you the order',
-    '\u03bb': 'wavelength in metres (convert nm first)',
-    '\u00b5': 'spin-only magnetic moment in Bohr magnetons',
-    '\u039b': 'molar conductivity in S cm\u00b2 mol\u207b\u00b9',
-    '\u03b1': 'degree of dissociation \u2014 a fraction between 0 and 1',
-  };
-  const eq = String(f.eq);
-  const found = Object.keys(map).filter((k) => eq.includes(k)).slice(0, 5);
-  if (!found.length) return '<dd class="fsym-none">This entry is a reaction, not a symbol-based formula \u2014 the conditions in the equation line are the thing to memorise.</dd>';
-  return found.map((k) => `<dt>${esc(k)}</dt><dd>${esc(map[k])}</dd>`).join('');
+  const eq = String(f.eq || '');
+  if (IS_REACTION(f)) {
+    const own = f.sym && typeof f.sym === 'object' ? f.sym : {};
+    const keys = Object.keys(own);
+    const found = keys.filter((k) => eq.includes(k));
+    if (found.length) return found.slice(0, 6).map((k) => `<dt>${esc(k)}</dt><dd>${esc(own[k])}</dd>`).join('');
+    /* Only symbols the entry really uses, longest first (so "MgX" wins over "X"),
+       and a single capital letter is only a symbol when it is not part of a
+       word: R in "R–X" yes, the R of "Radical" no. */
+    const usable = Object.keys(CHEM_SYM)
+      .filter((k) => (k.length > 1 ? eq.includes(k) : new RegExp(`(^|[^A-Za-z])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Za-z]|$)`).test(eq)))
+      .sort((a, b) => b.length - a.length);
+    if (usable.length) {
+      return usable.slice(0, 8).map((k) => `<dt>${esc(k)}</dt><dd>${esc(CHEM_SYM[k])}</dd>`).join('');
+    }
+    return '<dd class="fsym-none">This entry is a rule or a ranking, not a symbol-based formula \u2014 what to remember is the order it gives and the reason for it.</dd>';
+  }
+  const own = f.sym && typeof f.sym === 'object' ? f.sym : {};
+  const found = Object.keys(PHYS_SYM).filter((k) => eq.includes(k));
+  if (!found.length) {
+    const only = Object.keys(own).filter((k) => eq.includes(k));
+    if (only.length) return only.map((k) => `<dt>${esc(k)}</dt><dd>${esc(own[k])}</dd>`).join('');
+    return '<dd class="fsym-none">Every quantity here is named in the formula itself.</dd>';
+  }
+  const merged = { ...PHYS_SYM, ...own };
+  return found.slice(0, 5).map((k) => `<dt>${esc(k)}</dt><dd>${esc(merged[k])}</dd>`).join('');
 }
 
 function viewFormulas() {
@@ -1149,6 +1255,11 @@ function nextDrillQuestion() {
   d.wrongOnce = false;
   d.justCleared = false;
   d.justMastered = false;
+  /* The feedback should always teach something. When a question's own solution is a
+     single short line, the card's "what it says" paragraph is shown underneath it —
+     display only, never part of the grading reference. */
+  const thin = !(q.steps || []).length || ((q.steps || []).length === 1 && String(q.steps[0]).trim().split(/\s+/).length < 8);
+  d.extraWhy = thin && f && f.why ? String(f.why) : '';
 }
 
 /** a closed-set question gets real options; an open one gets nothing fake */
@@ -1252,6 +1363,7 @@ function verdictHtml(d) {
         <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
         ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
         <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+        ${d.extraWhy ? `<div class="tiny" style="margin-top:8px">${esc(d.extraWhy)}</div>` : ''}
         ${ok ? '' : `<div class="tiny">A wrong answer resets this format's streak \u2014 that is deliberate. The same format comes back with different numbers. Your answer stays in the box above.</div>`}
       </div>
     </div>

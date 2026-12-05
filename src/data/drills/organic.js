@@ -330,10 +330,10 @@ const RECIP = {
 
   'o-bond': [
     caseQ('direct', [
-      { u: 'amino acids in a protein', b: 'peptide', re: /peptide/i },
-      { u: 'two monosaccharides in a disaccharide', b: 'glycosidic', re: /glycosidic/i },
-      { u: 'sugars and phosphates in DNA', b: 'phosphodiester', re: /phosphodiester/i },
-    ], (c) => ({ q: `Which bond joins ${c.u}: peptide, glycosidic or phosphodiester?`, a: c.b, steps: [c.b], check: (v) => c.re.test(String(v)) })),
+      { u: 'amino acids in a protein', b: 'peptide', re: /peptide/i, why: 'The –CO–NH– link between two amino acids is the peptide bond; it is what a protease hydrolyses.' },
+      { u: 'two monosaccharides in a disaccharide', b: 'glycosidic', re: /glycosidic/i, why: 'The C–O–C link between the anomeric carbons of two sugars is the glycosidic bond (sucrose has a 1→2 one).' },
+      { u: 'sugars and phosphates in DNA', b: 'phosphodiester', re: /phosphodiester/i, why: 'The phosphate bridges two sugars, so the link is a phosphodiester bond; a nuclease cuts it.' },
+    ], (c) => ({ q: `Which bond joins ${c.u}: peptide, glycosidic or phosphodiester?`, a: c.b, steps: [c.why, `Answer: ${c.b}`], check: (v) => c.re.test(String(v)) })),
     txt('reasoning', 'Which bond in a protein is broken by heating but NOT by denaturation at room temperature?', 'peptide', ['Denaturation disrupts hydrogen bonds and the folded structure.', 'Covalent peptide bonds need hydrolysis (acid or enzyme), not just heat.'], /peptide|covalent/i),
   ],
 
