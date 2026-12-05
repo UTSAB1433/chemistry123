@@ -29,8 +29,25 @@ function apiKey() {
   if (!validKey(runtimeKey)) loadApiKey();
   return runtimeKey;
 }
-const RTDB = (typeof window !== 'undefined' && window.__FIREBASE_DB__) ||
-  'https://chemistry-d21ac-default-rtdb.asia-southeast1.firebasedatabase.app';
+/* The database address depends on the region chosen in the Firebase console. A
+   wrong region does not answer "wrong address" — it answers
+   `401 Unauthorized request`, which is exactly what the setup screen was showing
+   while sign-in and the API key were both fine. So the app tries the known
+   regions in turn and remembers the one that answers. */
+const REGIONS = ['asia-southeast1', 'us-central1', 'europe-west1', 'asia-south1', 'asia-east1'];
+const DB_BASE = 'https://chemistry-d21ac-default-rtdb';
+const LS_DB = 'chem100.dbHost';
+function regionHosts() {
+  const hosts = REGIONS.map((r) => `${DB_BASE}.${r}.firebasedatabase.app`);
+  // the older host names still answer, and some projects only have these
+  hosts.push('https://chemistry-d21ac-default-rtdb.firebaseio.com', 'https://chemistry-d21ac.firebaseio.com');
+  let saved = '';
+  try { saved = window.localStorage.getItem(LS_DB) || ''; } catch { saved = ''; }
+  const declared = (typeof window !== 'undefined' && window.__FIREBASE_DB__) || '';
+  return [...new Set([saved, declared, ...hosts].filter(Boolean))];
+}
+let activeDb = '';
+const RTDB = () => activeDb || regionHosts()[0];
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/accounts';
 const SECURE = 'https://securetoken.googleapis.com/v1/token';
 
@@ -46,6 +63,7 @@ export const cloud = {
   expiry: 0,
   status: 'off', // off | idle | syncing | live | err
   error: '',
+  host: '',       // the database region that last answered
   lastSync: 0,
 };
 
@@ -116,6 +134,8 @@ function friendly(err) {
   if (c.includes('OPERATION_NOT_ALLOWED')) return 'Email sign-in is disabled for this Firebase project. Enable it in the Firebase console \u2192 Authentication \u2192 Sign-in method.';
   if (c.includes('PERMISSION_DENIED') || c.includes('rules')) return 'Firebase denied the write. The Realtime Database rules must allow the signed-in user to read/write their own node.';
   if (c.includes('Failed to fetch') || c.includes('NetworkError')) return 'No connection to Firebase — progress is still saved on this device.';
+  if (/Unauthorized request/i.test(c))
+    return 'Firebase refused the session at the database. That is what a wrong database region or a missing Realtime Database looks like \u2014 run the setup check, and the app will find the right region itself.';
   return c;
 }
 
@@ -222,17 +242,73 @@ async function ensureToken() {
 }
 
 /* ------------------------------------------------------------------ database */
-const dbUrl = (path) => `${RTDB}/${path}.json`;
+const dbUrl = (path) => `${RTDB()}/${path}.json`;
+
+/** A 401 from the database means "not this address", not "not allowed". */
+function isWrongHost(err) {
+  const s = Number(err && err.status);
+  const c = String((err && err.code) || '');
+  return s === 401 || s === 403 || /Unauthorized request|Permission denied|permission_denied/i.test(c);
+}
+function rememberHost(host) {
+  if (!host) return;
+  cloud.host = host;
+  if (host === activeDb) return;
+  activeDb = host;
+  try { window.localStorage.setItem(LS_DB, host); } catch { /* ignore */ }
+}
+/**
+ * Run one database call, trying each known region until one answers. A wrong
+ * region answers 401 even for a perfectly valid token, so the token itself is
+ * never blamed for it.
+ */
+async function dbCall(path, opts = {}) {
+  const token = await ensureToken();
+  const headers = { ...(opts.headers || {}), Authorization: `Bearer ${token}` };
+  let last = null;
+  for (const host of (activeDb ? [activeDb] : regionHosts())) {
+    try {
+      const out = await api(`${host}/${path}.json`, { ...opts, headers });
+      rememberHost(host);
+      return out;
+    } catch (e) {
+      last = e;
+      // a real rules/auth problem on the right host is reported as-is
+      if (!isWrongHost(e)) throw e;
+      try { window.localStorage.removeItem(LS_DB); } catch { /* ignore */ }
+      activeDb = '';
+    }
+  }
+  throw last;
+}
+
+/** Which database region actually answers for the signed-in user (for the setup report). */
+export async function detectDatabase() {
+  if (!cloud.uid && !cloud.refreshToken) return { ok: false, host: '', message: 'Log in first.' };
+  try {
+    const token = await ensureToken();
+    for (const host of regionHosts()) {
+      try {
+        const back = await api(`${host}/users/${cloud.uid}/health.json`, { headers: { Authorization: `Bearer ${token}` } });
+        rememberHost(host);
+        return { ok: true, host, message: `Database found at ${host.replace('https://', '')}` , data: back || null };
+      } catch (e) {
+        if (!isWrongHost(e)) return { ok: false, host, message: `${host.replace('https://', '')}: ${friendly(e)}` };
+      }
+    }
+    return { ok: false, host: '', message: 'No database in the known regions answered. Check that Realtime Database is created for project chemistry-d21ac.' };
+  } catch (e) {
+    return { ok: false, host: '', message: friendly(e) };
+  }
+}
 
 /** Push this device's progress up. */
 export async function pushProgress(snapshot) {
   if (!cloud.uid && !cloud.refreshToken) return false;
   setStatus('syncing');
   try {
-    const token = await ensureToken();
-    await api(dbUrl(`users/${cloud.uid}/progress`), {
+    await dbCall(`users/${cloud.uid}/progress`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ ...snapshot, updatedAt: Date.now(), device: deviceId() }),
     });
     cloud.lastSync = Date.now();
@@ -249,10 +325,7 @@ export async function pullProgress() {
   if (!cloud.uid && !cloud.refreshToken) return null;
   setStatus('syncing');
   try {
-    const token = await ensureToken();
-    const data = await api(dbUrl(`users/${cloud.uid}/progress`), {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const data = await dbCall(`users/${cloud.uid}/progress`);
     setStatus('live');
     return data || null;
   } catch (e) {
@@ -265,10 +338,8 @@ export async function pullProgress() {
 export async function pushProfile() {
   if (!cloud.uid) return false;
   try {
-    const token = await ensureToken();
-    await api(dbUrl(`users/${cloud.uid}/profile`), {
+    await dbCall(`users/${cloud.uid}/profile`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         email: cloud.email,
         name: cloud.name,
@@ -311,22 +382,23 @@ export async function runSelfCheck() {
   }
   try {
     const stamp = { at: Date.now(), probe: true };
-    await api(dbUrl(`users/${cloud.uid}/health`), {
+    await dbCall(`users/${cloud.uid}/health`, {
       method: 'PUT',
-      headers: { Authorization: `Bearer ${cloud.idToken}` },
       body: JSON.stringify(stamp),
     });
-    const back = await api(dbUrl(`users/${cloud.uid}/health`), {
-      headers: { Authorization: `Bearer ${cloud.idToken}` },
-    });
+    const back = await dbCall(`users/${cloud.uid}/health`);
     report.database = Boolean(back && back.probe);
+    report.host = activeDb;
     report.message = report.database
-      ? 'Auth and database are both working \u2014 progress will sync across devices.'
+      ? `Auth and database are both working \u2014 progress will sync across devices. Database: ${String(activeDb).replace('https://', '').replace('.firebasedatabase.app', '')}.`
       : 'Database write succeeded but the read did not come back.';
     setStatus('live');
   } catch (e) {
-    report.message = friendly(e);
-    setStatus('err', friendly(e));
+    const hint = isWrongHost(e)
+      ? 'The sign-in worked but the database refused the session. Open Firebase \u2192 Realtime Database and check that it exists for project chemistry-d21ac, then re-run the check \u2014 the app now finds the region itself.'
+      : friendly(e);
+    report.message = hint;
+    setStatus('err', hint);
   }
   return report;
 }

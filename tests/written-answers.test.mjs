@@ -47,6 +47,40 @@ assert(!gradeText(sn1, 'zzz').ok, 'nonsense does not pass');
 assert(!gradeText(sn1, 'SN2 has backside attack').ok, 'the opposite mechanism does not pass');
 ok('multi-idea answers pass on either idea; contradictions and nonsense do not');
 
+console.log('\n--- 1b. a formula does not have to be typed in the model layout ---');
+const formulaQ = {
+  a: 'CH₃CH=CH₂',
+  fmt: 'inverse',
+  steps: ['The Br sits on the middle carbon, so the double bond was between C1 and C2.', 'That is propene, CH₃–CH=CH₂.'],
+};
+for (const typed of ['CH3 - CH = CH2', 'CH3-CH=CH2', 'CH3CH=CH2', 'CH2=CHCH3', 'CH3CH=CH₂']) {
+  assert(gradeText(formulaQ, typed).ok, `"${typed}" is accepted as propene`);
+}
+assert(gradeText(formulaQ, 'propene').ok, 'the name the model answer gives is accepted too');
+assert(!gradeText(formulaQ, 'CH3CH2CH3').ok, 'a different molecule is still wrong');
+assert(!gradeText(formulaQ, 'CH3CH2Br').ok, 'a bromoalkane is not propene');
+ok('formulas are compared atom by atom, not character by character');
+
+console.log('\n--- 1c. a one-word model answer does not demand that one word ---');
+const peroxide = {
+  a: 'weak',
+  fmt: 'reasoning',
+  steps: [
+    'Only HBr has a weak enough H–Br bond for the radical chain to propagate.',
+    'HCl and HI do not sustain the chain, so the ionic Markovnikov path always wins.',
+  ],
+};
+// exactly what was typed on the phone
+const userAnswer = 'HBr has a weak bond so the radical chain can propagate but HCl and HI do not sustain the chain';
+assert(gradeText(peroxide, userAnswer).ok, 'a full explanation passes even though the model answer is one word');
+assert(gradeText(peroxide, userAnswer.slice(0, 40)).ok, 'a shortened version of the same explanation passes');
+assert(gradeText(peroxide, 'weak').ok, 'the model word itself still passes');
+assert(!gradeText(peroxide, 'zzz').ok, 'nonsense still fails');
+const opposite = gradeText(peroxide, 'so strong for the radical chain');
+assert(!opposite.ok, 'the opposite of the model answer fails');
+assert(/opposite/.test(opposite.why), 'and the verdict says it is the opposite');
+ok('explanations are judged on the ideas in the worked solution, and contradiction is named');
+
 console.log('\n--- 2. a ranking is compared item by item, not as text ---');
 const rank = { a: 'CH₃Cl > CH₃CH₂Cl > (CH₃)₂CHCl > (CH₃)₃CCl', fmt: 'compare', steps: ['steric hindrance'] };
 assert(gradeText(rank, 'CH3Cl > CH3CH2Cl > (CH3)2CHCl > (CH3)3CCl').ok, 'plain ASCII typing of the right order passes');

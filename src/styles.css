@@ -160,29 +160,40 @@ html[data-theme="dark"] body::before {
 html[data-theme="dark"] #wm img { opacity: calc(var(--watermark-op) * 1.9); }
 html[data-wm="off"] #wm { display: none; }
 /* the owner strip: legible owner text tiled across the screen */
+/* The owner label has to survive being read past: it is set WIDE with loose
+   kerning so the letters fall between the lines of question text, and it is
+   repeated down every row. On a phone one row is a handful of characters, so
+   the label is allowed to run past the edge instead of shrinking. */
 #wm .wm-layer.c { transform: rotate(-20deg); }
 #wm .wm-strips {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9vh 3vw;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7vh 2vw;
   width: 100%;
   height: 100%;
   align-content: space-around;
   justify-items: center;
+  align-items: center;
 }
 #wm .wm-strip {
   font-family: var(--font);
-  font-size: 11px;
-  font-weight: 820;
-  letter-spacing: 0.14em;
+  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
   text-transform: uppercase;
   color: var(--txt);
-  opacity: 0.16;
+  opacity: 0.2;
   white-space: nowrap;
   mix-blend-mode: multiply;
   transform: rotate(90deg);
+  word-spacing: 0.5em;
 }
-html[data-theme="dark"] #wm .wm-strip { mix-blend-mode: screen; opacity: 0.12; }
+html[data-theme="dark"] #wm .wm-strip { mix-blend-mode: screen; opacity: 0.14; }
+@media (max-width: 700px) {
+  #wm .wm-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6vh 1vw; }
+  #wm .wm-strip { font-size: 13px; letter-spacing: 0.42em; opacity: 0.22; }
+}
 /* when the shield trips, the mark comes forward with the blur */
 html.shield-hit #wm .wm-strip { opacity: 0.5; }
 
@@ -208,10 +219,31 @@ input, textarea, select { font-family: inherit; }
     font: 600 18px/1.5 -apple-system, sans-serif; color: #0b1020; text-align: center; padding: 40px;
   }
 }
-html.shield-hit #view { filter: blur(15px) saturate(.5); transition: filter .12s; }
+/* Two separate states:
+   .shield-hidden — the page is in the background. Hard blur, no transition, and
+                    the owner label is the only thing left sharp in the capture.
+   .shield-hit    — a capture shortcut or a return from the background. Softer
+                    blur, quick in and out, never a note over the question. */
+html.shield-hit #view { filter: blur(15px) saturate(.5); transition: filter .18s ease-out; }
+/* held while the browser is hidden: no transition, so the first frame of the
+   app-switcher thumbnail is already blurred, not half-sharp */
+html.shield-hidden #view { filter: blur(26px) saturate(.4); transition: none; }
+html.shield-hidden #wm { z-index: 95; }
+/* the background note is the only text that may sit over the blurred question */
+html.shield-hidden .shield-note { z-index: 96; }
+html.shield-hit .shield-note { display: none; }
+html.shield-hidden.shield-hit .shield-note { display: grid; }
 /* the watermark is drawn over blurred content so a photo still identifies the source */
 html.shield-hit #wm { z-index: 95; }
 html.shield-hit #wm img { opacity: calc(var(--watermark-op) * 4.5); }
+/* on a phone the shield hides everything but the owner label, which has to be
+   sharply readable in the capture instead of blurred with the question */
+@media (max-width: 700px) {
+  html.shield-hit #wm .wm-strip {
+    opacity: 0.62; font-size: 15px; letter-spacing: 0.4em;
+  }
+  html.shield-hidden #view { filter: blur(34px) saturate(.3); }
+}
 .shield-note {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
   font-weight: 750; font-size: 15px; color: var(--txt); text-align: center; padding: 24px;

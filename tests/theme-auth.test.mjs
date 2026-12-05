@@ -26,6 +26,14 @@ ck(!!$('#view'), 'app boots');
 ck(d.documentElement.getAttribute('data-theme') === 'light', 'white theme is the default');
 ck(/#f6f8fc|#ffffff/.test(html), 'shades of white in the palette');
 ck(!!d.getElementById('wm'), 'AllChemist watermark layer mounted');
+/* the guard has to arm on a practice drill too — that is the screen students
+   photograph, and it was outside the guard before */
+ck(html.includes('data-drill-question'), 'the drill card is marked as a question for the shield');
+ck(html.includes("shield-hidden"), 'the shield can be held while the app is in the background');
+ck(/shield-hidden #view \{ filter: blur/.test(html), 'a held shield blurs at 26px with no transition');
+ck(html.includes('.drill-card .qtext') && html.includes('#drill-card .qtext'), 'questionOnScreen() knows about drill questions');
+ck(/letter-spacing: 0.42em/.test(html), 'the owner strip is wide-set so it reads through the text on a phone');
+ck(!/letter-spacing: 0.14em/.test(html), 'the old cramped owner strip is gone');
 ck(d.querySelectorAll('#wm img').length >= 9, 'watermark repeats across the page');
 ck(/data:image\/webp;base64/.test(html), 'logo inlined with transparency (webp)');
 
