@@ -15,7 +15,7 @@ import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
   restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
-  hasApiKey, saveApiKey, loadApiKey, runSelfCheck,
+  hasApiKey, saveApiKey, loadApiKey, runSelfCheck, detectDatabase,
 } from './engine/cloud.js';
 
 const app = document.getElementById('app');
@@ -93,6 +93,18 @@ function accountChip() {
     <span class="avatar">${esc(initial)}</span>
     <span class="sync-dot ${dot}"></span>
   </button>`;
+}
+
+/** Repaint only the account dot, without touching the view underneath it. */
+function paintAccountDot() {
+  const old = document.getElementById('acct-btn');
+  if (!old) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = accountChip();
+  const fresh = wrap.firstElementChild;
+  if (!fresh) return;
+  old.replaceWith(fresh);
+  wireChrome();
 }
 
 function gauntletActive() {
@@ -1083,18 +1095,60 @@ function startFormulaDrill(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* Painting the whole drill view again replaces the input element, so whatever
+   was typed and however far the page had been scrolled are lost. On a phone the
+   input then has to be re-focused, and typing goes nowhere — the "it is not
+   taking any input after a wrong answer" report. So the drill view is only
+   repainted when it has to be: after an answer (verdict shown) or on a new
+   question. Any repaint puts the caret back in the box. */
+function paintDrill(opts = {}) {
+  render();
+  const inp = document.getElementById('drill-in');
+  if (inp && !inp.disabled) {
+    if (opts.focus !== false) inp.focus({ preventScroll: true });
+    const at = inp.value.length;
+    try { inp.setSelectionRange(at, at); } catch { /* not a text input */ }
+  }
+}
+
 function nextDrillQuestion() {
   const d = fmState.drill;
   if (!d) return;
   const f = FORMULAS.find((x) => x.id === d.id);
   // pick the shape first: an uncleared format gets priority, so the learner
   // cannot tick a formula off by only ever meeting its easiest question.
-  const fmt = fmNextFormat(d.id);
-  const gen = drillFor(f, fmt || undefined);
-  d.current = gen();
+  const prevQ = d.current && d.current.q;
+  const fmt0 = fmNextFormat(d.id);
+  /* Pressing Next must visibly move on. If the preferred format only holds the
+     question that is already on screen, try that format again a few times and
+     then the formula's other formats, rather than re-showing the same sentence. */
+  const order = [fmt0, ...FORMATS_PER_FORMULA(d.id).filter((x) => x !== fmt0)];
+  let fmt = fmt0;
+  let q = null;
+  for (const cand of order) {
+    const gen = drillFor(f, cand || undefined);
+    let best = null;
+    for (let tries = 0; tries < 6; tries += 1) {
+      const attempt = gen();
+      if (!prevQ || attempt.q !== prevQ) { best = attempt; break; }
+      if (!best) best = attempt;
+    }
+    if (best && (!prevQ || best.q !== prevQ)) { fmt = cand; q = best; break; }
+    if (!q && best) { fmt = cand; q = best; }
+  }
+  if (!q) q = drillFor(f, fmt0 || undefined)();
+  /* A format can hold one question (a fixed "why", a ranking) — then every
+     press of Next legitimately shows the same wording. Tell the student, so it
+     never feels like the Next button is broken. */
+  d.onlyOne = Boolean(prevQ && q.q === prevQ);
+  d.current = q;
   d.currentFmt = d.current.fmt || fmt || 'direct';
   d.answered = false;
   d.lastOk = null;
+  d.typed = '';        // a new question starts with an empty box, always
+  d.wrongOnce = false;
+  d.justCleared = false;
+  d.justMastered = false;
 }
 
 /** a closed-set question gets real options; an open one gets nothing fake */
@@ -1116,7 +1170,7 @@ function viewDrill() {
   const cur = d.current || {};
   const curFmtStreak = fmRunStreak();
   return `
-    <div class="qwrap">
+    <div class="qwrap" id="drill-card" data-drill-question>
       <div class="hud">
         <button class="btn ghost" id="drill-exit" style="padding:8px 12px;font-size:12.5px">\u2190 Exit</button>
         <span class="pill" title="${esc(f.t)}">\u{1F9EA} ${esc(f.t)}</span>
@@ -1131,10 +1185,12 @@ function viewDrill() {
 
       <div class="card" style="margin-top:16px">
         <div class="drill-tag">${esc(FORMAT_LABEL[d.currentFmt] || 'Direct')} question \u00b7 ${done ? '\u2713 mastered, staying sharp' : `question ${d.n + 1}`}</div>
+        ${d.onlyOne && !d.answered ? '<div class="tiny" style="margin:-6px 0 10px">This format has a single question \u2014 answer it correctly twice in a row to clear it.</div>' : ''}
         <p class="qtext" style="margin:10px 0 14px">${esc(cur.q || '')}</p>
         ${typeof cur.a === 'number' ? '' : drillOptionsHtml(cur)}
         <div class="row" style="align-items:flex-start;margin-top:12px">
           <input class="inp" id="drill-in" placeholder="${typeof cur.a === 'number' ? 'Your answer' : 'Write your answer'}" autocomplete="off" spellcheck="false"
+                 value="${esc(d.typed || '')}" ${d.answered ? 'disabled' : ''}
                  inputmode="${typeof cur.a === 'number' ? 'text' : 'text'}" style="flex:1;min-width:180px" />
           <button class="btn primary" id="drill-check">Check</button>
         </div>
@@ -1145,7 +1201,7 @@ function viewDrill() {
             : (drillOptionsHtml(cur) ? 'Tap an option above, or type it \u2014 spelling is matched loosely.' : 'Write the answer in your own words \u2014 the ideas in it are what is checked, not one keyword.')}
         </div>
         ${typeof cur.a !== 'number' && cur.a ? '<button class="btn ghost" id="drill-hint" style="margin-top:10px;padding:7px 12px;font-size:12.5px">\u{1F4A1} Hint</button><div id="drill-hintbox" class="hintbox"></div>' : ''}
-        <div id="drill-fb" style="margin-top:14px"></div>
+        <div id="drill-fb" style="margin-top:14px">${d.answered ? verdictHtml(d) : ''}</div>
       </div>
 
       <div class="card" style="margin-top:14px;padding:13px 16px">
@@ -1169,6 +1225,8 @@ function similarity(a, b) {
 }
 
 const WHY_TEXT = {
+  empty: 'Type something first.',
+  'says the opposite of the model answer (it is weak, not this)': 'You have given the opposite of the model answer — check the direction of the comparison.',
   'nothing in the answer matches the model answer': 'Nothing you wrote appears in the model answer \u2014 check the idea, not the wording.',
   'missing a key idea': 'Part of the model answer is missing. Compare the numbered steps below.',
   'too short': 'That is too short to check \u2014 write the idea in a few words.',
@@ -1180,6 +1238,31 @@ const WHY_TEXT = {
   'contradicts the answer': 'That contradicts the chemistry in the model answer.',
 };
 
+/* The verdict block: one definition. It is used when an answer is graded AND
+   when the drill view is repainted afterwards, so a repaint can never leave the
+   student looking at an empty box with no verdict and no Next button. */
+function verdictHtml(d) {
+  const cur = d.current || {};
+  const ok = Boolean(d.lastOk);
+  return `
+    <div class="verdict ${ok ? 'ok' : 'no'}">
+      <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
+      ${ok || typeof cur.a === 'number' ? '' : `<div class="tiny" style="margin:-4px 0 8px">${esc(cur._why || '')}</div>`}
+      <div class="vb">
+        <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
+        ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
+        <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
+        ${ok ? '' : `<div class="tiny">A wrong answer resets this format's streak \u2014 that is deliberate. The same format comes back with different numbers. Your answer stays in the box above.</div>`}
+      </div>
+    </div>
+    ${d.justCleared && !d.justMastered ? `<div class="clear-banner">\u2713 <b>${esc(FORMAT_LABEL[d.currentFmt] || d.currentFmt)}</b> format cleared. Next: a shape you have not done yet.</div>` : ''}
+    ${d.justMastered ? `<div class="mastered-banner">\u{1F3C6} Formula mastered \u2014 every question format cleared. Keep drilling; the questions stay fresh.</div>` : ''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary big" id="drill-next">Next question \u2192</button>
+      <button class="btn ghost" id="drill-stop">Back to the sheet</button>
+    </div>`;
+}
+
 function gradeDrill() {
   const d = fmState.drill;
   if (!d || d.answered) return;
@@ -1187,7 +1270,8 @@ function gradeDrill() {
   const fb = document.getElementById('drill-fb');
   if (!inp || !fb) return;
   const val = inp.value.trim();
-  if (!val) { inp.focus(); return; }
+  if (!val) { inp.focus({ preventScroll: true }); toast('Write your answer first.', 1200); return; }
+  d.typed = inp.value;
   const cur = d.current;
   let ok;
   // A numeric answer ALWAYS goes through the shared parser — a generator's own
@@ -1200,7 +1284,10 @@ function gradeDrill() {
     // real overlap with the model answer and its worked steps
     const verdict = gradeText(cur, val);
     ok = verdict.ok;
-    cur._why = WHY_TEXT[verdict.why] || (verdict.why.startsWith('item') ? WHY_TEXT['item '] : '');
+    cur._why = WHY_TEXT[verdict.why]
+      || (verdict.why.startsWith('says the opposite') ? 'You have given the opposite of the model answer — check the direction of the comparison.' : '')
+      || (verdict.why.startsWith('item') ? WHY_TEXT['item '] : '')
+      || (verdict.why.startsWith('the atoms are right') ? verdict.why : '');
   }
   d.answered = true;
   d.lastOk = ok;
@@ -1214,24 +1301,10 @@ function gradeDrill() {
   const curFmtNow = { streak: d.run.streak };
   const justCleared = ok && d.run.streak === FORMAT_TARGET;
   const justMastered = ok && !beforeMastered && fmMastered(d.id);
+  d.justCleared = justCleared;
+  d.justMastered = justMastered;
   inp.disabled = true;
-  fb.innerHTML = `
-    <div class="verdict ${ok ? 'ok' : 'no'}">
-      <div class="vh">${ok ? '\u2705 Correct' : '\u274C Not quite'}</div>
-      ${ok || typeof cur.a === 'number' ? '' : `<div class="tiny" style="margin:-4px 0 8px">${esc(cur._why || '')}</div>`}
-      <div class="vb">
-        <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
-        ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
-        <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
-        ${ok ? '' : `<div class="tiny">A wrong answer resets this format's streak \u2014 that is deliberate. The same format will come back with different numbers.</div>`}
-      </div>
-    </div>
-    ${justCleared && !justMastered ? `<div class="clear-banner">\u2713 <b>${esc(FORMAT_LABEL[d.currentFmt] || d.currentFmt)}</b> format cleared. Next: a shape you have not done yet.</div>` : ''}
-    ${justMastered ? `<div class="mastered-banner">\u{1F3C6} Formula mastered \u2014 every question format cleared. Keep drilling; the questions stay fresh.</div>` : ''}
-    <div class="row" style="margin-top:14px">
-      <button class="btn primary big" id="drill-next">Next question \u2192</button>
-      <button class="btn ghost" id="drill-stop">Back to the sheet</button>
-    </div>`;
+  fb.innerHTML = verdictHtml(d);
   // show the streak immediately: pips and the pill update in place
   document.querySelectorAll('.drill-steps i').forEach((el, i) => el.classList.toggle('on', i < curFmtNow.streak));
   document.querySelectorAll('.fmt-chips').forEach((row) => { row.outerHTML = `<div class="fmt-chips" style="margin-top:8px">${fmtChips(d.id, d.currentFmt)}</div>`; });
@@ -1243,7 +1316,11 @@ function gradeDrill() {
   }
 
   const nb = fb.querySelector('#drill-next');
-  if (nb) nb.onclick = () => { nextDrillQuestion(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (nb) nb.onclick = () => {
+    nextDrillQuestion();
+    paintDrill();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const sb = fb.querySelector('#drill-stop');
   if (sb) sb.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
 }
@@ -1285,6 +1362,7 @@ function wireFormulas() {
 
 function wireDrill() {
   if (route.name !== 'drill') return;
+  const d = fmState.drill;
   const inp = document.getElementById('drill-in');
   const read = document.getElementById('drill-read');
   const numericQ = typeof (fmState.drill?.current || {}).a === 'number';
@@ -1303,11 +1381,16 @@ function wireDrill() {
     read.innerHTML = `<span class="rb-arrow">\u2192</span> read as <b>${esc(back.text)}</b>`;
   };
 
+  /* Check is ALWAYS live. Disabling it until the box has text made it a dead
+     button after tapping an option (a tap sets the value directly, so no input
+     event fires) — a question that could never be submitted. An empty Check now
+     explains itself with a toast instead. */
   if (inp) {
     inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); gradeDrill(); } };
-    inp.oninput = showRead;
-    inp.focus();
-    inp.setSelectionRange?.(inp.value.length, inp.value.length);
+    inp.oninput = () => { d.typed = inp.value; showRead(); };
+    inp.onchange = () => { d.typed = inp.value; };
+    inp.focus({ preventScroll: true });
+    try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch { /* ignore */ }
   }
 
   /* the keypad inserts exactly what the parser accepts */
@@ -1317,8 +1400,9 @@ function wireDrill() {
     const end = inp.selectionEnd ?? inp.value.length;
     inp.value = inp.value.slice(0, at) + text + inp.value.slice(end);
     const caret = at + text.length;
-    inp.focus();
+    inp.focus({ preventScroll: true });
     inp.setSelectionRange?.(caret, caret);
+    const dd = fmState.drill; if (dd) dd.typed = inp.value;
     showRead();
   };
   document.querySelectorAll('[data-np]').forEach((b) => {
@@ -1363,7 +1447,8 @@ function wireDrill() {
         inp.value = txt;
         document.querySelectorAll('#drill-opts [data-opt]').forEach((o) => o.classList.toggle('sel', o === b));
       }
-      inp.focus();
+      d.typed = inp.value;
+      inp.focus({ preventScroll: true });
       showRead();
     };
   });
@@ -1382,7 +1467,15 @@ function wireDrill() {
   }
 
   const btn = document.getElementById('drill-check');
-  if (btn) btn.onclick = gradeDrill;
+  if (btn) btn.onclick = () => {
+    if (!inp || !inp.value.trim()) {
+      if (inp) inp.focus({ preventScroll: true });
+      toast('Write your answer first.', 1200);
+      return;
+    }
+    d.typed = inp.value;
+    gradeDrill();
+  };
   const ex = document.getElementById('drill-exit');
   if (ex) ex.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
 
@@ -1637,7 +1730,14 @@ let syncTimer = null;
 function hookCloud() {
   if (cloudHooked) return;
   cloudHooked = true;
-  onCloud(() => render());
+  /* A cloud status change (a sync finishing, a token refreshing) used to call a
+     full render(), which rebuilt the drill view — wiping what the student had
+     typed, the verdict they were reading and their scroll position. During a
+     drill only the account dot is repainted; nothing else is touched. */
+  onCloud(() => {
+    if (route.name === 'drill' && document.querySelector('#drill-in')) { paintAccountDot(); return; }
+    render();
+  });
   // Push after activity, debounced, whenever somebody is signed in.
   window.addEventListener('chem100:activity', () => {
     if (!cloud.uid) return;
@@ -1813,6 +1913,7 @@ function wireAuth() {
       if (authForm.mode === 'signup') await signUp(email, pass, nm);
       else await signIn(email, pass);
       authForm.busy = false;
+      await detectDatabase();          // find the region this project really uses
       const remote = await pullProgress();
       if (remote) { mergeState(remote); toast('Progress synced from your account.'); }
       else { await pushProgress(snapshotState()); await pushProfile(); }
@@ -1842,6 +1943,7 @@ function openSignedInModal() {
       <span style="font-size:13px;color:var(--muted)">${st}${cloud.lastSync ? ` · ${new Date(cloud.lastSync).toLocaleTimeString()}` : ''}</span>
     </div>
     ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>` : ''}
+    ${cloud.host ? `<p class="tiny" style="text-transform:none;letter-spacing:0;margin:-6px 0 12px">Database in use: <span class="mono">${esc(String(cloud.host).replace('https://', ''))}</span></p>` : ''}
     <button class="btn primary" style="width:100%" id="acct-sync">Sync now</button>
     <button class="btn" style="width:100%;margin-top:8px" id="acct-check">Run setup check</button>
     <div id="acct-report" style="margin-top:10px"></div>
@@ -1867,7 +1969,8 @@ function openSignedInModal() {
     const r = await runSelfCheck();
     const pill = (ok, label) => `<span class="chip ${ok ? 'good' : 'bad'}" style="margin-right:6px">${ok ? '\u2713' : '\u2717'} ${label}</span>`;
     if (host) host.innerHTML = `<div style="line-height:2">${pill(r.key, 'API key')}${pill(r.auth, 'Sign-in')}${pill(r.database, 'Database')}</div>
-      <div style="font-size:12.5px;margin-top:6px;color:var(--muted)">${esc(r.message)}</div>`;
+      <div style="font-size:12.5px;margin-top:6px;color:var(--muted)">${esc(r.message)}</div>
+      ${r.database ? '' : '<div style="font-size:12.5px;margin-top:6px;color:var(--muted)">Sign-in worked and the database did not. That is a Firebase console setting, not a password problem \u2014 the app already tried every database region.</div>'}`;
     render();
   };
   document.getElementById('acct-out').onclick = () => {

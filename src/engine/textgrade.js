@@ -40,7 +40,7 @@ const STOP = new Set((
   'a an the is are was were be been being am of in on at to for with and or but if then than that this these those it its as by from into during ' +
   'which who whom whose what why how when where do does did done can could should would may might must will shall have has had having also so because since while about above below over under again further once here there ' +
   'all any each few more most other some such only own same too very just now then thus hence therefore however answer type give name also please sir maam ma\'am ' +
-  'he she they them his her their we you your i me my our us one two'
+  'he she they them his her their we you your i me my our us'
 ).split(/\s+/));
 
 const stem = (w) => {
@@ -93,6 +93,83 @@ export const WORD_SETS = [
   ['more', 'less', 'same'],
   ['greater than 1', 'less than 1', 'equal to 1'],
 ];
+
+/** order of the atoms in a formula, e.g. CH3CH=CH2 -> "c2h6" style key */
+const FORMULA_RE = /[A-Z][a-z]?\d*|[()=#\-+]/g;
+
+/** a canonical key for a chemical formula, or null when the text is not one */
+export function formulaKey(text) {
+  const raw = String(text || '')
+    .replace(/[\u2080-\u2089]/g, (c) => SUB[c] || c)
+    .replace(/[\u00b9\u00b2\u00b3]/g, (c) => ({ '\u00b9': '1', '\u00b2': '2', '\u00b3': '3' }[c] || c))
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/[\u00b7\u00d7]/g, '.');
+  if (!/[A-Za-z]/.test(raw)) return null;
+  if (!/^[\sA-Za-z0-9()=#.\-+\u207a\u207b\u00b9\u00b2\u00b3/]*$/.test(raw)) return null;
+  const toks = raw.match(FORMULA_RE);
+  if (!toks) return null;
+  // a formula has to look like one: element symbols, digits, and bond symbols
+  const atoms = [];
+  let dashes = 0;
+  let sign = '';
+  for (const t of toks) {
+    if (/^[()=#\-+]$/.test(t)) { if (t === '-') dashes += 1; if (t === '+' || t === '\u207a') sign = '+'; if (t === '\u207b') sign = '-'; continue; }
+    const m = t.match(/^([A-Z][a-z]?)(\d*)$/);
+    if (!m) return null;
+    atoms.push({ el: m[1], n: m[2] ? Number(m[2]) : 1 });
+  }
+  if (!atoms.length) return null;
+  // count every element; drop hydrogens because they are written implicitly
+  const count = new Map();
+  for (const { el, n } of atoms) count.set(el, (count.get(el) || 0) + n);
+  const heavy = [...count.entries()].filter(([el]) => el !== 'H').sort(([a], [b]) => (a < b ? -1 : 1));
+  if (!heavy.length) return null;
+  return {
+    key: heavy.map(([el, n]) => `${el}${n}`).join(''),
+    hydrogens: count.get('H') || 0,
+    atoms: heavy.reduce((sum, [, n]) => sum + n, 0),
+    unsaturation: dashes,
+    sign,
+  };
+}
+
+/** two ways of writing one molecule? CH3-CH=CH2 and CH3CH=CH2 are the same */
+export function sameFormula(a, b) {
+  const fa = formulaKey(a);
+  const fb = formulaKey(b);
+  if (!fa || !fb) return false;
+  if (fa.key !== fb.key || fa.atoms !== fb.atoms || fa.sign !== fb.sign) return false;
+  if (fa.hydrogens && fb.hydrogens && fa.hydrogens !== fb.hydrogens) return false;
+  return true;
+}
+
+/** words that mean the opposite of another word, for "you said the opposite" verdicts */
+const ANTONYMS = [
+  ['weak', 'strong'], ['increase', 'decrease', 'fall', 'rise'], ['positive', 'negative'],
+  ['higher', 'lower'], ['more', 'less'], ['greater', 'smaller'], ['spontaneous', 'nonspontaneous'],
+  ['exothermic', 'endothermic'], ['acidic', 'basic'], ['oxidising', 'reducing'], ['oxidizing', 'reducing'],
+  ['soluble', 'insoluble'], ['stable', 'unstable'], ['fast', 'slow'], ['polar', 'nonpolar'],
+  ['feasible', 'infeasible'], ['reducing', 'nonreducing'], ['possible', 'impossible'],
+];
+const NO_NEGATION = /\b(not|no|never|cannot|can't|doesn't|does not|isn't|is not|unlike|than)\b/;
+
+/** did they assert the opposite of the model answer? */
+function saysOpposite(raw, cur) {
+  const typed = new Set(contentWords(raw));
+  const wanted = new Set(contentWords([cur.a, ...(cur.steps || [])].join(' ')));
+  const text = ` ${normText(raw)} `;
+  for (const group of ANTONYMS) {
+    for (const w of group) {
+      if (!typed.has(stem(w))) continue;              // they did not use this word
+      if (wanted.has(stem(w))) continue;              // the model answer uses it too
+      const partner = group.find((x) => x !== w);
+      if (!partner || !wanted.has(stem(partner))) continue;  // not a relevant pair
+      if (text.includes(` not ${w} `) || text.includes(` no ${w} `) || text.includes(`never ${w} `)) continue;
+      return partner;
+    }
+  }
+  return null;
+}
 
 /** how many of the student's meaningful words also appear in the model answer */
 export function overlap(raw, cur) {
@@ -157,16 +234,51 @@ export function gradeText(cur, raw) {
   if (el && v.includes(el)) return { ok: true, why: 'element named in full' };
   if (ELEMENTS[v.trim()] && Object.entries(ELEMENTS).some(([sym, name]) => name === v.trim() && normText(sym) === a)) return { ok: true, why: 'element named in full' };
 
+  // a formula written differently: spaces around bonds, lines instead of "=",
+  // subscripts, the atoms in another order — all the same molecule
+  const typedFormula = formulaKey(raw);
+  const answerFormula = formulaKey(cur.a);
+  if (typedFormula && answerFormula) {
+    if (sameFormula(raw, cur.a)) return { ok: true, why: 'the formula is right, written in your own layout' };
+    if (typedFormula.key === answerFormula.key && typedFormula.atoms === answerFormula.atoms
+      && !typedFormula.hydrogens) {
+      return { ok: false, why: 'the atoms are right but the hydrogens do not balance — count them' };
+    }
+  }
+
+  // a name the steps give as well: "propene" for "CH3CH=CH2"
+  if (!typedFormula || !answerFormula) {
+    const alternatives = new Set();
+    for (const st of cur.steps || []) {
+      const m = String(st).toLowerCase().match(/\b(?:that is|this is|i\.e\.|namely)\s+([a-z][a-z\- ]{3,30})/);
+      if (m) alternatives.add(m[1].trim());
+    }
+    for (const alt of alternatives) if (alt && v.includes(alt)) return { ok: true, why: 'named the same compound as the model answer' };
+  }
+
   const { typed, hits, anchorHits, ratio } = overlap(raw, cur);
   if (!typed.length) return { ok: false, why: 'too short' };
   const multiWord = a.includes(' ');
   const reasoning = cur.fmt === 'reasoning' || (cur.steps || []).join(' ').split(' ').length > 12;
   // the answer's own ideas must be present, unless this is a "why" question
   // where any two ideas from the worked solution count
-  const enough = reasoning ? hits.length >= 2 : (multiWord ? hits.length >= Math.max(2, Math.ceil(contentWords(cur.a).length / 2)) : hits.length >= 1);
-  const anchored = reasoning ? (anchorHits.length >= 1 || hits.length >= 2) : anchorHits.length >= 1;
+  const distinctHits = new Set(hits).size;
+  const anchorWords = contentWords(cur.a);
+  // a single-word model answer ("weak") is shorthand for a whole argument, so a
+  // reasoning answer is judged on the IDEAS in the worked solution, not on that
+  // one word.
+  const enough = reasoning
+    ? (distinctHits >= 2 || (typed.length <= 6 && distinctHits >= 2) || (typed.length <= 3 && distinctHits >= 1))
+    : (multiWord ? distinctHits >= Math.max(2, Math.ceil(anchorWords.length / 2)) : anchorHits.length >= 1);
+  const anchored = reasoning
+    ? (distinctHits >= 2 || typed.length <= 6)
+    : anchorHits.length >= 1;
   const tidy = ratio >= 0.34;   // most of what they wrote must be on topic
-  if (enough && anchored && tidy) return { ok: true, why: 'covers the key ideas' };
+  if (enough && anchored && tidy) {
+    const opposite = saysOpposite(raw, cur);
+    if (opposite) return { ok: false, why: `says the opposite of the model answer (it is ${opposite}, not this)` };
+    return { ok: true, why: 'covers the key ideas' };
+  }
   if (!hits.length) return { ok: false, why: 'nothing in the answer matches the model answer' };
   return { ok: false, why: 'missing a key idea' };
 }

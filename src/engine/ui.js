@@ -2,6 +2,11 @@
 const LS_THEME = 'chem100.theme';       // 'light' | 'dark' | 'system'
 const LS_WM = 'chem100.watermark';      // 'on' | 'off'
 const LS_SHIELD = 'chem100.shield';     // 'on' | 'off'
+// The shield only blurs the words while the page is hidden. It used to be
+// triggered by any scrolling change in focus (tab bar taps, the Android
+// app-switcher thumbnail) and by the end of typing, which made the question
+// itself vanish mid-answer — so the "weird fade / the question disappeared"
+// reports. It is now strictly: page hidden => blurred, page visible => sharp.
 
 function get(k, dflt) {
   try { return window.localStorage.getItem(k) || dflt; } catch { return dflt; }
@@ -100,11 +105,20 @@ export function setShield(on) {
  */
 let shieldWired = false;
 
-/** True only when a question the student is answering is actually on screen. */
+/**
+ * True while a question the student is answering is on screen — including a
+ * practice drill, which keeps its question in `#drill-card` rather than in the
+ * `#qhost` question view. (Drills were falling outside the guard.)
+ */
 export function questionOnScreen() {
   if (typeof document === 'undefined') return false;
-  const host = document.querySelector('#qhost .qtext, #gq .qtext');
-  return Boolean(host && host.offsetParent !== null);
+  const host = document.querySelector(
+    '#qhost .qtext, #gq .qtext, #drill-card .qtext, .drill-card .qtext, #drill-in, [data-drill-question]'
+  );
+  if (!host) return false;
+  if (host.closest('[hidden]')) return false;
+  if (typeof host.checkVisibility === 'function') return host.checkVisibility();
+  return host.offsetParent !== null || host.getClientRects().length > 0;
 }
 
 export function wireScreenshotGuard() {
@@ -112,55 +126,115 @@ export function wireScreenshotGuard() {
   shieldWired = true;
 
   let note = null;
+  const ensureNote = () => {
+    if (note) return;
+    note = document.createElement('div');
+    note.className = 'shield-note';
+    note.innerHTML = '<div><span style="font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.75">AllChemist</span>'
+      + '<div style="margin-top:8px">The question is hidden while AllChemist is in the background</div>'
+      + '<div style="margin-top:8px;font-size:12.5px;letter-spacing:.06em;opacity:.75">Come back to the page and it returns</div></div>';
+    document.body.appendChild(note);
+  };
+  const clearNote = () => { if (note) { note.remove(); note = null; } };
+
+  /* IMPORTANT: while the page is hidden the shield is HELD, not released on a
+     timer. A screenshot taken from the recents/app-switcher would otherwise be
+     taken after the blur had already timed out — which is exactly how the
+     phone screenshots in this session got through. */
+  /* Only the OS leaving the page blurs the question. Everything else (a capture
+     key, print, long-press) blurs for a fraction of a second and comes straight
+     back — never at the cost of the student's reading position. */
   const trip = (ms = 900) => {
     if (!ui.shield) return;
     if (!questionOnScreen()) return;          // nothing to protect — stay out of the way
+    if (document.hidden) { hold(); return; }  // hidden: hold it, do not time it out
     document.documentElement.classList.add('shield-hit');
-    if (!note) {
-      note = document.createElement('div');
-      note.className = 'shield-note';
-      note.textContent = 'Screen capture is off while a question is on screen — AllChemist';
-      document.body.appendChild(note);
-    }
+    ensureNote();
     clearTimeout(trip._t);
     trip._t = setTimeout(() => {
       document.documentElement.classList.remove('shield-hit');
-      if (note) { note.remove(); note = null; }
+      if (!document.hidden) clearNote();
     }, ms);
   };
   ui.trip = trip;
+
+  /* a capture shortcut: a quick blur with NO note over the question, because the
+     shortcut may well be something harmless and the student is still reading */
+  const flash = (ms = 900) => {
+    if (!ui.shield || document.hidden || !questionOnScreen()) return;
+    const html = document.documentElement;
+    html.classList.add('shield-hit');
+    clearTimeout(flash._t);
+    flash._t = setTimeout(() => {
+      if (!document.hidden) html.classList.remove('shield-hit');
+    }, ms);
+  };
+  ui.flash = flash;
+
+  const hold = () => {
+    if (!ui.shield || !questionOnScreen()) return;
+    document.documentElement.classList.add('shield-hidden');
+    document.documentElement.classList.add('shield-hit');
+    ensureNote();
+    clearTimeout(trip._t);
+  };
+  const release = (ms = 2500) => {
+    document.documentElement.classList.remove('shield-hidden');
+    if (!ui.shield || !questionOnScreen()) { document.documentElement.classList.remove('shield-hit'); clearNote(); return; }
+    // keep the question blurred for a beat after coming back, so the frame the
+    // OS captures on the way back is blurred too
+    ensureNote();
+    clearTimeout(trip._t);
+    trip._t = setTimeout(() => {
+      document.documentElement.classList.remove('shield-hit');
+      clearNote();
+    }, ms);
+  };
+  ui.holdShield = hold;
+  ui.releaseShield = release;
 
   // keyboard screenshot shortcuts + save/print
   document.addEventListener('keydown', (e) => {
     const k = (e.key || '').toLowerCase();
     const meta = e.metaKey || e.ctrlKey;
-    if (meta && (k === 'p' || k === 's')) { e.preventDefault(); trip(1400); }
+    if (meta && (k === 'p' || k === 's')) { e.preventDefault(); flash(900); }
     // macOS: cmd+shift+3 / 4 / 5
-    if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) trip(1600);
+    if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) flash(1100);
     // windows snipping tool: win+shift+s arrives without a key we can see, so
     // the blur-on-hidden handler below catches it
-    if (e.key === 'PrintScreen') { e.preventDefault(); trip(1600); }
+    if (e.key === 'PrintScreen') { e.preventDefault(); flash(1100); }
   }, true);
 
   // PrintScreen often only fires keyup on Windows
   document.addEventListener('keyup', (e) => {
-    if (e.key === 'PrintScreen') trip(1600);
+    if (e.key === 'PrintScreen') flash(1100);
   }, true);
 
   // mobile + desktop: the instant the page is hidden (app switcher, snipping
   // overlay, screen-recording picker) black the question out.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) trip(2500);
+    if (document.hidden) hold(); else release(2200);
   });
-  window.addEventListener('blur', () => trip(1200));
-  window.addEventListener('beforeprint', (e) => { if (questionOnScreen()) { e.preventDefault(); trip(2000); } });
+  /* A window blur happens when a tab strip, a permission sheet or the phone's
+     own toolbar takes over — blurring the question for those is what made it
+     feel like the question randomly faded out. Only the page going HIDDEN is
+     treated as "someone may be capturing". */
+  window.addEventListener('blur', () => { if (document.hidden) hold(); });
+  // the mobile app switcher fires pagehide first on some Androids
+  window.addEventListener('pagehide', () => hold());
+  // coming back from the background: never reveal a question in the same frame
+  window.addEventListener('pageshow', (e) => { if (!e.persisted) release(2200); });
+  window.addEventListener('beforeprint', (e) => { if (questionOnScreen()) { e.preventDefault(); flash(1400); } });
 
   // right-click / long-press copy on the question text
   document.addEventListener('contextmenu', (e) => {
     if (e.target.closest && e.target.closest('.qtext, .opts, .qmeta, #qhost')) {
       e.preventDefault();
-      trip(700);
     }
+  });
+  // long-press "copy text" / select on a question
+  document.addEventListener('selectstart', (e) => {
+    if (e.target.closest && e.target.closest('.qtext') && questionOnScreen()) e.preventDefault();
   });
   document.addEventListener('copy', (e) => {
     const sel = String(window.getSelection && window.getSelection());
