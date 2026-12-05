@@ -1,9 +1,13 @@
 // ============ again: more cases for the reaction formulas with the smallest pools ============
 import { pick, txt, choice } from './_helpers.js';
 
+/* An answer that is a "no reaction" verdict cannot be matched by a regex built from
+   its own text — that regex matches literally everything. Those rows are graded by
+   the shared grader (see src/engine/textgrade.js), which knows the phrase. */
+const POSITIVE = /^no reaction$/i;
 const C = (fmt, rows, q, key = 'q', reKey = 're') => () => {
   const r = pick(rows);
-  const out = { fmt, q: typeof q === 'function' ? q(r) : q, a: r.a, steps: [r.why].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : new RegExp(String(r.a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
+  const out = { fmt, q: typeof q === 'function' ? q(r) : q, a: r.a, steps: [r.why].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : POSITIVE.test(String(r.a)) ? null : new RegExp(String(r.a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
   // a table of 3-6 possible answers IS the option list
   if (rows.length >= 3 && rows.length <= 6) {
     const uniq = [...new Set(rows.map((x) => String(x.a)).filter(Boolean))];

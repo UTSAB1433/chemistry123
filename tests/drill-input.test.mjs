@@ -72,16 +72,30 @@ assert.ok($('#drill-in'), 'the drill survives a cloud status change');
 assert.equal($('#drill-in').value, before, 'the typed answer survives a cloud status change');
 assert.ok($('#drill-next') === null, 'a fresh question is not answered yet');
 
-// 4. tapping an option must submit: the Check button can never be left disabled
+// 4. tapping an option must submit: the Check button can never be left disabled.
+//    (A ranking question is built by tapping items in order, so that case is
+//    checked by its own rule: each tap appends, and the box follows.)
 click($('#drill-next'));
-const optBtn = doc.querySelector('#drill-opts [data-opt]');
-if (optBtn) {
-  click(optBtn);
-  assert.equal($('#drill-in').value, optBtn.getAttribute('data-opt'), 'tapping an option fills the box');
-  assert.equal($('#drill-check').disabled, false, 'Check stays live after a tap (it used to go dead here)');
+for (let i = 0; i < 12; i += 1) {
+  const opt = doc.querySelector('#drill-opts [data-opt]');
+  if (opt) {
+    const txt = opt.getAttribute('data-opt');
+    const isRank = / > /.test(String(window.__fmDrill.current.a));
+    click(opt);
+    const box = $('#drill-in').value;
+    if (isRank) assert.ok(box.includes(txt), 'tapping a ranking item appends it to the order');
+    else assert.equal(box, txt, 'tapping an option fills the box');
+    assert.equal($('#drill-check').disabled, false, 'Check stays live after a tap (it used to go dead here)');
+    click($('#drill-check'));
+    assert.ok($('#drill-fb .verdict'), 'a tapped answer is graded');
+    assert.ok($('#drill-fb #drill-next'), 'and Next is offered — the drill cannot get stuck');
+    break;
+  }
+  const inp = $('#drill-in');
+  inp.value = String(window.__fmDrill.current.a);
+  inp.dispatchEvent(new window.Event('input', { bubbles: true }));
   click($('#drill-check'));
-  assert.ok($('#drill-fb .verdict'), 'a tapped answer is graded');
-  assert.ok($('#drill-fb #drill-next'), 'and Next is offered — the drill cannot get stuck');
+  click($('#drill-next'));
 }
 
 // 5. fifteen questions in a row on several formulas: never stuck, never the same sentence twice

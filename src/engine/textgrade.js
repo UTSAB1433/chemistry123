@@ -189,6 +189,14 @@ export function gradeText(cur, raw) {
   if (!v) return { ok: false, why: 'empty' };
   const a = normText(cur.a);
 
+  /* "no reaction" is a verdict, not a keyword: accept the phrase and its
+     equivalents, and never let a stem built from the answer itself match. */
+  if (/^no reaction$/i.test(String(cur.a))) {
+    const t = ` ${v} `;
+    if (/ (no reaction|noreaction|no react|does not react|doesn't react|no change|none|nothing happens) /.test(t)) return { ok: true, why: 'no reaction, as the model answer says' };
+    return { ok: false, why: 'this pair does react, or your answer was not "no reaction"' };
+  }
+
   // 1. answers the template explicitly lists as synonyms
   for (const acc of cur.accept || []) {
     if (acc instanceof RegExp) { if (acc.test(String(raw))) return { ok: true, why: 'accepted alternative' }; continue; }
