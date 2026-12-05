@@ -11,6 +11,7 @@
  * Every template returns:
  *   { fmt, q, a, unit, tol, steps: [..], check }    (check optional)
  */
+import { CORE_INSIGHT } from './_helpers.js';
 import solutions from './solutions.js';
 import electro from './electro.js';
 import organic from './organic.js';
@@ -80,6 +81,13 @@ export function drawFor(formulaId, fmt) {
       const r = t();
       if (!r || !r.q || r.a === undefined) continue;
       if (typeof r.a === 'number' && !Number.isFinite(r.a)) continue;
+      /* every question carries the reasoning behind it, from the formula's own
+         teaching note, so the feedback can explain WHY and not just repeat the
+         answer. Shown only after grading. */
+      if (!r.insight) {
+        const core = CORE_INSIGHT[formulaId];
+        if (core) r.insight = typeof core === 'function' ? core(r) : String(core);
+      }
       fallback = r;
       // a fixed-wording question (a ranking or a "why") must not come straight
       // back — try again for a shape the learner has not just seen
