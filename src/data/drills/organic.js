@@ -4,6 +4,18 @@ import { pick, num, txt } from './_helpers.js';
 const SUP = { 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
 
 /** helper: a "which reagent?" or "name the product" question from a case table */
+/** Compare a typed organic product loosely: spacing, dashes and subscripts do not matter. */
+function gradeProduct(given, want) {
+  const norm = (x) => String(x).toLowerCase()
+    .replace(/[₀-₉]/g, (c) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c)))
+    .replace(/[\s–\-—=+.,]/g, '');
+  const g = norm(given);
+  const w = norm(want);
+  if (!g) return false;
+  if (/no\(reaction\)?$/.test(w)) return /^noreaction$|^noreaction$|noreaction/.test(g) || /^none$/.test(g);
+  return g === w || g.includes(w);
+}
+
 const caseQ = (fmt, rows, build) => () => {
   const r = build(pick(rows));
   // When the same table can appear in several questions, hand the learner the
@@ -57,11 +69,27 @@ const RECIP = {
   ],
 
   'o-finkelstein': [
+    /* One row per real Finkelstein question, so the substrate, the reagent and the
+       answer can never be combined wrongly (KI was once shown with "NaX", and the
+       key was hardcoded to iodide whatever the reagent). */
+    /* One row per real Finkelstein question. The answer travels with the question,
+       so a substrate and a reagent can never be paired with someone else's key
+       (KI was once printed with "NaX", and the halogen was hardcoded to iodide
+       whatever the reagent happened to be). */
     caseQ('direct', [
-      { rx: 'CH₃CH₂Cl + NaI (dry acetone)', a: 'I' },
-      { rx: 'CH₃CH₂Br + NaI (dry acetone)', a: 'I' },
-      { rx: '(CH₃)₂CHCl + KI (dry acetone)', a: 'I' },
-    ], (c) => ({ q: `${c.rx} → R–? + NaX. Which halogen ends up on the carbon? (Give the symbol.)`, a: c.a, options: ['F', 'Cl', 'Br', 'I'], steps: ['Iodide is the better nucleophile in dry acetone.', 'NaI is soluble in acetone, NaBr/NaCl are not — precipitation drives the exchange.'], check: (v) => /^i(odo)?$/i.test(String(v).trim()) })),
+      { q: 'A reaction in dry acetone with NaI converts R–Br into R–I. Name the reaction.', a: 'Finkelstein', ans: 'Finkelstein', why: 'Halide exchange with NaI in dry acetone is the Finkelstein reaction.', re: /finkelstein/i },
+      { q: 'Which reagent converts an alkyl chloride into an alkyl iodide in dry acetone?', a: 'NaI', ans: 'NaI', why: 'Sodium iodide in dry acetone: iodide is the better nucleophile, and NaCl precipitates.', re: /nai|sodium iodide|potassium iodide|ki\b/i },
+      { q: 'Which salt precipitates when CH₃CH₂Br is treated with NaI in dry acetone?', a: 'NaBr', ans: 'NaBr', why: 'The incoming iodide displaces bromide, and NaBr is the insoluble salt that comes out of acetone.', re: /nabr|sodium bromide|bromide/i },
+      { q: 'Which salt precipitates when (CH₃)₂CHCl is treated with KI in dry acetone?', a: 'KCl', ans: 'KCl', why: 'Chloride leaves and KCl is insoluble in acetone, so the exchange is pulled towards the iodide.', re: /kcl|potassium chloride|chloride/i },
+      { q: 'In Finkelstein exchange on CH₃CH₂CH₂Br with KI, which halogen ends up on the carbon? (Give the symbol.)', a: 'I', ans: 'I', options: ['F', 'I'], why: 'Iodide is the better nucleophile here, so iodine ends up on the carbon; the other halogens are the distractors.', re: /^i(odo|odine)?$/i },
+      { q: 'Under Finkelstein conditions (dry acetone, NaI), does an aryl halide such as C₆H₅Br react?', a: 'no reaction', ans: 'no', options: ['yes', 'no'], why: 'Aryl halides are inert to nucleophilic substitution, so nothing swaps.', re: /^no/i },
+    ], (c) => ({
+      q: c.q,
+      a: c.ans,               // the grader sees the answer the options are written in
+      options: c.options,
+      steps: [c.why],
+      check: () => null,      // graded by the shared grader, like every other write-in
+    })),
     txt('reasoning', 'Why is dry acetone the solvent of choice for the Finkelstein reaction?', 'insolubl', ['NaI dissolves in acetone but NaCl and NaBr do not.', 'The sodium halide that forms precipitates out, pulling the equilibrium to the iodide.'], /insolubl|precipitat|not solubl/i),
     txt('reasoning', 'Can the Finkelstein reaction be used to make an alkyl fluoride?', 'no', ['Fluoride is a poor nucleophile in these conditions and NaF is insoluble in acetone.', 'Alkyl fluorides need the Swarts reaction (AgF, Hg₂F₂, CoF₂).'], /^no/i),
   ],

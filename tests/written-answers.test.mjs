@@ -149,6 +149,12 @@ for (const f of FORMULAS) {
       const o = optionsFor(r);
       if (o.length === 1) broken.push(`${f.id}/${fmt} only one option`);
       if (o.length && !/ > /.test(String(r.a)) && !o.some((x) => gradeText(r, x).ok)) broken.push(`${f.id}/${fmt} no option is correct`);
+      // a "no reaction" verdict must not be awarded to any answer that comes with it
+      if (/^no reaction$/i.test(String(r.a))) {
+        for (const wrong of ['CH₃CH₂I', 'CH₃CH₂CH₃', 'zzz']) {
+          if (gradeText(r, wrong).ok) broken.push(`${f.id}/${fmt} accepts "${wrong}" for "no reaction"`);
+        }
+      }
       if (typeof r.a === 'string') {
         const key = `${f.id}|${r.q}`;
         if (contradictions.has(key) && contradictions.get(key) !== r.a) broken.push(`${f.id}/${fmt} same question, two answers`);
