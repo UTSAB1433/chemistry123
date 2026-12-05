@@ -53,4 +53,24 @@ const drill = $$('[data-fpractice]')[0];
 drill.click();
 assert.ok(!d.querySelector('.extra-depth'), 'no extra depth before an answer is graded');
 
+// 6. every formula carries a real "why" explanation, and it reaches the question
+const { drawFor } = await import('../src/data/drills/index.js');
+const { FORMATS_PER_FORMULA } = await import('../src/data/formula-drills.js');
+let whyMissing = [];
+let whyShort = [];
+for (const f of FORMULAS) {
+  let best = '';
+  for (const fmt of FORMATS_PER_FORMULA(f.id)) for (let i = 0; i < 3; i += 1) {
+    const q = drawFor(f.id, fmt);
+    if (q && q.insight && q.insight.length > best.length) best = q.insight;
+  }
+  if (!best) whyMissing.push(f.id);
+  else if (best.length < 120) whyShort.push(f.id);
+}
+assert.equal(whyMissing.length, 0, `every formula explains WHY (missing: ${whyMissing.join(', ')})`);
+assert.equal(whyShort.length, 0, `explanations are proper paragraphs (too short: ${whyShort.join(', ')})`);
+
+// 7. the watermark has no off switch anywhere in the built page
+assert.ok(!/wm-toggle/.test(await readFile(new global.URL('../index.html', import.meta.url), 'utf8')), 'no watermark toggle exists in the build');
+
 console.log(`EXTRA DEPTH OK — ${cards.length} cards: symbols by subject, a trap each, ${withExam} board-paper notes, and "idk" handled kindly`);

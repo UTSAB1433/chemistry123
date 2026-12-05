@@ -45,7 +45,8 @@ toggle.click();
 ck(d.documentElement.getAttribute('data-theme') === 'light', 'toggle switches back to light');
 ck(dom.window.localStorage.getItem('chem100.theme') === 'light', 'theme choice is remembered');
 
-ck(!!d.getElementById('wm-toggle'), 'watermark on/off control');
+ck(!d.getElementById('wm-toggle'), 'the watermark cannot be switched off — no control exists');
+ck(d.documentElement.getAttribute('data-wm') === 'on', 'the AllChemist mark is always on');
 ck(!!d.getElementById('acct-btn'), 'account button in the topbar');
 d.getElementById('acct-btn').click();
 ck(d.body.textContent.includes('Log in'), 'signed-out account opens the log in / sign up screen');

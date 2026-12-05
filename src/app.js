@@ -11,7 +11,7 @@ import {
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPadHtml, wireNumericPad } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
 import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci } from './data/formula-drills.js';
-import { initUi, ui, toggleTheme, toggleWatermark, wireScreenshotGuard, setTheme } from './engine/ui.js';
+import { initUi, ui, toggleTheme, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
   restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
@@ -76,7 +76,6 @@ function shell(inner) {
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>
       </div>
       <div class="row" style="gap:6px">
-        <button class="iconbtn" id="wm-toggle" title="Toggle the AllChemist watermark" aria-label="Toggle watermark">${ui.watermark ? '\u{1F441}\ufe0f' : '\u{1F576}\ufe0f'}</button>
         <span class="tiny">${BANK.length} questions \u00b7 ISC Class 12 syllabus</span>
       </div>
     </footer>
@@ -1367,7 +1366,7 @@ function cardExtra(cur, d) {
   const f = FORMULAS.find((x) => x.id === d.id) || {};
   const blocks = [];
   const push = (label, text) => { if (text) blocks.push(`<div class="tiny" style="margin-top:8px"><b style="color:var(--txt)">${label}</b> ${esc(String(text))}</div>`); };
-  if (cur.insight) push('\u{1F4A1}', cur.insight);
+  if (cur.insight) push('\u{1F4A1} Why this is the answer:', cur.insight);
   if (cur.trap) push('\u26a0\ufe0f Trap:', cur.trap);
   if (cur.exam) push('\u{1F4DD} Board-answer note:', cur.exam);
   if (f.exam) push(`\u{1F4DD} In the exam (${esc(f.t)}):`, f.exam);
@@ -2127,12 +2126,6 @@ function wireChrome() {
   if (t) t.onclick = () => {
     const next = toggleTheme();
     toast(next === 'dark' ? 'Dark mode on 🌙' : 'Light mode on ☀️', 1300);
-    render();
-  };
-  const w = document.getElementById('wm-toggle');
-  if (w) w.onclick = () => {
-    const on = toggleWatermark();
-    toast(on ? 'Watermark visible' : 'Watermark hidden', 1300);
     render();
   };
   const a = document.getElementById('acct-btn');

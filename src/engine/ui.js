@@ -47,7 +47,11 @@ export function initUi() {
   // White is the house default; dark mode is opt-in and remembered.
   ui.themePref = savedPref || 'light';
   ui.theme = resolve(ui.themePref);
-  ui.watermark = get(LS_WM, 'on') !== 'off';
+  // The mark is permanent: it identifies who made the material, and an app that
+  // lets a student switch its own credit off is not worth much. Older builds
+  // stored a preference — forget it.
+  ui.watermark = true;
+  set(LS_WM, 'on');
   ui.shield = get(LS_SHIELD, 'on') !== 'off';
   paint();
   if (mql && mql.addEventListener) {
@@ -73,11 +77,12 @@ export function toggleTheme() {
   return next;
 }
 
+/** Kept for compatibility: the mark can no longer be switched off. */
 export function toggleWatermark() {
-  ui.watermark = !ui.watermark;
-  set(LS_WM, ui.watermark ? 'on' : 'off');
+  ui.watermark = true;
+  set(LS_WM, 'on');
   paint();
-  return ui.watermark;
+  return true;
 }
 
 export function setShield(on) {
