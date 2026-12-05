@@ -2,6 +2,98 @@
 // Every entry carries: what it is, the equation, how to read it, and a worked example
 // with real numbers/molecules. Extracted from the AllChemist notes in the Drive folder.
 
+/* One line per formula: the specific mistake that costs marks. */
+/* What the answer needs to say to earn full marks. */
+const EXAM = {
+  'o-grignard': "A 3-mark ISC answer usually wants HOW the reagent is made too: R\u2013X + Mg in dry ether \u2192 R\u2013MgX, with moisture excluded, then the carbonyl, then H\u2083O\u207a work-up. Name the alcohol class for each carbonyl.",
+  'o-finkelstein': "The mark is for the CONDITION: dry acetone, NaI, and the reason (NaBr/NaCl insoluble). Swarts uses AgF/Hg\u2082F\u2082/CoF\u2082 and is the only route to alkyl fluorides.",
+  'o-sn': "Quote the mechanism, not just the name: SN1 = two steps through a carbocation (rate \u221d [R\u2013X]); SN2 = one step, backside attack (rate \u221d [R\u2013X][Nu\u207b]).",
+  'o-markov': "Write the addition product and say why: the more stable carbocation forms. Peroxide reversal applies to HBr only.",
+  'o-iodoform': "Say what the test proves: CH\u2083\u2013CO\u2013 or CH\u2083\u2013CH(OH)\u2013 group present. Give the equation with I\u2082/NaOH and the pale yellow precipitate.",
+  'o-sandmeyer': "One diazonium salt, six conversions \u2014 examiners often ask for three at once. Give the reagent AND the product formula for each.",
+  'o-hno2': "State the temperature for the diazonium (273\u2013278 K) \u2014 above that it decomposes to phenol and nitrogen.",
+  'o-glucose': "Each reagent earns one mark: Br\u2082 water (mild, aldehyde only), HNO\u2083 (both ends), HCN (cyanohydrin length), NH\u2082OH (oxime), and the reduction to sorbitol.",
+  'o-tests': "Tabulate reagent \u2192 observation \u2192 conclusion. Hinsberg and carbylamine are the two that settle 1\u00b0/2\u00b0/3\u00b0.",
+  'o-hoffmann': "The equation must show the loss of one carbon: RCONH\u2082 + Br\u2082 + 4KOH \u2192 RNH\u2082 + K\u2082CO\u2083 + 2KBr + 2H\u2082O.",
+  'o-gabriel': "Say why it is used: pure primary amine with no 2\u00b0/3\u00b0 contamination. It cannot make aromatic amines.",
+  'o-azo': "Give the coupling equation and the pH; the colour is the evidence.",
+  'o-acidity': "Explain with resonance: the phenoxide ion is stabilised, the alkoxide is not. Nitro groups sharpen the acidity.",
+  'o-amine-basicity': "Order in water, order in gas phase, and the reason (solvation vs electron release).",
+  'o-aniline-protect': "Why protect: the free \u2013NH\u2082 is so activating that bromination gives 2,4,6-tribromoaniline. The amide stops it at mono.",
+  'p-nernst': "Quote the equation, then state the direction of the cell \u2014 the sign of E is where marks are lost.",
+  'p-arrhenius': "State the result as Ea in J mol\u207b\u00b9 (or kJ mol\u207b\u00b9) with the units of R you used.",
+  'p-first': "Half-life independence is the proof of first order, not just a formula. Quote both equations.",
+  'i-oxstate': "Show the algebra: sum of oxidation numbers = charge. Fluorine is always \u22121.",
+  'i-cfse': "Give n(t\u2082g) and n(e\u2089) first, then the CFSE sum, then state whether the complex is high or low spin.",
+  'i-kmno4': "The medium determines n: acid 5, neutral 3, base 1. Examiners check this line.",
+  'i-lanth': "Two consequences earn the marks: Zr/Hf similarity and the difficulty of separating lanthanides.",
+};
+
+const TRAPS = {
+  'o-grignard': "Blanket 'Grignard + carbonyl gives an alcohol' is not enough: formaldehyde\u21921\u00b0, other aldehyde\u21922\u00b0, ketone\u21923\u00b0, CO\u2082\u2192acid, ester\u21923\u00b0 (with two R groups). A ketone gives a tertiary alcohol, never a secondary one.",
+  'o-finkelstein': "Finkelstein is halide exchange only \u2014 the carbon skeleton never changes. Only NaI/KI (iodide) work; Swarts needs AgF/Hg\u2082F\u2082/CoF\u2082 and is the only route to an alkyl fluoride.",
+  'o-sn': "Rate law is the test: rate = k[R\u2013X] means SN1, rate = k[R\u2013X][Nu\u207b] means SN2. SN1 gives racemic (planar cation), SN2 inverts.",
+  'o-markov': "Peroxide only changes HBr \u2014 never HCl or HI. And say 'anti-Markovnikov', not 'Markovnikov in reverse'.",
+  'o-iodoform': "Only CH\u2083\u2013CO\u2013 (methyl ketones), acetaldehyde and ethanol/isopropanol give iodoform. Methanol and propanal do not.",
+  'o-lucas': "Order of reaction with Lucas reagent: 3\u00b0 immediately, 2\u00b0 in about 5 minutes, 1\u00b0 only on heating. Cloudiness is the alkyl chloride forming.",
+  'o-dehydration': "Zaitsev: the more substituted alkene dominates. Conc. H\u2082SO\u2084 at 443 K dehydrates; dilute H\u2082SO\u2084 at 443 K is a different question.",
+  'o-oxidation': "PCC stops at the aldehyde; KMnO\u2084/H\u2082SO\u2084 goes to the acid; 3\u00b0 alcohols do not oxidise without breaking the chain.",
+  'o-reimer': "Reimer\u2013Tiemann is CHCl\u2083 + NaOH on phenol \u2192 salicylaldehyde (ortho). Kolbe is CO\u2082 + NaOH at 400 K, 4\u20137 atm \u2192 salicylic acid. Do not swap them.",
+  'o-kolbe': "Kolbe needs CO\u2082, 400 K and 4\u20137 atm; Reimer\u2013Tiemann needs CHCl\u2083. The temperature and pressure distinguish them.",
+  'o-williamson': "Williamson is the only clean way to make an ether. With a 3\u00b0 halide it gives elimination instead of substitution.",
+  'o-ether-cleav': "Cold dilute HI gives the alcohol + alkyl iodide; excess hot HI cleaves both C\u2013O bonds. Name which side the iodine goes to.",
+  'o-acidity': "Phenol is acidic because the phenoxide is resonance-stabilised; alcohols are not. Picric acid > phenol because three nitro groups pull electron density away.",
+  'o-phenol-br2': "Phenol with bromine water gives 2,4,6-tribromophenol immediately at room temperature; benzene needs Br\u2082/FeBr\u2083 and gives mono-bromobenzene.",
+  'o-amine-basicity': "In water the order is 2\u00b0 > 1\u00b0 > 3\u00b0 > NH\u2083; in the gas phase it is 3\u00b0 > 2\u00b0 > 1\u00b0 > NH\u2083. Aromatic amines are much weaker \u2014 the lone pair is delocalised.",
+  'o-hoffmann': "Hoffmann bromamide loses one carbon: an amide with n carbons gives an amine with n\u22121. Do not write the same number of carbons.",
+  'o-gabriel': "Gabriel works only for primary amines \u2014 the phthalimide nitrogen can be alkylated once. It cannot make aromatic amines.",
+  'o-tests': "Hinsberg settles 1\u00b0/2\u00b0/3\u00b0: 1\u00b0 gives a soluble sulfonamide (KOH), 2\u00b0 gives an insoluble one, 3\u00b0 does not react. Carbylamine (foul smell) is only for 1\u00b0.",
+  'o-hno2': "1\u00b0 aromatic amines give a stable diazonium salt at 273\u2013278 K; 1\u00b0 aliphatic amines give an alcohol + N\u2082. 2\u00b0 gives N-nitrosamine, 3\u00b0 gives a salt only.",
+  'o-sandmeyer': "Every conversion starts from the SAME diazonium salt. Cu(I) salt for Sandmeyer, H\u2083PO\u2082 for removing the group, warm water for phenol, HBF\u2084 + heat for fluoride (Balz\u2013Schiemann).",
+  'o-azo': "Coupling needs the phenol or amine ring activated and the pH right: phenol at pH 9\u201310, aniline at pH 4\u20135. The dye is coloured because of the \u2013N=N\u2013 chromophore.",
+  'o-aniline-protect': "Acetylation protects \u2013NH\u2082 (as \u2013NHCOCH\u2083) so bromination stops at mono; hydrolysis with H\u207a/H\u2082O gives the amine back.",
+  'o-glucose': "Know which reagent proves which fact: Br\u2082 water \u2192 gluconic acid (aldehyde only), HNO\u2083 \u2192 saccharic acid (both ends), HCN \u2192 cyanohydrin, NH\u2082OH \u2192 oxime, no reaction with NaHSO\u2083 distinguishes nothing here.",
+  'o-sugars': "Reducing = free aldehyde/ketone: glucose, fructose, maltose, lactose. Sucrose is non-reducing because both anomeric carbons are locked in the glycosidic bond.",
+  'o-bond': "Peptide = \u2013CO\u2013NH\u2013, glycosidic = C\u2013O\u2013C, phosphodiester = sugar\u2013phosphate\u2013sugar. Each is a condensation, so each releases water.",
+  'p-henry': "K\u2095 is in pressure units per mole fraction. Higher K\u2095 means LOWER solubility \u2014 that inversion is the commonest slip.",
+  'p-raoult': "Raoult is for the solvent; for the pair use P\u209c\u2092\u209c = x\u2081p\u2081\u00b0 + x\u2082p\u2082\u00b0. x is the mole fraction in the LIQUID, not the vapour.",
+  'p-nernst': "The sign of the cell decides everything: for the SHE-anode cell E = E\u00b0 + 0.0591 log[H\u207a], not minus. n is electrons per cell reaction.",
+  'p-arrhenius': "Use log(k\u2082/k\u2081) = (Ea/2.303R)(T\u2082\u2212T\u2081)/(T\u2081T\u2082) \u2014 both temperatures in kelvin, and the answer is a ratio, so keep the same units.",
+  'p-dtb': "\u0394T\u1d47 = i\u00b7K\u1d47\u00b7m uses MOLALITY (moles per kg of solvent), never molarity, and K\u1d47 is the solvent's constant, not the solute's.",
+  'p-rlvp': "Relative lowering uses the mole fraction of the SOLUTE: (p\u00b0\u2212p)/p\u00b0 = x\u2082. Using x\u2081 gives the wrong sign and the wrong number.",
+  'p-dtf': "\u0394T\u1da0 is positive in the formula; the freezing point itself FALLS. A solution freezes below the pure solvent, so quote the depression, not the new temperature, unless asked.",
+  'p-osmotic': "\u03c0 = iCRT needs C in mol L\u207b\u00b9 and R = 0.0821 L atm K\u207b\u00b9 mol\u207b\u00b9; using 8.314 in that form gives an answer 100\u00d7 off.",
+  'p-vant': "i is what you MEASURE divided by what you expect: for NaCl i\u21922, for K\u2082SO\u2084 i\u21923. Association (ethanoic acid in benzene) gives i < 1.",
+  'p-molality': "Molality uses kg of SOLVENT; molarity uses litres of SOLUTION. Only molality is independent of temperature.",
+  'p-emf': "E\u00b0cell = E\u00b0cathode \u2212 E\u00b0anode, both as reduction potentials. Write the cell in the direction it actually runs before subtracting.",
+  'p-dg': "\u0394G\u00b0 = \u2212nFE\u00b0 with F = 96500 C. If E\u00b0 is in volts and n is electrons, \u0394G\u00b0 comes out in joules \u2014 convert to kJ for the final answer.",
+  'p-kc': "log K = nE\u00b0/0.0591 at 298 K. A positive E\u00b0 means K > 1; check the sign before quoting a huge or tiny K.",
+  'p-faraday1': "W = (M/nF)\u00b7I\u00b7t needs t in SECONDS and I in amperes. Minutes or hours left unconverted is the classic error.",
+  'p-faraday2': "Faraday's second law compares equivalent masses M/n, not molar masses. Two cells in series pass the SAME charge.",
+  'p-gas': "Moles of gas = Q/nF, then V = moles \u00d7 22.4 L at STP. At room temperature use 24 L, not 22.4.",
+  'p-cond': "Conductivity \u03ba = G \u00d7 cell constant. Cell constant l/A has units cm\u207b\u00b9, so \u03ba comes out in S cm\u207b\u00b9 \u2014 not S m\u207b\u00b9.",
+  'p-lambda': "\u039bm = 1000\u03ba/M with M in mol L\u207b\u00b9 when \u03ba is in S cm\u207b\u00b9. The 1000 converts cm\u00b3 to L; dropping it gives answers 1000\u00d7 off.",
+  'p-kohlrausch': "\u039b\u00b0m is a sum over ALL ions, each weighted by how many the formula unit gives: for CaCl\u2082, \u03bd\u208a = 1 and \u03bd\u208b = 2.",
+  'p-alpha': "\u03b1 = \u039bm/\u039b\u00b0m only for weak electrolytes. Then K\u2090 = C\u03b1\u00b2/(1\u2212\u03b1); if \u03b1 is small you may approximate 1\u2212\u03b1 \u2248 1, but say so.",
+  'p-rate': "The unique rate divides each species by its stoichiometric coefficient, and the sign depends on whether it is consumed or formed.",
+  'p-order': "Order is experimental, not stoichiometric. Units of k: zero order mol L\u207b\u00b9 s\u207b\u00b9, first s\u207b\u00b9, second L mol\u207b\u00b9 s\u207b\u00b9.",
+  'p-zero': "Zero order means concentration falls in a straight line; t\u00bd = [A]\u2080/2k. A zero-order reaction finishes completely, a first-order one never does.",
+  'p-first': "First order: kt = 2.303 log([A]\u2080/[A]) and t\u00bd = 0.693/k is independent of starting concentration \u2014 that independence is the giveaway.",
+  'p-twoT': "Both temperatures in kelvin and the formula uses (T\u2082\u2212T\u2081)/(T\u2081T\u2082) \u2014 not (T\u2082\u2212T\u2081) alone. Ea comes out in the units of R you used.",
+  'p-pseudo': "Pseudo-first-order means one reactant is in such large excess that its concentration barely changes, so it drops out of the rate law.",
+  'i-oxstate': "Oxygen is \u22122 except in peroxides (\u22121) and OF\u2082 (+2); hydrogen is +1 except in metal hydrides (\u22121). The sum must equal the charge on the ion.",
+  'i-ean': "EAN = Z \u2212 oxidation state + 2 \u00d7 coordination number. Count the electrons the ligands DONATE (each CO or CN\u207b gives 2).",
+  'i-mu': "\u00b5 = \u221an(n+2) uses UNPAIRED electrons, not total d electrons. d\u2075 high spin gives 5, d\u2075 low spin gives 1.",
+  'i-cfse': "\u0394\u2080 = 10 Dq, and CFSE = [\u22120.4 n(t\u2082g) + 0.6 n(e\u2089)]\u0394\u2080. Weak-field ligands (I\u207b, Br\u207b) give high spin and small \u0394\u2080.",
+  'i-complex-charge': "Name the ligands first (alphabetical), then the metal with its oxidation state in Roman numerals; the complex charge is the sum of metal + ligands.",
+  'i-kmno4': "In acid MnO\u2084\u207b takes 5 electrons \u2192 Mn\u00b2\u207a; in neutral it takes 3 \u2192 MnO\u2082; in strong base it takes 1 \u2192 MnO\u2084\u00b2\u207b. The medium changes n.",
+  'i-k2cr2o7': "Cr\u2082O\u2087\u00b2\u207b takes 6 electrons in acid (3 per Cr). In basic medium it is a much weaker oxidant.",
+  'i-spin-config': "E = hc/\u03bb gives the energy of ONE photon; multiply by N\u2090 for one mole. \u0394\u2080 is then in J (or kJ) per mole.",
+  'i-lanth': "The contraction is tiny per element but cumulative, which is why Zr and Hf are almost identical in size.",
+  'o-wurtz': "Wurtz only makes symmetric alkanes. Two different halides give a mixture, so use Wurtz\u2013Fittig for aryl\u2013alkyl coupling.",
+  'o-chloroform': "Chloroform is kept in a dark bottle with 1\u20132% ethanol: light + air make phosgene (COCl\u2082), and the ethanol turns it into harmless diethyl carbonate.",
+};
+
 export const CATEGORIES = [
   {
     id: 'physical',
@@ -39,6 +131,7 @@ export const FORMULAS = [
       a: 'x \u2248 4.8 \u00d7 10\u207b\u2076 (very dilute — gases barely dissolve)',
     },
     hook: 'Bigger K\u2095 = gas hates water. Dissolution is exothermic, so heating water drives gases OUT (that is why warm soda goes flat).',
+    trapLine: TRAPS['p-henry']
   },
   {
     id: 'p-raoult', cat: 'physical', group: 'Solutions', t: 'Raoult\u2019s law (volatile pair)',
@@ -55,6 +148,7 @@ export const FORMULAS = [
       a: 'P = 77 mm Hg',
     },
     hook: 'If a solution obeys this at every composition it is "ideal". Positive deviation (weaker A–B forces) → higher P → minimum-boiling azeotrope. Negative deviation → maximum-boiling.',
+    trapLine: TRAPS['p-raoult']
   },
   {
     id: 'p-rlvp', cat: 'physical', group: 'Solutions', t: 'Relative lowering of vapour pressure',
@@ -70,6 +164,7 @@ export const FORMULAS = [
       a: 'M \u2248 170 g mol\u207b\u00b9',
     },
     hook: 'For dilute solutions n\u2082 + n\u2081 \u2248 n\u2081, so the denominator is just moles of solvent. That short cut saves a quadratic.',
+    trapLine: TRAPS['p-rlvp']
   },
   {
     id: 'p-dtb', cat: 'physical', group: 'Solutions', t: 'Elevation of boiling point',
@@ -81,6 +176,7 @@ export const FORMULAS = [
       a: 'Boils at 373.052 K (100.052 \u00b0C)',
     },
     hook: 'Same molality of NaCl boils higher than glucose because i \u2248 2. More particles = bigger effect. Never forget i on an electrolyte.',
+    trapLine: TRAPS['p-dtb']
   },
   {
     id: 'p-dtf', cat: 'physical', group: 'Solutions', t: 'Depression of freezing point',
@@ -92,6 +188,7 @@ export const FORMULAS = [
       a: 'M = 100 g mol\u207b\u00b9',
     },
     hook: 'Roads are salted because dissolving salt lowers the freezing point of water below 0 \u00b0C, so ice stops forming.',
+    trapLine: TRAPS['p-dtf']
   },
   {
     id: 'p-osmotic', cat: 'physical', group: 'Solutions', t: 'Osmotic pressure',
@@ -103,6 +200,7 @@ export const FORMULAS = [
       a: '\u03c0 = 0.246 atm',
     },
     hook: 'Best method for proteins and polymers because \u03c0 is measurable even when \u0394T\u1da0 is unmeasurably small. Also how IV drips are matched to blood (8.28 atm at 310 K).',
+    trapLine: TRAPS['p-osmotic']
   },
   {
     id: 'p-vant', cat: 'physical', group: 'Solutions', t: 'van\u2019t Hoff factor',
@@ -114,6 +212,7 @@ export const FORMULAS = [
       a: 'i = 3.4 and \u0394T\u1da0 = 0.63 K',
     },
     hook: 'Benzoic acid in benzene dimerises → i = 0.5, and the measured molar mass is DOUBLE the formula mass. Association flips the sign of the anomaly.',
+    trapLine: TRAPS['p-vant']
   },
   {
     id: 'p-molality', cat: 'physical', group: 'Solutions', t: 'Concentration units',
@@ -129,6 +228,7 @@ export const FORMULAS = [
       a: 'm = 1.036 mol kg\u207b\u00b9',
     },
     hook: 'This exact "M → m" conversion is how 1 molar NaCl gets plugged into the freezing-point formula. Board papers love it.',
+    trapLine: TRAPS['p-molality']
   },
 
   /* ---- Electrochemistry ---- */
@@ -142,6 +242,7 @@ export const FORMULAS = [
       a: 'E\u00b0cell = +0.46 V ; Cu + 2Ag\u207a \u2192 Cu\u00b2\u207a + 2Ag',
     },
     hook: 'Positive E\u00b0cell means \u0394G\u00b0 is negative, which means the reaction runs on its own. If E\u00b0cell comes out negative you have written the cell backwards.',
+    trapLine: TRAPS['p-emf']
   },
   {
     id: 'p-nernst', cat: 'physical', group: 'Electrochemistry', t: 'Nernst equation',
@@ -157,6 +258,8 @@ export const FORMULAS = [
       a: 'E = 1.13 V',
     },
     hook: 'Diluting the ANODE solution raises the EMF; diluting the cathode solution lowers it. As a cell discharges, Q grows and E falls to zero at equilibrium.',
+    trapLine: TRAPS['p-nernst'],
+    exam: EXAM['p-nernst']
   },
   {
     id: 'p-dg', cat: 'physical', group: 'Electrochemistry', t: 'Gibbs energy from EMF',
@@ -168,6 +271,7 @@ export const FORMULAS = [
       a: '\u0394G\u00b0 = \u2212231 600 J = \u2212231.6 kJ mol\u207b\u00b9 (spontaneous)',
     },
     hook: 'Maximum work a cell can do = \u2212\u0394G = nFE. That is why a 1.1 V cell cannot do infinite work.',
+    trapLine: TRAPS['p-dg']
   },
   {
     id: 'p-kc', cat: 'physical', group: 'Electrochemistry', t: 'Equilibrium constant from EMF',
@@ -179,6 +283,7 @@ export const FORMULAS = [
       a: 'K\u1d04 \u2248 3.7 \u00d7 10\u00b9\u2075 — effectively goes to completion',
     },
     hook: 'Add voltages → multiply equilibrium constants. That is why putting two cells in series gives a huge K.',
+    trapLine: TRAPS['p-kc']
   },
   {
     id: 'p-faraday1', cat: 'physical', group: 'Electrochemistry', t: 'Faraday\u2019s first law of electrolysis',
@@ -190,6 +295,7 @@ export const FORMULAS = [
       a: 'W = 0.266 g of copper',
     },
     hook: 'One mole of electrons (1 F = 96500 C) deposits one mole of Ag, but only HALF a mole of Cu, because Cu needs 2 electrons. Charge is fixed; mass depends on n.',
+    trapLine: TRAPS['p-faraday1']
   },
   {
     id: 'p-faraday2', cat: 'physical', group: 'Electrochemistry', t: 'Faraday\u2019s second law',
@@ -205,6 +311,7 @@ export const FORMULAS = [
       a: '31.75 g Cu and 32.5 g Zn',
     },
     hook: 'Same current, same time, different masses — the difference is entirely the valency.',
+    trapLine: TRAPS['p-faraday2']
   },
   {
     id: 'p-gas', cat: 'physical', group: 'Electrochemistry', t: 'Volume of gas liberated',
@@ -216,6 +323,7 @@ export const FORMULAS = [
       a: 'Q = 965 C',
     },
     hook: 'At STP 22.4 L = 1 mol. If they quote "at NTP" or 273 K/1 atm, same number. Otherwise you must use PV = nRT.',
+    trapLine: TRAPS['p-gas']
   },
   {
     id: 'p-cond', cat: 'physical', group: 'Electrochemistry', t: 'Resistance, conductivity and cell constant',
@@ -231,6 +339,7 @@ export const FORMULAS = [
       a: '\u039bm = 115.7 S cm\u00b2 mol\u207b\u00b9',
     },
     hook: 'The factor of 1000 in \u039bm = 1000\u03ba/M exists only because \u03ba uses cm\u00b3 and concentration uses litres. Forget it and you are off by a thousand.',
+    trapLine: TRAPS['p-cond']
   },
   {
     id: 'p-lambda', cat: 'physical', group: 'Electrochemistry', t: 'Molar and equivalent conductivity',
@@ -242,6 +351,7 @@ export const FORMULAS = [
       a: '\u039bm = 2.5 \u00d7 10\u2075 S cm\u00b2 mol\u207b\u00b9',
     },
     hook: '\u03ba falls with dilution, \u039bm rises with dilution. Two different questions — read which one is asked.',
+    trapLine: TRAPS['p-lambda']
   },
   {
     id: 'p-kohlrausch', cat: 'physical', group: 'Electrochemistry', t: 'Kohlrausch\u2019s law',
@@ -256,6 +366,7 @@ export const FORMULAS = [
       a: '\u039b\u00b0(CH\u2083COOH) = 390.71 S cm\u00b2 mol\u207b\u00b9',
     },
     hook: 'Algebra on ions: what you want on the left, cancel spectators. Same trick gives \u039b\u00b0 for NH\u2084OH from Ba(OH)\u2082, BaCl\u2082, NH\u2084Cl.',
+    trapLine: TRAPS['p-kohlrausch']
   },
   {
     id: 'p-alpha', cat: 'physical', group: 'Electrochemistry', t: 'Degree of dissociation and K\u2090',
@@ -267,6 +378,7 @@ export const FORMULAS = [
       a: '\u03b1 = 1.33%, K\u2090 \u2248 1.8 \u00d7 10\u207b\u2075',
     },
     hook: 'On dilution \u03b1 increases but C falls, so K\u2090 stays constant — that is the definition of an equilibrium constant.',
+    trapLine: TRAPS['p-alpha']
   },
 
   /* ---- Kinetics ---- */
@@ -280,6 +392,7 @@ export const FORMULAS = [
       a: '0.10 M s\u207b\u00b9',
     },
     hook: 'The minus sign is only there to make the rate positive for a disappearing reactant.',
+    trapLine: TRAPS['p-rate']
   },
   {
     id: 'p-order', cat: 'physical', group: 'Kinetics', t: 'Rate law, order and units of k',
@@ -291,6 +404,7 @@ export const FORMULAS = [
       a: 'rate = k[A], k in s\u207b\u00b9',
     },
     hook: 'Order can be 0, fractional or even negative. Molecularity cannot. If a question says "elementary reaction", only then does order = molecularity.',
+    trapLine: TRAPS['p-order']
   },
   {
     id: 'p-zero', cat: 'physical', group: 'Kinetics', t: 'Zero-order integrated rate law',
@@ -302,6 +416,7 @@ export const FORMULAS = [
       a: 't = 5 s',
     },
     hook: 'Zero order happens on a saturated catalyst surface or in a photochemical reaction — the rate stops depending on concentration because something else is the bottleneck.',
+    trapLine: TRAPS['p-zero']
   },
   {
     id: 'p-first', cat: 'physical', group: 'Kinetics', t: 'First-order integrated rate law',
@@ -317,6 +432,8 @@ export const FORMULAS = [
       a: 'k = 0.0768 min\u207b\u00b9, t\u00bd \u2248 9.0 min',
     },
     hook: '50% \u2192 1 half-life, 75% \u2192 2, 87.5% \u2192 3, 99.9% \u2192 10. Radioactive decay, ester hydrolysis and inversion of cane sugar are all first order.',
+    trapLine: TRAPS['p-first'],
+    exam: EXAM['p-first']
   },
   {
     id: 'p-arrhenius', cat: 'physical', group: 'Kinetics', t: 'Arrhenius equation',
@@ -332,6 +449,8 @@ export const FORMULAS = [
       a: 'Ea \u2248 53.6 kJ mol\u207b\u00b9',
     },
     hook: 'The rule of thumb: rate doubles or triples for every 10 K rise. A catalyst lowers Ea but never changes \u0394H or the equilibrium constant.',
+    trapLine: TRAPS['p-arrhenius'],
+    exam: EXAM['p-arrhenius']
   },
   {
     id: 'p-twoT', cat: 'physical', group: 'Kinetics', t: 'Rate constants at two temperatures',
@@ -347,6 +466,7 @@ export const FORMULAS = [
       a: 'k\u2082 \u2248 3.5 \u00d7 10\u207b\u00b2 s\u207b\u00b9',
     },
     hook: 'Sanity check: raising T must raise k. If your answer goes down, you swapped T\u2081 and T\u2082.',
+    trapLine: TRAPS['p-twoT']
   },
   {
     id: 'p-pseudo', cat: 'physical', group: 'Kinetics', t: 'Pseudo-first-order reactions',
@@ -358,6 +478,7 @@ export const FORMULAS = [
       a: 'Pseudo first order; k = k\u2032[H\u2082O]',
     },
     hook: 'Also inversion of cane sugar (excess water) and acidic hydrolysis of starch. If the question says "excess", suspect pseudo-first-order.',
+    trapLine: TRAPS['p-pseudo']
   },
 
   /* ================================================================ INORGANIC */
@@ -376,6 +497,8 @@ export const FORMULAS = [
       a: 'Mn = +7, Cr = +6, Fe = +2, Co = +3',
     },
     hook: 'In a coordination compound the counter-ions outside the bracket are separate. Only the ligand charges inside the bracket count towards the metal.',
+    trapLine: TRAPS['i-oxstate'],
+    exam: EXAM['i-oxstate']
   },
   {
     id: 'i-ean', cat: 'inorganic', group: 'Coordination', t: 'Effective Atomic Number (EAN)',
@@ -387,6 +510,7 @@ export const FORMULAS = [
       a: 'EAN = 36, the krypton configuration (Sidgwick\u2019s rule satisfied)',
     },
     hook: 'Stable complexes usually hit 36 (Kr) or 54 (Xe). If EAN is not a noble-gas number, the complex is less stable.',
+    trapLine: TRAPS['i-ean']
   },
   {
     id: 'i-mu', cat: 'inorganic', group: 'Coordination', t: 'Spin-only magnetic moment',
@@ -402,6 +526,7 @@ export const FORMULAS = [
       a: '5.92 \u00b5B, 4.90 \u00b5B, 2.83 \u00b5B',
     },
     hook: 'Low-spin d\u2076 gives n = 0 \u21d2 diamagnetic \u21d2 \u00b5 = 0. That is why [Fe(CN)\u2086]\u2074\u207b is diamagnetic and [Fe(H\u2082O)\u2086]\u00b2\u207a is not.',
+    trapLine: TRAPS['i-mu']
   },
   {
     id: 'i-cfse', cat: 'inorganic', group: 'Coordination', t: 'Crystal field splitting and CFSE',
@@ -417,6 +542,8 @@ export const FORMULAS = [
       a: '\u22121.2\u0394\u2080, \u22120.6\u0394\u2080, \u22122.4\u0394\u2080',
     },
     hook: 'High spin or low spin is decided by \u0394\u2080 versus the pairing energy P: strong-field ligand (large \u0394\u2080) forces pairing \u21d2 low spin. Remember the series: I\u207b < Br\u207b < Cl\u207b < F\u207b < H\u2082O < NH\u2083 < en < NO\u2082\u207b < CN\u207b < CO.',
+    trapLine: TRAPS['i-cfse'],
+    exam: EXAM['i-cfse']
   },
   {
     id: 'i-complex-charge', cat: 'inorganic', group: 'Coordination', t: 'Charge and naming of a complex',
@@ -433,6 +560,7 @@ export const FORMULAS = [
       a: '+3 cobalt, CN 6, pentaamminecarbonatocobalt(III) chloride',
     },
     hook: 'Ligands are named alphabetically (ammine before carbonato), the metal last with its oxidation state in Roman numerals. Anionic complexes end in "-ate" (ferrate, cuprate).',
+    trapLine: TRAPS['i-complex-charge']
   },
   {
     id: 'i-kmno4', cat: 'inorganic', group: 'Redox reagents', t: 'KMnO\u2084 — how many electrons?',
@@ -444,6 +572,8 @@ export const FORMULAS = [
       a: '1 litre of 0.02 M KMnO\u2084',
     },
     hook: 'Purple colour disappears as MnO\u2084\u207b becomes colourless Mn\u00b2\u207a — that is a self-indicating titration, no indicator needed.',
+    trapLine: TRAPS['i-kmno4'],
+    exam: EXAM['i-kmno4']
   },
   {
     id: 'i-k2cr2o7', cat: 'inorganic', group: 'Redox reagents', t: 'K\u2082Cr\u2082O\u2087 in acid',
@@ -455,6 +585,7 @@ export const FORMULAS = [
       a: 'E = 49',
     },
     hook: 'Dichromate is preferred over permanganate in titrations because it does not oxidise chloride and MnO\u2084\u207b does.',
+    trapLine: TRAPS['i-k2cr2o7']
   },
   {
     id: 'i-spin-config', cat: 'inorganic', group: 'd & f Block', t: 'Measuring \u0394\u2080 from colour',
@@ -471,6 +602,7 @@ export const FORMULAS = [
       a: '\u0394\u2080 \u2248 240 kJ mol\u207b\u00b9, solution is purple',
     },
     hook: 'd\u2070 (Sc\u00b3\u207a) and d\u00b9\u2070 (Zn\u00b2\u207a, Cu\u207a) are colourless — no d–d transition possible. That single fact answers a lot of MCQs.',
+    trapLine: TRAPS['i-spin-config']
   },
   {
     id: 'i-lanth', cat: 'inorganic', group: 'd & f Block', t: 'Lanthanoid contraction',
@@ -482,6 +614,8 @@ export const FORMULAS = [
       a: 'They are a consequence of the lanthanoid contraction, so their compounds are hard to separate',
     },
     hook: 'Consequences to quote: Zr/Hf and Nb/Ta pairs are nearly inseparable, and lanthanoid hydroxides are basic like Ca(OH)\u2082, not like Al(OH)\u2083.',
+    trapLine: TRAPS['i-lanth'],
+    exam: EXAM['i-lanth']
   },
 
   /* ================================================================ ORGANIC */
@@ -499,6 +633,8 @@ export const FORMULAS = [
       a: 'SN1: (CH\u2083)\u2083CCl > (CH\u2083)\u2082CHCl > CH\u2083CH\u2082Cl > CH\u2083Cl. SN2: the reverse.',
     },
     hook: 'Stereochemistry is the giveaway: SN1 gives racemisation (planar carbocation attacked from both faces), SN2 gives inversion (Walden inversion). Aryl and vinyl halides do neither readily.',
+    trapLine: TRAPS['o-sn'],
+    exam: EXAM['o-sn']
   },
   {
     id: 'o-markov', cat: 'organic', group: 'Haloalkanes', t: 'Markovnikov and anti-Markovnikov addition',
@@ -513,6 +649,8 @@ export const FORMULAS = [
       a: '2-bromopropane without peroxide, 1-bromopropane with peroxide',
     },
     hook: 'The peroxide (anti-Markovnikov) effect works for HBr but NOT for HCl or HI — the H–I bond is too weak and the H–Cl bond too strong for the radical chain.',
+    trapLine: TRAPS['o-markov'],
+    exam: EXAM['o-markov']
   },
   {
     id: 'o-finkelstein', cat: 'organic', group: 'Haloalkanes', t: 'Finkelstein and Swarts reactions',
@@ -527,6 +665,8 @@ export const FORMULAS = [
       a: '1-iodopropane and 1-fluoropropane',
     },
     hook: 'You cannot make R–F by Finkelstein (NaF is insoluble in acetone) and you cannot make R–I by Swarts. Each reagent has exactly one job.',
+    trapLine: TRAPS['o-finkelstein'],
+    exam: EXAM['o-finkelstein']
   },
   {
     id: 'o-grignard', cat: 'organic', group: 'Haloalkanes', t: 'Grignard reagent — the universal C–C builder',
@@ -542,6 +682,8 @@ export const FORMULAS = [
       a: 'Ethanol, propan-2-ol, 2-methylpropan-2-ol',
     },
     hook: 'Formaldehyde → 1\u00b0, other aldehyde → 2\u00b0, ketone → 3\u00b0. Add dry ether and moisture-free conditions or the reagent is destroyed before it works.',
+    trapLine: TRAPS['o-grignard'],
+    exam: EXAM['o-grignard']
   },
   {
     id: 'o-wurtz', cat: 'organic', group: 'Haloalkanes', t: 'Wurtz and Wurtz–Fittig coupling',
@@ -553,6 +695,7 @@ export const FORMULAS = [
       a: '2,3-dimethylbutane',
     },
     hook: 'Wurtz on a tertiary halide mostly eliminates instead. For an unsymmetrical product you should think Grignard or Corey–House, not Wurtz.',
+    trapLine: TRAPS['o-wurtz']
   },
   {
     id: 'o-iodoform', cat: 'organic', group: 'Haloalkanes', t: 'Iodoform (haloform) test',
@@ -569,6 +712,8 @@ export const FORMULAS = [
       a: 'Positive: ethanol, propan-2-ol, propan-2-one. Negative: methanol, propanal.',
     },
     hook: 'This is exactly how you tell ethanol from methanol, and propan-2-one from propanal. Also the classic trap: ethanal IS positive (it is CH\u2083CHO).',
+    trapLine: TRAPS['o-iodoform'],
+    exam: EXAM['o-iodoform']
   },
   {
     id: 'o-chloroform', cat: 'organic', group: 'Haloalkanes', t: 'Chloroform — why the dark bottle and the ethanol',
@@ -580,6 +725,7 @@ export const FORMULAS = [
       a: 'To prevent and neutralise phosgene formation',
     },
     hook: 'Also test for genuine chloroform: pure CHCl\u2083 does not give AgCl with AgNO\u2083, because the Cl is covalently bound. Free HCl (from decomposition) does.',
+    trapLine: TRAPS['o-chloroform']
   },
   {
     id: 'o-lucas', cat: 'organic', group: 'Alcohols', t: 'Lucas test',
@@ -591,6 +737,7 @@ export const FORMULAS = [
       a: 'Immediate / ~5 min / only on heating — that is the 3\u00b0, 2\u00b0, 1\u00b0 order',
     },
     hook: 'Lucas tells you the CLASS of alcohol. Victor Meyer tells you too but uses colour (red for 1\u00b0, blue for 2\u00b0, colourless for 3\u00b0). Do not mix the two colours up.',
+    trapLine: TRAPS['o-lucas']
   },
   {
     id: 'o-dehydration', cat: 'organic', group: 'Alcohols', t: 'Dehydration of alcohols',
@@ -602,6 +749,7 @@ export const FORMULAS = [
       a: '413 K gives diethyl ether, 443 K gives ethene',
     },
     hook: 'Temperature is the switch between substitution and elimination. Quote the temperature in the answer or you lose the mark.',
+    trapLine: TRAPS['o-dehydration']
   },
   {
     id: 'o-oxidation', cat: 'organic', group: 'Alcohols', t: 'Oxidation of alcohols',
@@ -613,6 +761,7 @@ export const FORMULAS = [
       a: 'Propanal; propanoic acid; propanone',
     },
     hook: 'The colour change is the visible evidence: orange dichromate \u2192 green Cr\u00b3\u207a. That is how a breathalyser detects ethanol.',
+    trapLine: TRAPS['o-oxidation']
   },
   {
     id: 'o-reimer', cat: 'organic', group: 'Phenols', t: 'Reimer–Tiemann reaction',
@@ -624,6 +773,7 @@ export const FORMULAS = [
       a: 'Salicylaldehyde (o-hydroxybenzaldehyde) as major product',
     },
     hook: 'Salicylaldehyde smells of almonds. Compare with Kolbe: same starting material, CO\u2082 instead of CHCl\u2083, salicylic acid instead of salicylaldehyde.',
+    trapLine: TRAPS['o-reimer']
   },
   {
     id: 'o-kolbe', cat: 'organic', group: 'Phenols', t: 'Kolbe\u2019s reaction',
@@ -635,6 +785,7 @@ export const FORMULAS = [
       a: 'Salicylic acid, then aspirin (acetylsalicylic acid)',
     },
     hook: 'Salicylic acid is the link between phenol chemistry and the painkiller on your shelf. Boards love that connection.',
+    trapLine: TRAPS['o-kolbe']
   },
   {
     id: 'o-williamson', cat: 'organic', group: 'Ethers', t: 'Williamson ether synthesis',
@@ -646,6 +797,7 @@ export const FORMULAS = [
       a: 'Diethyl ether and anisole',
     },
     hook: 'If the halide is tertiary, elimination beats substitution and you get an alkene instead of an ether. That is the one mark people drop.',
+    trapLine: TRAPS['o-williamson']
   },
   {
     id: 'o-ether-cleav', cat: 'organic', group: 'Ethers', t: 'Cleavage of ethers by HI',
@@ -657,6 +809,7 @@ export const FORMULAS = [
       a: 'Phenol + methyl iodide (never iodobenzene + methanol)',
     },
     hook: 'That single fact — "aryl C–O does not break" — is a 5-mark question on its own. It is the same reason chlorobenzene will not undergo SN2.',
+    trapLine: TRAPS['o-ether-cleav']
   },
   {
     id: 'o-acidity', cat: 'organic', group: 'Phenols', t: 'Acidity ladder for phenols and alcohols',
@@ -673,6 +826,8 @@ export const FORMULAS = [
       a: 'ethanol < o-cresol < phenol < o-nitrophenol',
     },
     hook: 'Two subtle exceptions: o-nitrophenol is LESS acidic than p-nitrophenol (intramolecular H-bonding locks the OH), and less volatile despite being more acidic.',
+    trapLine: TRAPS['o-acidity'],
+    exam: EXAM['o-acidity']
   },
   {
     id: 'o-phenol-br2', cat: 'organic', group: 'Phenols', t: 'Bromination of phenol vs benzene',
@@ -684,6 +839,7 @@ export const FORMULAS = [
       a: 'White precipitate = phenol',
     },
     hook: 'Aniline does the same thing (white ppt of 2,4,6-tribromoaniline). Both are examples of "activation beats the need for a catalyst".',
+    trapLine: TRAPS['o-phenol-br2']
   },
   {
     id: 'o-amine-basicity', cat: 'organic', group: 'Amines', t: 'Basicity of amines',
@@ -695,6 +851,8 @@ export const FORMULAS = [
       a: 'p-nitroaniline < aniline < NH\u2083 < ethylamine',
     },
     hook: 'The lone pair must be AVAILABLE. Anything that delocalises it (benzene ring, carbonyl, NO\u2082) makes the amine weaker. That one sentence answers most basicity questions.',
+    trapLine: TRAPS['o-amine-basicity'],
+    exam: EXAM['o-amine-basicity']
   },
   {
     id: 'o-hoffmann', cat: 'organic', group: 'Amines', t: 'Hoffmann bromamide degradation',
@@ -706,6 +864,8 @@ export const FORMULAS = [
       a: 'Ethylamine and methanamine (methylamine)',
     },
     hook: 'Compare with Mendius (RCN + Na/EtOH \u2192 RCH\u2082NH\u2082), which keeps every carbon. Telling those two apart is a standard 2-mark question.',
+    trapLine: TRAPS['o-hoffmann'],
+    exam: EXAM['o-hoffmann']
   },
   {
     id: 'o-gabriel', cat: 'organic', group: 'Amines', t: 'Gabriel phthalimide synthesis',
@@ -717,6 +877,8 @@ export const FORMULAS = [
       a: 'Propan-1-amine (a pure 1\u00b0 amine)',
     },
     hook: 'It FAILS for aromatic amines, because aryl halides do not undergo SN2. That is the favourite "why can\u2019t aniline be made this way" question.',
+    trapLine: TRAPS['o-gabriel'],
+    exam: EXAM['o-gabriel']
   },
   {
     id: 'o-tests', cat: 'organic', group: 'Amines', t: 'Distinguishing 1\u00b0, 2\u00b0 and 3\u00b0 amines',
@@ -731,6 +893,8 @@ export const FORMULAS = [
       a: 'Carbylamine identifies the 1\u00b0; Hinsberg separates the 2\u00b0 from the 3\u00b0',
     },
     hook: '1\u00b0 = soluble, 2\u00b0 = insoluble, 3\u00b0 = nothing happens. Remember "one, two, none".',
+    trapLine: TRAPS['o-tests'],
+    exam: EXAM['o-tests']
   },
   {
     id: 'o-hno2', cat: 'organic', group: 'Amines', t: 'Amines with nitrous acid',
@@ -742,6 +906,8 @@ export const FORMULAS = [
       a: 'Gas evolved = ethylamine; stable diazonium (dye on coupling) = aniline',
     },
     hook: 'The temperature 273–278 K (0–5 \u00b0C) is worth a mark on its own. Warm the diazonium salt and it becomes phenol instead.',
+    trapLine: TRAPS['o-hno2'],
+    exam: EXAM['o-hno2']
   },
   {
     id: 'o-sandmeyer', cat: 'organic', group: 'Diazonium', t: 'Diazonium salt conversions — the master table',
@@ -756,6 +922,8 @@ export const FORMULAS = [
       a: 'Chlorobenzene, phenol, benzene, benzonitrile — all from the same intermediate',
     },
     hook: 'Every retrosynthesis that needs a group in a specific ring position goes through the diazonium salt. Learn the reagent column, not the equations.',
+    trapLine: TRAPS['o-sandmeyer'],
+    exam: EXAM['o-sandmeyer']
   },
   {
     id: 'o-azo', cat: 'organic', group: 'Diazonium', t: 'Azo coupling',
@@ -767,6 +935,8 @@ export const FORMULAS = [
       a: 'Azo-dye test — orange colour confirms ArNH\u2082',
     },
     hook: 'This is the chemistry behind the first synthetic dyes. The colours are the evidence: orange with phenol, yellow with aniline.',
+    trapLine: TRAPS['o-azo'],
+    exam: EXAM['o-azo']
   },
   {
     id: 'o-aniline-protect', cat: 'organic', group: 'Diazonium', t: 'Protecting the \u2013NH\u2082 group',
@@ -782,6 +952,8 @@ export const FORMULAS = [
       a: 'Protonation to the anilinium ion switches the directing effect to meta',
     },
     hook: 'Same idea for bromination: acetylate first, brominate, then hydrolyse back. "Protect, react, deprotect" is a pattern, not a memory test.',
+    trapLine: TRAPS['o-aniline-protect'],
+    exam: EXAM['o-aniline-protect']
   },
   {
     id: 'o-glucose', cat: 'organic', group: 'Biomolecules', t: 'Glucose — what each reagent proves',
@@ -798,6 +970,8 @@ export const FORMULAS = [
       a: 'Straight chain, aldehyde, terminal CH\u2082OH, reducible carbonyl',
     },
     hook: 'Bromine water is the gentle one — it proves the aldehyde without touching anything else. That is why it is the standard evidence for an aldose.',
+    trapLine: TRAPS['o-glucose'],
+    exam: EXAM['o-glucose']
   },
   {
     id: 'o-sugars', cat: 'organic', group: 'Biomolecules', t: 'Reducing vs non-reducing sugars',
@@ -813,6 +987,7 @@ export const FORMULAS = [
       a: 'Hydrolysis releases reducing monosaccharides',
     },
     hook: 'Fructose is a ketose but still reduces, because in alkali it isomerises to glucose and mannose. Sucrose hydrolysis also inverts the rotation from + to \u2212 ("invert sugar").',
+    trapLine: TRAPS['o-sugars']
   },
   {
     id: 'o-bond', cat: 'organic', group: 'Biomolecules', t: 'The three bonds of life',
@@ -824,5 +999,6 @@ export const FORMULAS = [
       a: 'Peptide / glycosidic / phosphodiester',
     },
     hook: 'DNA secondary structure in one line: antiparallel double helix, A\u2013T with 2 H-bonds, G\u2013C with 3, 10 base pairs per 3.4 nm turn.',
+    trapLine: TRAPS['o-bond']
   },
 ];
