@@ -184,9 +184,16 @@ export function overlap(raw, cur) {
 /**
  * @returns {{ok: boolean, why: string}} verdict plus a one-line reason
  */
+/* An admission of not knowing is not an answer. Saying so is far kinder than
+   "nothing you wrote appears in the model answer". */
+const GIVING_UP = /^(idk|i dk|i dont know|i don't know|dont know|don't know|dk|no idea|not sure|unsure|i have no idea|idts|skip|pass|\?+)$/i;
+
 export function gradeText(cur, raw) {
   const v = normText(raw);
   if (!v) return { ok: false, why: 'empty' };
+  // an apostrophe may be typed straight or curly
+  const plain = String(raw).trim().replace(/[\u2018\u2019`]/g, "'").replace(/[.!\u2026]+$/, '');
+  if (GIVING_UP.test(plain)) return { ok: false, why: 'not attempted' };
   const a = normText(cur.a);
 
   /* "no reaction" is a verdict, not a keyword: accept the phrase and its

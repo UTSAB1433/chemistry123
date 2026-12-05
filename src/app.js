@@ -950,6 +950,16 @@ function formulaCard(f) {
 
         ${f.hook ? `<div class="fhook"><span>\u{1F4A1}</span> ${esc(f.hook)}</div>` : ''}
 
+        ${f.trapLine ? `<div class="fblock ftrapblock">
+          <div class="fblabel">\u26a0\ufe0f Where marks are lost</div>
+          <p class="fwhy">${esc(f.trapLine)}</p>
+        </div>` : ''}
+
+        ${f.exam ? `<div class="fblock fexamblock">
+          <div class="fblabel">\u{1F4DD} How to write it in the board paper</div>
+          <p class="fwhy">${esc(f.exam)}</p>
+        </div>` : ''}
+
         <div class="fdrill">
           <div style="flex:1;min-width:0">
             <div class="fblabel">Practice till you own it</div>
@@ -1347,7 +1357,23 @@ const WHY_TEXT = {
   'a ranking needs': 'This is an order question \u2014 tap the items in sequence or type them with > between.',
   'item ': 'One item is in the wrong place. Check the reasoning, not the spelling.',
   'contradicts the answer': 'That contradicts the chemistry in the model answer.',
+  'not attempted': 'No answer yet — have a go, even a rough guess you can correct. The worked solution below shows the reasoning.',
 };
+
+/* Optional depth attached to a question or to the formula being drilled: extra
+   teaching that only appears AFTER the answer has been graded, so it can never
+   give the answer away. */
+function cardExtra(cur, d) {
+  const f = FORMULAS.find((x) => x.id === d.id) || {};
+  const blocks = [];
+  const push = (label, text) => { if (text) blocks.push(`<div class="tiny" style="margin-top:8px"><b style="color:var(--txt)">${label}</b> ${esc(String(text))}</div>`); };
+  if (cur.insight) push('\u{1F4A1}', cur.insight);
+  if (cur.trap) push('\u26a0\ufe0f Trap:', cur.trap);
+  if (cur.exam) push('\u{1F4DD} Board-answer note:', cur.exam);
+  if (f.exam) push(`\u{1F4DD} In the exam (${esc(f.t)}):`, f.exam);
+  if (f.trapLine) push('\u26a0\ufe0f Careful:', f.trapLine);
+  return blocks.length ? `<div class="extra-depth" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">${blocks.join('')}</div>` : '';
+}
 
 /* The verdict block: one definition. It is used when an answer is graded AND
    when the drill view is repainted afterwards, so a repaint can never leave the
@@ -1364,6 +1390,7 @@ function verdictHtml(d) {
         ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
         <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
         ${d.extraWhy ? `<div class="tiny" style="margin-top:8px">${esc(d.extraWhy)}</div>` : ''}
+        ${cardExtra(cur, d)}
         ${ok ? '' : `<div class="tiny">A wrong answer resets this format's streak \u2014 that is deliberate. The same format comes back with different numbers. Your answer stays in the box above.</div>`}
       </div>
     </div>

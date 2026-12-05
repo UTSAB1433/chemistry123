@@ -908,3 +908,12 @@ html[data-theme="dark"] .ma-opt.no { background: rgba(251,113,133,.06); }
 
 /* the format currently being practised, and cleared ones, are easy to tell apart */
 .fmt-chip.cur { box-shadow: inset 0 0 0 2px rgba(124,92,255,.45); border-color: transparent; color: var(--txt, #111); font-weight: 600; }
+
+/* --- extra depth on a formula card: the trap and the board-paper note --- */
+.ftrapblock { border-left: 3px solid rgba(244, 114, 182, .55); padding-left: 12px; }
+.fexamblock { border-left: 3px solid rgba(56, 189, 248, .55); padding-left: 12px; }
+.ftrapblock .fblabel { color: #db2777; }
+.fexamblock .fblabel { color: #0284c7; }
+html[data-theme="dark"] .ftrapblock .fblabel { color: #f9a8d4; }
+html[data-theme="dark"] .fexamblock .fblabel { color: #7dd3fc; }
+.extra-depth .tiny b { font-weight: 800; }
