@@ -94,53 +94,437 @@ export const WORD_SETS = [
   ['greater than 1', 'less than 1', 'equal to 1'],
 ];
 
-/** order of the atoms in a formula, e.g. CH3CH=CH2 -> "c2h6" style key */
-const FORMULA_RE = /[A-Z][a-z]?\d*|[()=#\-+]/g;
+/* ---------------------------------------------------------------- formulas
+ * 「Is this a formula at all?」 A formula is element symbols, digits, brackets
+ * and bond marks — nothing else. Prose ("acid chloride") and words ("SN1") are
+ * not formulas and must never be compared as if they were molecules.
+ *
+ * Comparing the molecular formula alone is not enough: C3H6O is BOTH acetone
+ * and propanal, and that is exactly how "C2H5CHO" was once marked correct for
+ * acetone. So a formula is compared on two things:
+ *   • its molecular formula, hydrogens included, and
+ *   • how those hydrogens are spread over the heavy atoms. CH3–CO–CH3 has a
+ *     carbon carrying no hydrogen at all; CH3–CH2–CHO has one on every carbon.
+ * Re-ordering, spaces, dashes and subscripts change neither, so the same
+ * molecule typed another way is still accepted; a different skeleton is not.
+ */
+const SUBCH = { '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4', '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9' };
+const SUPSUP = { '\u2070': '0', '\u00b9': '1', '\u00b2': '2', '\u00b3': '3', '\u2074': '4', '\u2075': '5', '\u2076': '6', '\u2077': '7', '\u2078': '8', '\u2079': '9' };
 
-/** a canonical key for a chemical formula, or null when the text is not one */
-export function formulaKey(text) {
-  const raw = String(text || '')
-    .replace(/[\u2080-\u2089]/g, (c) => SUB[c] || c)
-    .replace(/[\u00b9\u00b2\u00b3]/g, (c) => ({ '\u00b9': '1', '\u00b2': '2', '\u00b3': '3' }[c] || c))
+/** unify the many ways one formula gets typed; keep only formula characters */
+function plainFormula(text) {
+  return String(text ?? '')
+    .replace(/[\u2080-\u2089]/g, (c) => SUBCH[c] || c)
+    .replace(/[\u2070-\u2079]/g, (c) => SUPSUP[c] || c)
+    .replace(/[\u207a]/g, '+')
+    .replace(/[\u207b]/g, '-')
     .replace(/[\u2013\u2014\u2212]/g, '-')
-    .replace(/[\u00b7\u00d7]/g, '.');
-  if (!/[A-Za-z]/.test(raw)) return null;
-  if (!/^[\sA-Za-z0-9()=#.\-+\u207a\u207b\u00b9\u00b2\u00b3/]*$/.test(raw)) return null;
-  const toks = raw.match(FORMULA_RE);
-  if (!toks) return null;
-  // a formula has to look like one: element symbols, digits, and bond symbols
-  const atoms = [];
-  let dashes = 0;
-  let sign = '';
-  for (const t of toks) {
-    if (/^[()=#\-+]$/.test(t)) { if (t === '-') dashes += 1; if (t === '+' || t === '\u207a') sign = '+'; if (t === '\u207b') sign = '-'; continue; }
-    const m = t.match(/^([A-Z][a-z]?)(\d*)$/);
-    if (!m) return null;
-    atoms.push({ el: m[1], n: m[2] ? Number(m[2]) : 1 });
-  }
-  if (!atoms.length) return null;
-  // count every element; drop hydrogens because they are written implicitly
-  const count = new Map();
-  for (const { el, n } of atoms) count.set(el, (count.get(el) || 0) + n);
-  const heavy = [...count.entries()].filter(([el]) => el !== 'H').sort(([a], [b]) => (a < b ? -1 : 1));
-  if (!heavy.length) return null;
-  return {
-    key: heavy.map(([el, n]) => `${el}${n}`).join(''),
-    hydrogens: count.get('H') || 0,
-    atoms: heavy.reduce((sum, [, n]) => sum + n, 0),
-    unsaturation: dashes,
-    sign,
-  };
+    .replace(/[\u00b7\u00d7\u2022]/g, '.');
 }
 
-/** two ways of writing one molecule? CH3-CH=CH2 and CH3CH=CH2 are the same */
+const ELEMENTS_SET = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
+  'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi').split(' '));
+
+/** how many bonds an atom of each element normally makes */
+const VALENCE = { H: 1, B: 3, C: 4, N: 3, O: 2, F: 1, Si: 4, P: 3, S: 2, Cl: 1, Br: 1, I: 1 };
+const ORGANIC = new Set(['H', 'B', 'C', 'N', 'O', 'F', 'Si', 'P', 'S', 'Cl', 'Br', 'I']);
+/** atoms that hang off a chain rather than continue it: –OH, =O, –Cl, –NH2 */
+const HETERO = new Set(['O', 'S', 'N', 'P', 'F', 'Cl', 'Br', 'I']);
+
+/** mechanism names look like formulas to a naive parser: they are not */
+const NOT_A_MOLECULE = /^(S\s?N\s?[12]i?|E\s?[12]|E1cb|SNi)$/i;
+
+/** split a skeleton into atoms, bonds and brackets — no chemistry yet */
+function tokenise(str) {
+  const out = [];
+  let i = 0;
+  while (i < str.length) {
+    const ch = str[i];
+    if (ch === '-' || ch === '=' || ch === '#') {
+      out.push({ t: 'bond', order: ch === '=' ? 2 : ch === '#' ? 3 : 1 });
+      i += 1;
+      continue;
+    }
+    if (ch === '(' || ch === '[') {
+      let d = 0;
+      let j = i;
+      for (; j < str.length; j += 1) {
+        if (str[j] === '(' || str[j] === '[') d += 1;
+        else if (str[j] === ')' || str[j] === ']') {
+          d -= 1;
+          if (d === 0) break;
+        }
+      }
+      if (d !== 0) return null;
+      const inner = tokenise(str.slice(i + 1, j));
+      if (!inner) return null;
+      const mult = (str.slice(j + 1).match(/^\d+/) || [''])[0];
+      const reps = mult ? Number(mult) : 1;
+      if (!Number.isFinite(reps) || reps < 1 || reps > 9) return null;
+      out.push({ t: 'group', inner, reps });
+      i = j + 1 + mult.length;
+      continue;
+    }
+    const m = str.slice(i).match(/^([A-Z][a-z]?)(\d*)/);
+    if (!m) return null;
+    const el = m[1];
+    const n = m[2] ? Number(m[2]) : 1;
+    if (!Number.isFinite(n) || n < 1 || n > 99) return null;
+    if (el === 'H') out.push({ t: 'h', n });
+    else {
+      if (!ELEMENTS_SET.has(el) || n > 20) return null;
+      out.push({ t: 'atom', el, n });
+    }
+    i += m[0].length;
+  }
+  return out;
+}
+
+/**
+ * Parse a condensed formula into its atoms, bonds and hydrogens.
+ *   CH3CH2CHO · CH3-CO-CH3 · CH3CH(OH)CH3 · (CH3)3COH · C2H5OH · [Fe(CN)6]3-
+ * A condensed formula is read the way a chemist reads it:
+ *   • the atoms in written order form the skeleton; brackets repeat, and the
+ *     chain carries on from the atom before the brackets (CH3CH(CH3)CH3, (CH3)3C–);
+ *   • "C2H5" and "CH3" state the hydrogens of that run as a total;
+ *   • an O written after a carbon with no room left for a double bond is a
+ *     hydroxyl; after a carbon that does have room it is a carbonyl; between
+ *     two groups it is an ether bridge;
+ *   • hydrogens the formula leaves out are filled in from valence.
+ */
+export function parseFormula(text) {
+  const raw = plainFormula(text).trim();
+  if (!raw || raw.length > 48) return null;
+  if (NOT_A_MOLECULE.test(raw)) return null;
+  const body = raw.replace(/\s+/g, '');
+  if (!body || /\./.test(body)) return null;
+  if (!/^[\[(]?[A-Za-z0-9()\[\]{}=#\-+]*$/.test(body)) return null;
+  if (/[a-z]{3,}/.test(body)) return null;                   // "acid", "cho" — a word
+  if (!/^[\[(H]*[A-Z]/.test(body)) return null;
+  const chargeM = body.match(/(\d?[+-])$/);
+  const charge = chargeM ? (chargeM[1].endsWith('-') ? -1 : 1) : 0;
+  const tokens = tokenise((chargeM ? body.slice(0, -chargeM[1].length) : body).replace(/[\[\]{}]/g, ''));
+  if (!tokens) return null;
+
+  const atoms = [];            // { el, bonds: [order…], h: number|null, w: written hydrogens }
+  let failed = false;
+
+  const bondSum = (i) => atoms[i].bonds.reduce((x, y) => x + y, 0);
+  const addAtom = (el, h) => {
+    atoms.push({ el, bonds: [], h, w: h == null ? 0 : h });
+    return atoms.length - 1;
+  };
+  const link = (a, b, order) => {
+    if (a < 0 || b < 0 || a === b) return;
+    atoms[a].bonds.push(order);
+    atoms[b].bonds.push(order);
+  };
+  const room = (i) => Math.max(0, (VALENCE[atoms[i].el] || 0) - bondSum(i));
+
+  const putHydrogens = (run, total) => {
+    const caps = run.map((k) => room(k));
+    // a hydrogen already placed on the run (the H of HCHO, the 2 of CH2) counts
+    const already = run.reduce((sum, k) => sum + (atoms[k].h || 0), 0);
+    total += already;
+    for (const k of run) atoms[k].h = 0;
+    let left = total;
+    const order = run.map((k, i2) => i2).sort((a, b) => caps[b] - caps[a]);
+    for (const i2 of order) {
+      if (left <= 0) break;
+      const take = Math.min(caps[i2], left);
+      atoms[run[i2]].h = take;
+      atoms[run[i2]].w = take;
+      left -= take;
+    }
+    if (left > 0) failed = true;
+  };
+
+  /** read a token list; returns { first, last } of the atoms it made */
+  const readList = (list, depth, inheritedChain) => {
+    if (depth > 4) { failed = true; return { first: -1, last: -1 }; }
+    let cur = inheritedChain;            // the atom the next thing hangs on
+    let pend = [];                       // bracket copies waiting for the atom they hang on
+    let first = -1;
+    let run = null;                      // atoms of the last element letter
+    let explicit = 0;                    // a typed = or #
+    let leadingH = 0;                    // a hydrogen before any atom (HCHO)
+    for (let k = 0; k < list.length && !failed; k += 1) {
+      const tk = list[k];
+      if (tk.t === 'bond') { explicit = tk.order; run = null; continue; }
+      if (tk.t === 'h') {
+        const after = list[k + 1];
+        const before = list[k - 1];
+        // "H3C" written back-to-front: the H belongs to the atom that follows,
+        // but only at the start of a group — after an atom it is that atom's H
+        const atStart = !before || before.t === 'bond' || before.t === 'group';
+        if (atStart && after && after.t === 'atom') { leadingH += tk.n; run = null; continue; }
+        if (run) { putHydrogens(run, tk.n); run = null; continue; }
+        if (cur >= 0) {
+          atoms[cur].h = (atoms[cur].h || 0) + tk.n;
+          atoms[cur].w = (atoms[cur].w || 0) + tk.n;
+          continue;
+        }
+        leadingH += tk.n;
+        continue;
+      }
+      if (tk.t === 'group') {
+        const host = cur;
+        for (let r = 0; r < tk.reps && !failed; r += 1) {
+          const start = atoms.length;
+          const sub = readList(tk.inner, depth + 1, -1);
+          if (failed) return { first, last: cur };
+          if (atoms.length === start) { failed = true; return { first, last: cur }; }
+          void sub;
+          if (host >= 0) link(host, start, 1);
+          else {
+            // "(CH3)3C–": the copies will hang on the next atom that appears
+            pend.push(start);
+            if (first < 0) first = start;
+          }
+          cur = host;                     // the chain carries on from the host
+          explicit = 0;
+        }
+        run = null;
+        continue;
+      }
+      const { el, n } = tk;
+      const next = list[k + 1];
+      const prev = list[k - 1];
+      const hostEl = cur >= 0 ? atoms[cur].el : '';
+      if (HETERO.has(el) && cur >= 0) {
+        /* How a condensed formula spells oxygen:
+             C2H5OH   the O is followed by its own H   → hydroxyl
+             C2H5OCH3 the O stands between two groups  → ether bridge
+             CH3COCH3 "CO" straight after a bare C     → carbonyl
+             CH3CHO   the O ends the formula           → carbonyl       */
+        const nextIsH = Boolean(next && next.t === 'h');
+        const isLast = k === list.length - 1;
+        const hasFollowingGroup = !isLast && !nextIsH;
+        const written = atoms[cur].w || 0;
+        // a carbon written with its hydrogens (CH3, C6H5, H3C) has them all
+        // used up, so an O after it is a bridge; a bare C has room for C=O
+        const bridge = hasFollowingGroup && (written > 0 || (el !== 'O' && el !== 'S'));
+        const carbonyl = !nextIsH && !bridge && (el === 'O' || el === 'S') && hostEl === 'C' && (room(cur) - written) >= 2;
+        const order = explicit || (carbonyl ? 2 : 1);
+        const ownH = nextIsH ? next.n : 0;
+        if (nextIsH) k += 1;               // that H belongs to this heteroatom
+        for (let c = 0; c < n; c += 1) {
+          const i = addAtom(el, ownH || null);
+          link(cur, i, order);
+          for (const ph of pend) link(ph, i, 1);
+          pend = [];
+          if (leadingH) { atoms[i].h = leadingH; atoms[i].w = leadingH; leadingH = 0; }
+          if (first < 0) first = i;
+          if (bridge) cur = i;             // the chain carries on through –O–
+        }
+        explicit = 0;
+        run = null;
+        continue;
+      }
+      run = [];
+      for (let c = 0; c < n; c += 1) {
+        const i = addAtom(el, null);
+        link(cur, i, explicit || 1);
+        for (const ph of pend) link(ph, i, 1);
+        pend = [];
+        if (leadingH) { atoms[i].h = leadingH; atoms[i].w = leadingH; leadingH = 0; }
+        if (first < 0) first = i;
+        run.push(i);
+        cur = i;
+      }
+      explicit = 0;
+    }
+    return { first, last: cur };
+  };
+  const res = readList(tokens, 0, -1);
+  void res;
+  if (failed || !atoms.length) return null;
+  if (atoms.length > 40) return null;
+  if (!atoms.some((a) => a.el !== 'H')) return null;
+
+  const organic = atoms.every((a) => ORGANIC.has(a.el)) && atoms.some((a) => a.el === 'C');
+  for (const a of atoms) {
+    if (a.w == null) a.w = a.h == null ? 0 : a.h;
+    const val = VALENCE[a.el];
+    const spare = val ? Math.max(0, val - a.bonds.reduce((x, y) => x + y, 0)) : 0;
+    if (organic) a.h = a.h == null ? spare : Math.min(a.h, spare);
+    else if (a.h == null) a.h = 0;
+  }
+  return { atoms, charge };
+}
+
+/** is this answer a chemical formula rather than a word or a sentence? */
+export function looksLikeFormula(text) {
+  return Boolean(parseFormula(text));
+}
+
+/** the molecular formula in Hill order: CH3CH2OH and C2H5OH both give C2H6O */
+export function molecularFormula(text) {
+  const p = parseFormula(text);
+  if (!p) return null;
+  const count = new Map();
+  for (const a of p.atoms) {
+    if (a.el === 'H') count.set('H', (count.get('H') || 0) + 1);
+    else {
+      count.set(a.el, (count.get(a.el) || 0) + 1);
+      if (a.h) count.set('H', (count.get('H') || 0) + a.h);
+    }
+  }
+  const keys = [...count.keys()];
+  const order = keys.filter((e) => e === 'C')
+    .concat(keys.filter((e) => e === 'H'))
+    .concat(keys.filter((e) => e !== 'C' && e !== 'H').sort());
+  const hill = order.filter((e) => count.get(e)).map((e) => `${e}${count.get(e) > 1 ? count.get(e) : ''}`).join('');
+  return { hill, count, size: p.atoms.length, charge: p.charge };
+}
+
+/**
+ * How the hydrogens sit on the heavy atoms. A ketone and an aldehyde sharing a
+ * molecular formula have completely different profiles:
+ *   CH3COCH3 → C3 C0 C3 O0 · CH3CH2CHO → C3 C2 C1 O0 · CH3CH(OH)CH3 → C3 C1 C3 O1
+ */
+export function hydrogenProfile(text) {
+  const p = parseFormula(text);
+  if (!p) return null;
+  return p.atoms.filter((a) => a.el !== 'H').map((a) => `${a.el}${a.h || 0}`).sort().join(' ');
+}
+
+/**
+ * Is this a molecular formula with no structural information in it? "C2H6O"
+ * says how many atoms there are and nothing about how they are joined, so it
+ * can never be the answer to a question that asks for a structure — ethanol and
+ * dimethyl ether share it.
+ */
+export function isBareMolecularFormula(text) {
+  if (!parseFormula(text)) return false;
+  const body = plainFormula(String(text ?? '')).replace(/\s+/g, '');
+  // any hint of a skeleton — a bond mark, a bracket, a page of repetitions
+  if (/[-=#()\[\]]/.test(body)) return false;
+  const runs = body.match(/[A-Z][a-z]?\d*/g) || [];
+  const seen = new Set();
+  for (const r of runs) {
+    const el = r.match(/^[A-Z][a-z]?/)[0];
+    if (seen.has(el)) return false;      // CH3CH2OH writes C twice: a skeleton
+    seen.add(el);
+  }
+  // every element written once, all counts explicit → a molecular formula
+  const hydrogensStated = runs.some((r) => r.startsWith('H') && /\d/.test(r));
+  return seen.size >= 2 && hydrogensStated;
+}
+
+/** same molecule, whatever layout or atom order it was typed in? */
 export function sameFormula(a, b) {
-  const fa = formulaKey(a);
-  const fb = formulaKey(b);
+  const fa = molecularFormula(a);
+  const fb = molecularFormula(b);
   if (!fa || !fb) return false;
-  if (fa.key !== fb.key || fa.atoms !== fb.atoms || fa.sign !== fb.sign) return false;
-  if (fa.hydrogens && fb.hydrogens && fa.hydrogens !== fb.hydrogens) return false;
-  return true;
+  if (fa.hill !== fb.hill) return false;
+  if ((fa.charge || 0) !== (fb.charge || 0)) return false;
+  return hydrogenProfile(a) === hydrogenProfile(b);
+}
+
+/**
+ * Common names a student is just as likely to type as the formula. A structure
+ * question must accept the name of the very same compound — and must never
+ * accept the name of a different one.
+ */
+const COMMON_NAMES = {
+  CH4: ['methane'], 'CH3CH3': ['ethane'], 'CH3CH2CH3': ['propane'], 'CH3CH2CH2CH3': ['butane', 'n-butane'],
+  '(CH3)2CHCH(CH3)2': ['2,3-dimethylbutane', 'isobutane'.replace('iso', 'di')],
+  CH3CH2OH: ['ethanol', 'ethyl alcohol'], 'C2H5OH': ['ethanol', 'ethyl alcohol'],
+  'CH3CH(OH)CH3': ['propan-2-ol', 'isopropanol', 'isopropyl alcohol', '2-propanol'],
+  '(CH3)3COH': ['2-methylpropan-2-ol', 'tert-butanol', 't-butanol', 'tertiary butyl alcohol'],
+  'CH3CHO': ['acetaldehyde', 'ethanal'], 'CH3CH2CHO': ['propanal', 'propionaldehyde'],
+  'C6H5CHO': ['benzaldehyde'], 'CH3COCH3': ['acetone', 'propanone', 'propan-2-one'],
+  'CH3COOH': ['acetic acid', 'ethanoic acid'], 'CH3CH2COOH': ['propanoic acid', 'propionic acid'],
+  HCHO: ['formaldehyde', 'methanal'], HCOOH: ['formic acid', 'methanoic acid'],
+  'CH3CH=CH2': ['propene', 'propylene'], 'CH2=CH2': ['ethene', 'ethylene'],
+  'C6H6': ['benzene'], 'C6H5CH3': ['toluene', 'methylbenzene'], 'C6H5OH': ['phenol'],
+  'C6H5NH2': ['aniline', 'benzenamine'], 'C6H5OCH3': ['anisole', 'methoxybenzene'],
+  'C6H5CH2NH2': ['benzylamine'], 'C6H5Cl': ['chlorobenzene'], 'C6H5NO2': ['nitrobenzene'],
+  'C6H5COOH': ['benzoic acid'], 'C6H5Br': ['bromobenzene'],
+  CH3Cl: ['chloromethane', 'methyl chloride'], 'CH3Br': ['bromomethane', 'methyl bromide'],
+  'CH3I': ['iodomethane', 'methyl iodide'], 'CH3CH2Br': ['bromoethane', 'ethyl bromide'],
+  'CH3CH2I': ['iodoethane', 'ethyl iodide'], CHCl3: ['chloroform', 'trichloromethane'],
+  CHI3: ['iodoform', 'triiodomethane'], 'CCl4': ['carbon tetrachloride', 'tetrachloromethane'],
+  'CH3CH2CH2Br': ['1-bromopropane', 'n-propyl bromide', 'propyl bromide'],
+  'CH3CH2CH2I': ['1-iodopropane', 'propyl iodide'], 'CH3CH2CH2CH2I': ['1-iodobutane', 'butyl iodide'],
+  'CH3CH2CH2NH2': ['propan-1-amine', 'propylamine', '1-propanamine'],
+  CH3NH2: ['methylamine', 'methanamine'], 'CH3CH2NH2': ['ethylamine', 'ethanamine'],
+  '(CH3)2NH': ['dimethylamine'], '(CH3)3N': ['trimethylamine'],
+  'CH3CONH2': ['acetamide', 'ethanamide'], 'CH3COCl': ['acetyl chloride', 'ethanoyl chloride'],
+  'CH3COOCH3': ['methyl acetate', 'methyl ethanoate'],
+  'CH3CH2OC(CH3)3': ['tert-butyl ethyl ether', 'etb', '2-ethoxy-2-methylpropane'],
+  'CH3OC2H5': ['ethyl methyl ether', 'methoxyethane'], 'C2H5OCH3': ['ethyl methyl ether', 'methoxyethane'],
+  'C6H5–C6H5': ['biphenyl', 'diphenyl'], 'CHI3 ': ['iodoform'],
+  HCl: ['hydrochloric acid'], HBr: ['hydrogen bromide'], HI: ['hydrogen iodide'],
+  CO2: ['carbon dioxide'], 'H2SO4': ['sulphuric acid', 'sulfuric acid'], 'H3PO4': ['phosphoric acid'],
+  'HNO3': ['nitric acid'], 'KOH': ['potassium hydroxide'], 'NaOH': ['sodium hydroxide'],
+  PCC: ['pyridinium chlorochromate'], 'ZnCl2': ['zinc chloride', 'lucas reagent'],
+  'NaCl': ['sodium chloride', 'common salt'], 'NaBr': ['sodium bromide'], 'NaI': ['sodium iodide'],
+  'KCl': ['potassium chloride'], 'CCl2': ['dichlorocarbene', 'carbene'],
+};
+
+/* the table above is written the way a student types formulas, so index it by
+   the same molecular-formula key the parser produces */
+const NAME_INDEX = new Map();
+/** the identity of a molecule for naming: molecular formula AND hydrogen layout,
+ *  because propanal and acetone share C3H6O but are not the same compound */
+const identity = (text) => {
+  const f = molecularFormula(text);
+  if (!f) return null;
+  return `${f.hill}|${hydrogenProfile(text)}`;
+};
+for (const [key, names] of Object.entries(COMMON_NAMES)) {
+  const id = identity(plainFormula(key).replace(/\s+/g, ''));
+  if (!id) continue;
+  NAME_INDEX.set(id, (NAME_INDEX.get(id) || []).concat(names));
+}
+
+/** every common name we know for this exact compound, in any layout */
+function namesFor(formula) {
+  const id = identity(formula);
+  if (!id) return [];
+  return [...new Set(NAME_INDEX.get(id) || [])];
+}
+
+/** names of OTHER compounds — never accepted for a structure answer */
+const NOT_THIS_ONE = ['propanal', 'propionaldehyde', 'acetone', 'propanone', 'ethanol', 'propan-2-ol',
+  'isopropanol', 'tert-butanol', 'butanal', 'butanone', 'methanol', 'ethanal', 'acetaldehyde',
+  'formaldehyde', 'benzene', 'toluene', 'phenol', 'aniline', 'propene', 'ethene', 'ethane', 'propane',
+  'butane', 'acetic acid', 'ethanoic acid', 'benzoic acid', 'chloroform', 'iodoform', 'methane'];
+
+/**
+ * Does the student's answer name the model answer's compound?
+ *   "propanone" for CH3COCH3 → yes; "propanal" for the same → no, it is the one
+ *   carbon-shifted isomer and saying so is more useful than "nothing matches".
+ */
+export function nameMatch(raw, answer) {
+  const v = normText(raw);
+  const accepted = new Set();
+  for (const n of namesFor(answer)) accepted.add(normText(n));
+  // whole words only: "tribromophenol" is not "phenol"
+  const has = (hay, needle) => {
+    const n = normText(needle);
+    if (!n) return false;
+    const at = hay.indexOf(n);
+    if (at < 0) return false;
+    const before = at === 0 ? ' ' : hay[at - 1];
+    const after = at + n.length >= hay.length ? ' ' : hay[at + n.length];
+    return /[^a-z0-9]/.test(before) && /[^a-z0-9]/.test(after);
+  };
+  const padded = ` ${v} `;
+  if (accepted.size && [...accepted].some((n) => padded.includes(` ${normText(n)} `) || v === normText(n))) return { ok: true };
+  // did they name a different compound of the same family?
+  const said = NOT_THIS_ONE.find((n) => has(v, n));
+  if (said && !accepted.has(normText(said))) return { ok: false, said };
+  return { ok: null };
+}
+
+/** kept for older callers: the molecular formula of a text, or null */
+export function formulaKey(text) {
+  const f = molecularFormula(text);
+  if (!f) return null;
+  return { key: f.hill, hydrogens: f.count.get('H') || 0, atoms: f.size, unsaturation: 0, sign: f.charge };
 }
 
 /** words that mean the opposite of another word, for "you said the opposite" verdicts */
@@ -237,6 +621,34 @@ export function gradeText(cur, raw) {
     return { ok: false, why: `item ${wrong + 1} is in the wrong place` };
   }
 
+  // 4a. a structure question answered by NAME: "propanone" for CH3COCH3 is
+  // right, "propanal" is the one-carbon-shifted isomer and is not
+  if ((cur.strict === undefined ? true : cur.strict) && normText(cur.a)) {
+    const named = nameMatch(raw, cur.a);
+    if (named.ok === true) return { ok: true, why: 'named the same compound as the model answer' };
+    if (named.ok === false) return { ok: false, why: `${named.said} is a different compound — this question is asking for ${String(cur.a)}` };
+  }
+
+  // 4b. a closed set the answer belongs to: naming a DIFFERENT member of it is
+  // the wrong option, not a near miss ("SN2" is not a paraphrase of "SN1")
+  {
+    const group = WORD_SETS.find((ws) => ws.some((w) => normText(w) === a));
+    if (group) {
+      const said = group.filter((w) => {
+        const n = normText(w);
+        if (!n || n === a) return false;
+        const at = v.indexOf(n);
+        if (at < 0) return false;
+        return !/\b(not|no|never|neither)\s+$/.test(v.slice(Math.max(0, at - 12), at));
+      });
+      if (said.length && !(` ${v} `).includes(` ${a} `)) {
+        const opp = ANTONYMS.some((g) => g.includes(a) && g.includes(normText(said[0])));
+        if (opp) return { ok: false, why: `says the opposite of the model answer (it is ${a}, not this)` };
+        return { ok: false, why: `that is ${said[0]}, not ${a} — the two are different` };
+      }
+    }
+  }
+
   // 5. the model answer, said in the student's own words
   if (a && (v === a || (` ${v} `).includes(` ${a} `))) return { ok: true, why: 'matches the model answer' };
   // without its locants: "tribromophenol" for "2,4,6-tribromophenol"
@@ -250,14 +662,28 @@ export function gradeText(cur, raw) {
   if (ELEMENTS[v.trim()] && Object.entries(ELEMENTS).some(([sym, name]) => name === v.trim() && normText(sym) === a)) return { ok: true, why: 'element named in full' };
 
   // a formula written differently: spaces around bonds, lines instead of "=",
-  // subscripts, the atoms in another order — all the same molecule
+  // subscripts, the atoms in another order — all the same molecule.
+  // The molecular formula alone is not enough (C3H6O is acetone AND propanal),
+  // so the hydrogens on each heavy atom are compared too.
   const typedFormula = formulaKey(raw);
   const answerFormula = formulaKey(cur.a);
+  const strictAnswer = Boolean(answerFormula) && (cur.strict === undefined ? true : Boolean(cur.strict));
   if (typedFormula && answerFormula) {
+    // A bare molecular formula (C2H6O) is not a structure: ethanol and dimethyl
+    // ether share it. Say so, and show the skeleton that was wanted.
+    if (strictAnswer && isBareMolecularFormula(raw) && !isBareMolecularFormula(cur.a)) {
+      return { ok: false, why: `that is a molecular formula (${typedFormula.key}), not the structure — write the skeleton as in ${String(cur.a)}` };
+    }
     if (sameFormula(raw, cur.a)) return { ok: true, why: 'the formula is right, written in your own layout' };
-    if (typedFormula.key === answerFormula.key && typedFormula.atoms === answerFormula.atoms
-      && !typedFormula.hydrogens) {
-      return { ok: false, why: 'the atoms are right but the hydrogens do not balance — count them' };
+    // A structure question is graded on the structure. When the model answer is
+    // itself a formula, a different molecule is wrong however many key words it
+    // shares — but a NAME for the same compound ("propene") was already
+    // accepted further up, because a chemist would accept it too.
+    if (strictAnswer) {
+      if (typedFormula.key === answerFormula.key) {
+        return { ok: false, why: `the atoms are right (${typedFormula.key}) but they are joined differently — that is a different molecule` };
+      }
+      return { ok: false, why: `that is ${typedFormula.key}, not ${answerFormula.key} — count the atoms again` };
     }
   }
 
