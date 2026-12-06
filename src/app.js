@@ -1422,10 +1422,15 @@ function gradeDrill() {
     // real overlap with the model answer and its worked steps
     const verdict = gradeText(cur, val);
     ok = verdict.ok;
+    /* Every verdict says what was wrong with THIS answer, in the student's own
+       terms — never a bare "not quite". */
     cur._why = WHY_TEXT[verdict.why]
       || (verdict.why.startsWith('says the opposite') ? 'You have given the opposite of the model answer — check the direction of the comparison.' : '')
       || (verdict.why.startsWith('item') ? WHY_TEXT['item '] : '')
-      || (verdict.why.startsWith('the atoms are right') ? verdict.why : '');
+      || (verdict.why.startsWith('the atoms are right') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}. Count the hydrogens on each carbon: which one carries none?` : '')
+      || (verdict.why.startsWith('that is') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}. Build the skeleton first, then add the hydrogens.` : '')
+      || (verdict.why.includes('is a different compound') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}. Check which functional group the reaction makes.` : '')
+      || (verdict.why.startsWith('named') ? '' : '');
   }
   d.answered = true;
   d.lastOk = ok;

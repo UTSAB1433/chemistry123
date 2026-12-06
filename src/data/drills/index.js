@@ -12,6 +12,7 @@
  *   { fmt, q, a, unit, tol, steps: [..], check }    (check optional)
  */
 import { CORE_INSIGHT } from './_helpers.js';
+import { looksLikeFormula } from '../../engine/textgrade.js';
 import solutions from './solutions.js';
 import electro from './electro.js';
 import organic from './organic.js';
@@ -88,6 +89,11 @@ export function drawFor(formulaId, fmt) {
         const core = CORE_INSIGHT[formulaId];
         if (core) r.insight = typeof core === 'function' ? core(r) : String(core);
       }
+      /* When the model answer is itself a chemical formula, the question is
+         asking for that molecule: grade the structure, not any key word that
+         happens to appear in the worked solution. This is what let C2H5CHO be
+         marked correct for acetone. A template may opt out with strict: false. */
+      if (r.strict === undefined) r.strict = typeof r.a === 'string' && looksLikeFormula(r.a);
       fallback = r;
       // a fixed-wording question (a ranking or a "why") must not come straight
       // back — try again for a shape the learner has not just seen
