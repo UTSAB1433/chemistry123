@@ -1,5 +1,6 @@
 import { grade, readBack } from '../engine/grade.js';
 import { record, rec, mastery } from '../engine/state.js';
+import { awardAnswer, awardProven } from '../engine/grind.js';
 import { gradeScience } from '../engine/scitext.js';
 import { gradeMath, looksLikeExpr } from '../engine/mathexpr.js';
 import { storeFor } from '../engine/subjectstore.js';
@@ -202,6 +203,17 @@ export function clearKeys() {
  * Renders one question into `host` and handles answering.
  * onDone(ok, partial) called after the learner confirms & sees feedback.
  */
+/** a floating "+12 XP" on the question card — the reward has to be visible */
+function paintXpPop(host, award) {
+  if (!award || !host || !host.isConnected) return;
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.innerHTML = `+${award.gains} XP${award.combo > 1 ? `<span class="xp-combo">x${award.combo}</span>` : ''}`;
+  host.appendChild(pop);
+  setTimeout(() => { if (pop.isConnected) pop.remove(); }, 1300);
+
+}
+
 export function renderQuestion(host, q, { onDone, index, total, autoFocus = true, onExit } = {}) {
   const u = unitOf(q.unit);
   const r = recOf(q) || {};
@@ -372,16 +384,28 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
       res = grade(q, value);
     }
     const st = storeOf(q);
+    const before = recOf(q) || {};
+    const wasNew = !before.seen;
     if (st) st.record(q.id, res.ok, res.partial);
     else record(q.id, res.ok, res.partial);
+    const after = recOf(q) || {};
+    // XP is earned here, where a real question was just answered — one place,
+    // so no subject can quietly stop paying out
+    const award = awardAnswer({ subject: q.subject || 'chem', ok: res.ok, firstTry: wasNew || (before.streak || 0) === 0 });
+    if (res.ok && (after.right || 0) >= 2 && (after.streak || 0) >= 2 && !(before.right >= 2 && (before.streak || 0) >= 2)) {
+      awardProven(q.subject || 'chem', 1);
+    }
     finish(res.ok, res.partial, res.note, res.score);
+    paintXpPop(host, award);
   };
 
   host.querySelector('#skip').onclick = () => {
     if (answered) return;
     const st0 = storeOf(q);
     if (st0) st0.record(q.id, false, false); else record(q.id, false, false);
+    const awardSkip = awardAnswer({ subject: q.subject || 'chem', ok: false });
     finish(false, false, 'Skipped. Learn the model answer, then it comes back.', undefined);
+    paintXpPop(host, awardSkip);
   };
 
   host.querySelector('#reveal').onclick = () => { if (!answered) showModel(); };

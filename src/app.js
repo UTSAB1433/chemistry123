@@ -32,6 +32,11 @@ import {
   currentQuestion,
 } from './views/exam.js';
 import { pathTo100Html } from './views/path.js';
+import { BRAND } from './data/brand.js';
+import { grindViewHtml, grindHudHtml } from './views/grind.js';
+import {
+  awardAnswer, awardSession, awardProven, awardCleanPaper, grindSummary, refreshBadges, resetGrind,
+} from './engine/grind.js';
 import { gradeScience } from './engine/scitext.js';
 import { gradeMath, looksLikeExpr } from './engine/mathexpr.js';
 import './data/physics/gen/index.js';
@@ -44,6 +49,16 @@ import {
 } from './engine/cloud.js';
 
 const app = document.getElementById('app');
+
+// an answer inside a question component awards XP; the scoreboard in the shell
+// follows it immediately. Registered at boot, so the first answer of a session
+// is already live rather than one event behind.
+if (typeof window !== 'undefined') {
+  window.addEventListener('allchemist:xp', () => {
+    const strip = document.querySelector('.grind-strip');
+    if (strip) strip.innerHTML = grindHudHtml();
+  });
+}
 const root = () => document.getElementById('view');
 
 // The AllChemist logo is inlined as a base64 data URI by the build (window.__LOGO__),
@@ -64,6 +79,7 @@ const NAV_CHEM = [
   ['practice', 'Practice'],
   ['path', '🎯 Path to 100'],
   ['board', '📝 Board Paper'],
+  ['grind', '⚡ Grind'],
   ['gauntlet', '🔥 Gauntlet'],
   ['mistakes', 'Mistakes'],
   ['formulas', 'Formulas'],
@@ -73,6 +89,7 @@ const NAV_MATH = [
   ['math-practice', 'Practice'],
   ['math-path', '🎯 Path to 100'],
   ['math-board', '📝 Board Paper'],
+  ['math-grind', '⚡ Grind'],
   ['math-formulas', 'Formulas'],
   ['math-mistakes', 'Mistakes'],
 ];
@@ -81,6 +98,7 @@ const NAV_ENG1 = [
   ['eng1-practice', 'Practice'],
   ['eng1-path', '🎯 Path to 100'],
   ['eng1-board', '📝 Board Paper'],
+  ['eng1-grind', '⚡ Grind'],
   ['eng1-stories', 'Story ideas'],
   ['eng1-mistakes', 'Mistakes'],
 ];
@@ -91,6 +109,7 @@ const NAV_ENG2 = [
   ['eng2-board', '📝 Board Paper'],
   ['eng2-macbeth', 'Macbeth'],
   ['eng2-prism', 'Prism'],
+  ['eng2-grind', '⚡ Grind'],
   ['eng2-rhapsody', 'Rhapsody'],
   ['eng2-mistakes', 'Mistakes'],
 ];
@@ -99,6 +118,7 @@ const NAV_PHY = [
   ['phy-practice', 'Practice'],
   ['phy-path', '🎯 Path to 100'],
   ['phy-board', '📝 Board Paper'],
+  ['phy-grind', '⚡ Grind'],
   ['phy-formulas', 'Formulas'],
   ['phy-tools', 'Tools'],
   ['phy-mistakes', 'Mistakes'],
@@ -113,7 +133,8 @@ const SUBJECT_ROUTES = {
   'eng1-board': 'eng1', 'eng1-path': 'eng1',
   eng2: 'eng2', 'eng2-practice': 'eng2', 'eng2-macbeth': 'eng2', 'eng2-prism': 'eng2', 'eng2-rhapsody': 'eng2',
   'eng2-mistakes': 'eng2', 'eng2-board': 'eng2', 'eng2-path': 'eng2',
-  board: 'chem', path: 'chem',
+  board: 'chem', path: 'chem', grind: 'chem',
+  'phy-grind': 'phy', 'math-grind': 'math', 'eng1-grind': 'eng1', 'eng2-grind': 'eng2',
 };
 const NAV_BY_SUBJECT = { phy: NAV_PHY, math: NAV_MATH, eng1: NAV_ENG1, eng2: NAV_ENG2 };
 const navFor = () => NAV_BY_SUBJECT[route.subject] || NAV_CHEM;
@@ -125,11 +146,11 @@ const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter |
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 AllChemist \u00b7 Class 12">
+      <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 ${BRAND.name} \u00b7 Class 12">
         ${logoImg(34, '', true)}
         <span>
           <span class="bname">${esc(subjectOf(route.subject).short)}</span>
-          <small>AllChemist \u00b7 Class 12</small>
+          <small>${route.subject === 'chem' ? BRAND.chemLabel : BRAND.name} \u00b7 Class 12</small>
         </span>
       </div>
       <div class="subj-switch" role="tablist" aria-label="Subjects">
@@ -146,11 +167,12 @@ function shell(inner) {
         }).join('')}
       </nav>
     </header>
+    <div class="grind-strip">${grindHudHtml()}</div>
     <main class="shell" id="view">${inner}</main>
     <footer class="foot">
       ${logoImg(38, '', true)}
       <div style="flex:1;min-width:180px">
-        <div style="font-size:13px;font-weight:700;color:var(--txt)">AllChemist — Science Behind Success</div>
+        <div style="font-size:13px;font-weight:700;color:var(--txt)">${BRAND.name} — ${BRAND.tagline}</div>
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>
       </div>
       <div class="row" style="gap:6px">
@@ -239,6 +261,7 @@ function render() {
   else if (route.name === 'sub-paper') html = subPaperView(descriptor(route.subject) || mathSubject);
   else if (route.name === 'sub-endless') html = endlessView(descriptor(route.subject) || mathSubject, route.session || {});
   else if (route.name === 'board') html = boardView();
+  else if (route.name === 'grind' || /-grind$/.test(route.name)) html = grindViewHtml({ subjectName: subjectOf(route.subject).name });
   else if (route.name === 'path') html = pathView();
   else if (route.name === 'eng1') html = subjectHub(eng1Subject);
   else if (route.name === 'eng1-practice') html = subjectPractice(eng1Subject);
@@ -274,6 +297,7 @@ function render() {
   else if (route.name === 'sub-run') wireSubRun();
   else if (route.name === 'sub-endless') wireEndless();
   else if (route.name === 'board') wireBoard();
+  else if (route.name === 'grind' || /-grind$/.test(route.name)) wireGrind();
   else if (route.name === 'path') wirePath();
   else if (/-board$/.test(route.name)) wireBoard();
   else if (/-path$/.test(route.name)) wirePath();
@@ -290,6 +314,16 @@ function afterRender() {
   document.querySelectorAll('[data-act="open-unit"]').forEach((el) => {
     el.onclick = () => { route.name = 'practice'; route.unit = el.dataset.unit; render(); window.scrollTo({top:0,behavior:'smooth'}); };
   });
+  // "keep grinding" appears on the grind screen too, so the adaptive drill is
+  // wired centrally — a button that only works on one screen is a dead button
+  repaintGrindHud();
+  const kick = document.querySelector('[data-act="hero-drill"]');
+  if (kick && !kick.onclick) {
+    kick.onclick = () => {
+      if (gauntletActive()) { toast('🔥 Finish the Gauntlet first.', 1800); return; }
+      startAdaptive();
+    };
+  }
   const reset = document.getElementById('reset-all');
   if (reset) reset.onclick = () => {
     if (confirm('Erase all progress, mastery and mistake history? This cannot be undone.')) {
@@ -333,15 +367,16 @@ function viewHome() {
   <section class="hero">
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:20px">
       <div style="flex:1;min-width:260px">
-        <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} Built from your AllChemist notes &amp; papers</span>
+        <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} ${BRAND.name} \u00b7 ${BRAND.tagline}</span>
         <h1 style="margin-top:14px">${greet}.<br/><span class="grad">${headlineGap()}</span></h1>
-        <p style="max-width:580px">Five papers in one place: <b>${BANK.length}</b> chemistry questions, <b>${PHY_QUESTIONS.length}</b> physics, <b>${MATH_QUESTIONS.length}</b> mathematics, plus English 1 language and English 2 literature. Physics and Maths also run <b>endless generators</b> — 123 question families that write a new numerical every time — and a fresh <b>ISC-style paper</b> on the board blueprint. The engine watches every answer and drags your weak points back until a chapter is nailed twice in a row.</p>
+        <p style="max-width:580px">Five papers in one place: <b>${BANK.length}</b> chemistry questions, <b>${PHY_QUESTIONS.length}</b> physics, <b>${MATH_QUESTIONS.length}</b> mathematics, plus English 1 language and English 2 literature. Physics and Maths also run <b>endless generators</b> — 123 question families that write a new numerical every time — and a fresh <b>ISC-style paper</b> on the board blueprint. The engine watches every answer and drags your weak points back until a chapter is nailed twice in a row. Every answer also pays <b>XP</b> — ranks, daily streaks, missions, combos and medals, so the grind has something to win.</p>
         <div class="row" style="margin-top:6px">
           <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill</button>
           <button class="btn big" data-subj="phy">🔬 Physics</button>
           <button class="btn big" data-subj="math">📐 Mathematics</button>
           <button class="btn big" data-subj="eng1">📝 English 1</button>
           <button class="btn big" data-subj="eng2">📚 English 2</button>
+          <button class="btn big" data-nav="grind">⚡ The Grind</button>
           <button class="btn big" data-p="sub-go" data-to="path">🎯 Path to 100</button>
           <button class="btn big ghost" data-p="sub-go" data-to="board">📝 Sit a board paper</button>
           <button class="btn ghost big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
@@ -723,7 +758,7 @@ function wirePhyRun() {
   const s = route.session;
   if (!s || route.name !== 'phy-run') return;
   if (s.i >= s.ids.length) {
-    if (!s.logged) { phy.logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; }
+    if (!s.logged) { phy.logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; awardSession({ subject: 'phy' }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => phyBeginRun(s.mistakes, { title: 'Physics · mistake re-drill', unit: s.meta.unit });
     const again = document.getElementById('again');
@@ -869,7 +904,7 @@ function wireSubRun() {
   if (!s || !ses) return;
   const byId = Object.fromEntries(s.questions.map((q) => [q.id, q]));
   if (ses.i >= ses.ids.length) {
-    if (!ses.logged) { s.store.logRun({ title: ses.meta.title, right: ses.right, total: ses.ids.length }); ses.logged = true; }
+    if (!ses.logged) { s.store.logRun({ title: ses.meta.title, right: ses.right, total: ses.ids.length }); ses.logged = true; awardSession({ subject: s.id }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => subBeginRun(s, ses.mistakes, { title: `${s.name} · mistake re-drill`, unit: ses.meta.unit });
     const again = document.getElementById('again');
@@ -1283,7 +1318,7 @@ function wireRun() {
   if (!s || route.name !== 'run') return;
 
   if (s.i >= s.ids.length) {
-    if (!s.logged) { logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; }
+    if (!s.logged) { logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; awardSession({ subject: 'chem' }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => beginRun(s.mistakes, { title: 'Mistake re-drill', unit: s.meta.unit });
     const again = document.getElementById('again');
@@ -2403,7 +2438,7 @@ function viewExam() {
   if (route.session?.exam) return viewExamRun(route.session);
   return `
     <h1 style="font-size:34px">Mock paper</h1>
-    <p>A no-feedback sitting modelled on the AllChemist Paper I: one mark per question, mixed chapters, nothing revealed until the end.</p>
+    <p>A no-feedback sitting modelled on the chemistry Paper I: one mark per question, mixed chapters, nothing revealed until the end.</p>
     <div class="grid g3" style="margin-top:22px">
       <div class="card">
         <h3>⚡ Quick paper · 10 Q</h3>
@@ -2609,18 +2644,12 @@ function mountWatermark() {
   const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
   if (!src) return;  // no logo baked in (bare dev page) — nothing to draw
 
-  /* The mark has to erase the QUESTION, not decorate it. A faint logo still
-     leaves every word readable, so the watermark layer also carries the owner's
-     identification text tiled across the middle of the viewport, in the same
-     colour as the question text. Any photo or screenshot of a question shows a
-     legible owner strip over the words — which is exactly why reposting it is
-     pointless — while normal reading is untouched because the strip is offset
-     from the reading path and toggles off. */
-  const owner = 'AllChemist by Arijit Sir · not for redistribution';
-  const strip = `<span class="wm-strip">${owner}</span>`;
+  /* One tiled layer of the AllChemist mark, behind the text. It used to be two
+     layers plus owner strips at 90°, which put a dark band of text straight
+     across the middle of every question — unreadable, and the first thing a
+     student asks to have removed. */
   const tile = `<img src="${src}" alt="" />`;
   const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
-  const strips = (n) => `<div class="wm-strips">${strip.repeat(n)}</div>`;
 
   if (existing) { existing.innerHTML = wmMarkup(); return; }
   const wm = document.createElement('div');
@@ -2629,10 +2658,13 @@ function mountWatermark() {
   wm.innerHTML = wmMarkup();
   document.body.appendChild(wm);
 
+  /* The vertical owner strips across the middle of the screen were the thing
+     that made the app hard to read — a black band of text over the question.
+     They are gone. The mark now identifies the CHEMISTRY material only, and it
+     stays behind the glass where it cannot fight the question for attention.
+     A rule, not a wall: the work is still visibly AllChemist's. */
   function wmMarkup() {
-    return `<div class="wm-layer">${grid(20)}</div>
-      <div class="wm-layer b">${grid(20)}</div>
-      <div class="wm-layer c">${strips(24)}</div>`;
+    return `<div class="wm-layer">${grid(16)}</div>`;
   }
 }
 
@@ -3125,6 +3157,10 @@ function boardSubmit(auto) {
       if (s) s.store.record(asked.id, r.ok, r.partial);
     }
   }
+  // finishing a full paper is the single biggest thing a student can do here
+  if (run.score.perfect) awardCleanPaper(run.subject);
+  awardSession({ subject: run.subject, kind: 'board' });
+  refreshBadges();
   const weakest = run.score.sections.slice().sort((a, b) => (a.got / (a.max || 1)) - (b.got / (b.max || 1)))[0];
   logSitting(run.subject, {
     at: Date.now(),
@@ -3190,6 +3226,42 @@ function wirePath() {
       if (s) subBeginRun(s, ids, { title: `${s.name} · closing the gap`, unit });
     };
   });
+}
+
+/* ---------------------------------------------------------------- the grind */
+/** the strip is a live scoreboard: it must move when XP does */
+function repaintGrindHud() {
+  const strip = document.querySelector('.grind-strip');
+  if (!strip) return;
+  strip.innerHTML = grindHudHtml();
+}
+
+
+function wireGrind() {
+  const reset = document.getElementById('grind-reset');
+  if (reset) reset.onclick = () => {
+    if (!confirm('Reset XP, ranks, streaks and medals? Your practice progress and mistakes are kept.')) return;
+    resetGrind();
+    toast('The grind is reset. Progress and mistakes are untouched.');
+    render();
+  };
+}
+
+/** a floating "+12 XP" where the eye already is, plus a rank-up banner */
+function paintGrindPop(payload) {
+  if (!payload) return;
+  const host = document.querySelector('.qwrap') || document.getElementById('view');
+  if (!host) return;
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.innerHTML = `+${payload.gains} XP${payload.combo > 1 ? `<span class="xp-combo">x${payload.combo}</span>` : ''}`;
+  host.appendChild(pop);
+  setTimeout(() => pop.remove(), 1200);
+  if (payload.rankedUp) {
+    toast(`${payload.rank.emoji} Rank up — ${payload.rank.name}!`, 2600);
+  } else if (payload.mission) {
+    toast(`🎯 Mission complete: ${payload.mission.text} (+${payload.mission.xp} XP)`, 2600);
+  }
 }
 
 /* ---------------------------------------------------------------- global wiring */

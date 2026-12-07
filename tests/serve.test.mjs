@@ -23,7 +23,7 @@ const d = dom.window.document;
 const out = [];
 const ck = (c, m) => { out.push((c ? '  ok  ' : '  FAIL ') + m); if (!c) errors.push(m); };
 ck(!!d.querySelector('#view'), 'boots over real HTTP from main');
-ck(d.querySelectorAll('.navrow [data-nav]').length === 7, 'nav intact (home, practise, Path to 100, Board Paper, Gauntlet, mistakes, formulas)');
+ck(d.querySelectorAll('.navrow [data-nav]').length === 8, 'nav intact (home, practise, Path to 100, Board Paper, Grind, Gauntlet, mistakes, formulas)');
 ck(d.querySelectorAll('[data-act="open-unit"]').length === 10, 'ten chapters');
 ck(!!d.querySelector('[data-act="share"]'), 'share button present');
 ck(/>CHEM 100/.test(d.documentElement.innerHTML) || d.body.textContent.includes('CHEM'), 'title/brand rendered');

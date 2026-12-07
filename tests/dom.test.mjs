@@ -28,7 +28,7 @@ function assert(cond, msg) { if (!cond) { errors.push('ASSERT: ' + msg); log('  
 
 log('\n--- boot ---');
 assert($('#view'), 'app rendered a view');
-assert($$('.navrow [data-nav]').length === 7, 'seven nav buttons present (home, practise, Path to 100, Board Paper, Gauntlet, mistakes, formulas)');
+assert($$('.navrow [data-nav]').length === 8, 'eight nav buttons present (home, practise, Path to 100, Board Paper, Grind, Gauntlet, mistakes, formulas)');
 assert(document.body.textContent.includes('CHEM'), 'brand rendered');
 
 // go to practice
