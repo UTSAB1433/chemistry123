@@ -1,9 +1,42 @@
-# CHEM 100 — ISC Class 12 Chemistry · AllChemist
+# AllChemist — ISC Class 12: Chemistry, Physics, Maths, English 1 & 2
 
-An adaptive practice app for the ISC Class 12 Chemistry board paper, built directly from the
-**23 PDFs in your Google Drive folder `CHEMISTRY`** (the AllChemist notes and question papers).
+One trainer for the whole Class 12 week. Each paper has its own home, its own progress,
+its own mistake bank and its own rules for checking an answer:
 
-No framework, no build step, no dependencies at runtime. `index.html` + ES modules.
+| Paper | What it holds | How answers are checked |
+|---|---|---|
+| **Chemistry** | 10 chapters, 62 formulas, 291 question recipes, the Gauntlet, mock papers | chemistry-aware: a formula, a name or a structure — never a different molecule |
+| **Physics** | 13 chapters · 64 generators (endless) · 212 questions · 28 formulas · 8 live tools (ray bench, prism, TIR, p–n junction, double slit, LCR phasor, EM wave, field lines) | numericals to a real tolerance; written answers on the claims they make |
+| **Mathematics** | 15 chapters · 86 questions · 19 formulas · 59 generators (M.L. Aggarwal + S.N. Dey order, plus the ISC-only **Linear Regression** and **Application of Calculus in Commerce** chapters) | **by value, not by looks**: `(x+1)(x−1)`, `x²−1` and `-1+x^2` are the same answer; a different answer is wrong |
+| **English 1** | grammar, comprehension, every writing format, precis, and **66 story ideas** for the story question | written answers are scored on the claims they contain, in your own words |
+| **English 2** | Macbeth Acts III–V, Prism (5 stories), Rhapsody (5 poems) — 41 questions | model paragraphs with the quotations a marker expects |
+
+### Endless practice and generated papers
+
+Physics and Mathematics are numerical subjects, so a fixed bank can be *finished*. Both papers
+now carry generators (`src/engine/gen.js` plus `src/data/{physics,maths}/gen/`): 123 question
+families, each one pure function of a seed, each with its working computed from the same numbers
+that are printed. On the practice screen:
+
+* **∞ Endless questions** — a new question after every answer, forever, no total to complete.
+* **Fresh questions ∞** on each chapter card — the same, restricted to that chapter.
+* **📝 ISC-style paper** — a full paper on the board blueprint: Physics 14×1 + 7×2 + 9×3 + 3×5 =
+  70 marks; Mathematics Section A 65 (15×1 + 5×2 + 4×4 + 4×6) plus Section B/C at 15 each.
+  *Sit the whole paper* walks it question by question.
+
+A generated question keeps the id of its **topic**, not of the instance, so mastery and the
+mistake bank track "fringe width" instead of filling localStorage with one-off entries.
+`tests/generators.test.mjs` draws every generator forty times: no nulls, finite answers, positive
+tolerances, distinct MCQ options, and the printed working is recomputed from the printed numbers.
+
+Nothing is keyword-matched: a written answer passes when it makes the same **claims** as the
+model answer, in any wording, and a list of keywords alone never passes. That is enforced by
+two tests — `tests/subjects.test.mjs` (every model answer earns full marks, junk earns none)
+and `tests/greedy.test.mjs` (keyword piles are rejected, three-quarter answers are not).
+
+The chemistry bank is built from the **23 PDFs in the Google Drive folder `CHEMISTRY`** (the
+AllChemist notes and question papers). No framework, no dependencies at runtime: `index.html`
+plus ES modules, and a build that inlines everything into one file.
 
 ## Open it
 

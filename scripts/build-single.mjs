@@ -38,23 +38,23 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CHEM 100 · AllChemist — ISC Class 12 Board Prep</title>
-<meta name="description" content="Adaptive ISC Class 12 Chemistry practice built from the AllChemist notes — MCQ, numericals, estimated answer checking, and a gauntlet you cannot leave until you are flawless." />
+<title>AllChemist — ISC Class 12: Chemistry, Physics, Maths, English</title>
+<meta name="description" content="One trainer for the whole ISC Class 12 week: Chemistry, Physics, Mathematics, English 1 and English 2 — adaptive practice, formula sheets with traps and board-paper notes, live physics tools, story ideas, and answer checking that reads the ideas rather than the keywords." />
 <meta name="theme-color" content="#ffffff" />
 <meta name="color-scheme" content="light dark" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="CHEM 100" />
+<meta name="apple-mobile-web-app-title" content="AllChemist" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="CHEM 100 · AllChemist — ISC Class 12 Chemistry board prep" />
+<meta property="og:title" content="AllChemist — ISC Class 12: five papers, one trainer" />
 <meta property="og:site_name" content="AllChemist" />
-<meta property="og:description" content="${NQ} questions across all ten chapters, adaptive drilling, and a gauntlet that resets the run on a single miss. Open on phone or laptop." />
+<meta property="og:description" content="${NQ} chemistry questions plus Physics, Mathematics, English 1 and English 2 — adaptive drilling, formula sheets, live tools and model answers. Open on phone or laptop." />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="CHEM 100 — ISC Class 12 Chemistry board prep" />
-<meta name="twitter:description" content="${NQ} exam-grade questions, adaptive drilling, gauntlet mode. Works on phone and laptop." />
+<meta name="twitter:title" content="AllChemist — ISC Class 12 trainer" />
+<meta name="twitter:description" content="Chemistry, Physics, Maths, English 1, English 2 — adaptive drilling, formula sheets with traps, model answers. Works on phone and laptop." />
 <link rel="canonical" href="https://class12.allchemist.in/" />
-<meta name="application-name" content="CHEM 100 · AllChemist" />
+<meta name="application-name" content="AllChemist" />
 <link rel="icon" href="${MARK}" />
 <meta property="og:image" content="${LOGO}" />
 <link rel="apple-touch-icon" href="${MARK}" />

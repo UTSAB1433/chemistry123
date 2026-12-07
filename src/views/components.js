@@ -1,6 +1,10 @@
 import { grade, readBack } from '../engine/grade.js';
 import { record, rec, mastery } from '../engine/state.js';
+import { gradeScience } from '../engine/scitext.js';
+import { gradeMath, looksLikeExpr } from '../engine/mathexpr.js';
+import { storeFor } from '../engine/subjectstore.js';
 import { UNITS } from '../data/units.js';
+import { PHY_UNIT_BY_ID } from '../data/physics/units.js';
 import { OPTION_NOTES } from '../data/option-notes.js';
 
 export const esc = (s) =>
@@ -10,7 +14,23 @@ export const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-export const unitOf = (id) => UNITS.find((u) => u.id === id) || UNITS[0];
+const PHY_UNIT_FALLBACK = {
+  id: 'p-electrostatics', no: 1, name: 'Physics', emoji: '\u{1F52C}', accent: '#0ea5e9',
+};
+export const unitOf = (id) => UNITS.find((u) => u.id === id) || PHY_UNIT_BY_ID[id] || UNITS[0] || PHY_UNIT_FALLBACK;
+
+/** the mastery store that owns this question's subject */
+const storeOf = (q) => (q.subject && q.subject !== 'chem' ? storeFor(q.subject) : null);
+const recOf = (q) => {
+  const st = storeOf(q);
+  if (st) return st.rec(q.id);
+  try { return rec(q.id); } catch { return {}; }
+};
+const masteryOf = (q) => {
+  const st = storeOf(q);
+  if (st) return st.mastery(q);
+  try { return mastery(q); } catch { return 0; }
+};
 
 export function toast(msg, ms = 1800) {
   const el = document.getElementById('toast');
@@ -157,8 +177,17 @@ export function modelAnswerHtml(q) {
       <div class="ma-why">${esc(q.e || '')}</div>`;
   }
   const keys = (q.keys || []).map((k) => `<li>${esc(k)}</li>`).join('');
+  // Physics / Maths / English items carry a worked solution in `e` and the idea
+  // being tested in `why`; show both so the answer teaches rather than restates.
+  const model = q.subject && q.subject !== 'chem';
+  const steps = Array.isArray(q.steps) && q.steps.length
+    ? `<div class="ma-steps">${q.steps.map((x, i) => `<div><b>${i + 1}</b>${esc(x)}</div>`).join('')}</div>`
+    : '';
   return `
-    <div class="ma-why">${esc(q.a || '')}</div>
+    <div class="ma-why">${esc(model ? (q.e || q.a || '') : (q.a || ''))}</div>
+    ${model && q.a && q.e ? `<div class="ma-alt"><b>The model answer, in exam words</b><div>${esc(q.a)}</div></div>` : ''}
+    ${steps}
+    ${model && q.why ? `<div class="ma-idea"><b>The idea being tested</b><div>${esc(q.why)}</div></div>` : ''}
     ${keys ? `<details class="ma-more"><summary>Key points the checker looks for</summary>
       <ul class="ma-list ma-keys">${keys}</ul></details>` : ''}`;
 }
@@ -175,7 +204,7 @@ export function clearKeys() {
  */
 export function renderQuestion(host, q, { onDone, index, total, autoFocus = true, onExit } = {}) {
   const u = unitOf(q.unit);
-  const r = rec(q.id);
+  const r = recOf(q) || {};
   host.innerHTML = `
     <div class="qmeta">
       <span class="chip" style="color:${u.accent};border-color:${u.accent}44;background:${u.accent}18">${u.emoji} ${esc(u.name)}</span>
@@ -305,7 +334,7 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
     const icon = ok ? '\u2705' : partial ? '\u{1F7E1}' : '\u274C';
     const head = ok ? 'Correct' : partial ? 'Almost \u2014 partly right' : 'Not yet';
     const label = q.type === 'mcq' ? 'Model answer & reason' : q.type === 'numeric' ? 'Working & value' : 'Model answer';
-    const m = Math.round(mastery(q) * 100);
+    const m = Math.round(masteryOf(q) * 100);
     // one compact result banner instead of two stacked boxes repeating "Correct"
     fb.innerHTML = `
       <div class="resultbar ${cls}">
@@ -335,15 +364,23 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   submit.onclick = () => {
     if (answered) return;
     let res;
-    if (q.type === 'mcq') res = grade(q, value);
-    else res = grade(q, value);
-    record(q.id, res.ok, res.partial);
+    if (q.type === 'text' && q.subject && q.subject !== 'chem') {
+      // a maths answer is an expression: compare values, don't count words
+      const exprQuestion = q.expr || (q.subject === 'math' && !q.sciAnswer && looksLikeExpr(q.a));
+      res = exprQuestion ? gradeMath(q, value) : gradeScience(q, value);
+    } else {
+      res = grade(q, value);
+    }
+    const st = storeOf(q);
+    if (st) st.record(q.id, res.ok, res.partial);
+    else record(q.id, res.ok, res.partial);
     finish(res.ok, res.partial, res.note, res.score);
   };
 
   host.querySelector('#skip').onclick = () => {
     if (answered) return;
-    record(q.id, false, false);
+    const st0 = storeOf(q);
+    if (st0) st0.record(q.id, false, false); else record(q.id, false, false);
     finish(false, false, 'Skipped. Learn the model answer, then it comes back.', undefined);
   };
 
