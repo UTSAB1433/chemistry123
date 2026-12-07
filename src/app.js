@@ -17,6 +17,7 @@ import { PHY_QUESTIONS } from './data/physics/bank.js';
 import { PHY_UNIT_BY_ID } from './data/physics/units.js';
 import { phy, phySubject, phyTools, mountTools } from './views/physics/views.js';
 import { math, mathSubject } from './views/subject/maths.js';
+import { MATH_QUESTIONS } from './data/maths/bank.js';
 import { ENG2_UNIT_BY_ID, ENG2_UNITS } from './data/english/units.js';
 import { ENG2_QUESTIONS } from './data/english/bank.js';
 import { eng1, eng2, eng1Subject, eng2Subject, storyLibrary } from './views/subject/english.js';
@@ -280,10 +281,14 @@ function viewHome() {
       <div style="flex:1;min-width:260px">
         <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} Built from your AllChemist notes &amp; papers</span>
         <h1 style="margin-top:14px">${greet}.<br/><span class="grad">Zero gaps before the board paper.</span></h1>
-        <p style="max-width:580px">${BANK.length} exam-grade questions across all ten chapters in your Drive folder. The engine watches every answer, drags your weak points back to the surface, and refuses to call a chapter “done” until you've nailed it twice in a row.</p>
+        <p style="max-width:580px">Five papers in one place: <b>${BANK.length}</b> chemistry questions, <b>${PHY_QUESTIONS.length}</b> physics, <b>${MATH_QUESTIONS.length}</b> mathematics, plus English 1 language and English 2 literature. Physics and Maths also run <b>endless generators</b> — 123 question families that write a new numerical every time — and a fresh <b>ISC-style paper</b> on the board blueprint. The engine watches every answer and drags your weak points back until a chapter is nailed twice in a row.</p>
         <div class="row" style="margin-top:6px">
           <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill</button>
-          <button class="btn big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
+          <button class="btn big" data-subj="phy">🔬 Physics</button>
+          <button class="btn big" data-subj="math">📐 Mathematics</button>
+          <button class="btn big" data-subj="eng1">📝 English 1</button>
+          <button class="btn big" data-subj="eng2">📚 English 2</button>
+          <button class="btn ghost big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
           <button class="btn ghost big" data-act="share">🔗 Share with friends</button>
         </div>
       </div>
@@ -325,7 +330,7 @@ function viewHome() {
   ${planCard(weak, s)}
 
   <h2 style="margin:26px 0 4px">Contents</h2>
-  <p style="font-size:13.5px">Exactly the ten chapters of the book, in order. Bars = your mastery, not how much you've read.</p>
+  <p style="font-size:13.5px">Chemistry: exactly the ten chapters of the book, in order. Bars = your mastery, not how much you've read. The other four papers are one tap away in the bar above.</p>
   ${UNITS_BY_SECTION.map((sec) => `
     <div class="secbar">
       <span class="seckey" style="background:${sec.accent}1f;color:${sec.accent};border-color:${sec.accent}55">SECTION ${sec.letter}</span>
@@ -426,6 +431,8 @@ function wireHome() {
   if (route.name !== 'home') return;
   const sh = document.querySelector('[data-act="share"]');
   if (sh) sh.onclick = shareApp;
+  // the hero sends you straight into any of the other four papers
+  wireSubjectPills();
   document.querySelectorAll('[data-act="plan-unit"]').forEach((b) => {
     b.onclick = () => startUnitRun(b.dataset.unit);
   });

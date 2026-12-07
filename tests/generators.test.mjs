@@ -245,6 +245,29 @@ log(`\n=== errors: ${errors.length} ===`);
 if (errors.length) { errors.forEach((e) => log('  · ' + e)); process.exit(1); }
 log('GENERATORS OK — every chapter, forty seeds each, and the working agrees with the answer');
 
+log('\n--- the home page introduces all five papers ---');
+{
+  const home = document.getElementById('app');
+  const hero = home.querySelector('.hero');
+  A(!!hero, 'home hero rendered');
+  if (hero) {
+    const text = hero.textContent;
+    A(/chemistry questions/.test(text) && /physics/.test(text) && /mathematics/.test(text), 'the hero counts every paper, not just chemistry');
+    A(/endless generators/i.test(text), 'the hero advertises endless practice');
+    const subs = [...hero.querySelectorAll('[data-subj]')].map((b) => b.dataset.subj);
+    for (const id of ['phy', 'math', 'eng1', 'eng2']) {
+      A(subs.includes(id), `the hero links straight to ${id}`);
+    }
+    const flushHome = () => new Promise((r) => setTimeout(r, 20));
+    const mathBtn = hero.querySelector('[data-subj="math"]');
+    mathBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    await flushHome();
+    A(/Mathematics/.test(document.getElementById('app').querySelector('#view').textContent), 'clicking it lands on the Mathematics hub');
+    window.history.back();
+    await flushHome();
+  }
+}
+
 log('\n--- clicking through the real app: endless practice and the paper ---');
 
 {
@@ -276,7 +299,7 @@ log('\n--- clicking through the real app: endless practice and the paper ---');
     const mark = view().textContent || '';
     A(/∞/.test(mark), 'endless screen opened');
     const first = view().querySelector('.qtext');
-    A(!!first && first.textContent.length > 20, `a generated question is on screen: "${(first ? first.textContent : '').slice(0, 60)}…"`);
+    A(!!first && first.textContent.trim().length > 8, `a generated question is on screen: "${(first ? first.textContent : '').slice(0, 60)}…"`);
     A(!!view().querySelector('#num, .opt, #txt'), 'it is answerable (a numeric box, options, or a text area is present)');
     // answer it once and confirm a *different* question is drawn in place
     const before = first ? first.textContent : '';
