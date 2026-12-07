@@ -1,0 +1,283 @@
+// ============ one hub / practice / formula-sheet renderer for every subject ============
+/**
+ * Physics, Mathematics and the two English papers all want the same three
+ * screens with different content. Rather than three near-identical copies, the
+ * screens are generated from a subject descriptor:
+ *
+ *   { id, name, accent, units, questions, formulas, groups, store, sheet,
+ *     blurb, kicker, extraTabs }
+ */
+import { esc, ring } from '../components.js';
+import { defsFor } from '../../engine/gen.js';
+
+const pct = (x) => Math.round(x * 100);
+// how many generators back one chapter — shown so the card is honest about its size
+const genCount = (s, unit) => defsFor(s.id, unit).length;
+
+export const subjectKicker = (s) => s.kicker || `${s.name} · ISC & CBSE Class 12`;
+
+export function subjectHub(s) {
+  const st = s.store.stats();
+  const weak = s.store.weakUnits(3);
+  const acc = s.accent;
+  return `
+    <div class="subj-hero" style="--acc:${acc}">
+      <div class="sh-l">
+        <span class="sh-kicker">${esc(subjectKicker(s))}</span>
+        <h1>${esc(s.name)}</h1>
+        <p>${s.blurb}</p>
+        <div class="row" style="margin-top:18px">
+          <button class="btn primary big" data-p="sub-go" data-to="${s.id}-practice">Start practising</button>
+          ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-title="${esc(s.name)} · endless practice">Endless questions ∞</button>
+          <button class="btn big ghost" data-p="sub-paper" data-subject="${s.id}">ISC-style paper</button>` : ''}
+          ${s.formulas.length ? `<button class="btn big" data-p="sub-go" data-to="${s.id}-formulas">Formula sheet</button>` : ''}
+          ${(s.extraTabs || []).map((t) => `<button class="btn big ghost" data-p="sub-go" data-to="${t.to}">${esc(t.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="sh-r">
+        ${ring(st.mastery, acc, 96)}
+        <div class="tiny" style="text-align:center;margin-top:8px">overall mastery</div>
+        <div class="tiny" style="text-align:center">${st.attempted}/${st.total} questions attempted · ${pct(st.accuracy)}% accuracy</div>
+      </div>
+    </div>
+
+    <h2>Where you stand</h2>
+    <div class="grid g3">
+      ${weak.map(({ u, m }) => `
+        <div class="card hoverable" data-p="sub-unit" data-unit="${u.id}">
+          <div class="row" style="justify-content:space-between"><span class="chip">${esc(u.name)}</span><span class="chip bad">${pct(m)}%</span></div>
+          <div class="bar" style="margin-top:12px"><i style="width:${pct(m)}%;background:${u.accent || acc}"></i></div>
+          <div class="tiny" style="margin-top:10px">${esc(u.blurb || u.tag || '')}</div>
+        </div>`).join('')}
+    </div>
+
+    <h2 style="margin-top:28px">All ${s.units.length} chapters</h2>
+    <div class="grid g3">
+      ${s.units.map((u) => {
+        const m = s.store.unitMastery(u.id);
+        const n = s.questions.filter((q) => q.unit === u.id).length;
+        return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+          <div class="unit-head">
+            <div class="unit-no" style="color:${u.accent || acc};border-color:${(u.accent || acc)}44;background:${(u.accent || acc)}14">${u.no}</div>
+            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+              <div class="tiny" style="margin-top:3px">${esc(u.book || '')}</div></div>
+          </div>
+          <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || acc},${(u.accent || acc)}88)"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} Qs</span><span>${pct(m)}%</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+export function subjectPractice(s) {
+  const st = s.store.stats();
+  return `
+    <div class="subj-hero" style="--acc:${s.accent};padding:20px 24px">
+      <div class="sh-l">
+        <span class="sh-kicker">${esc(subjectKicker(s))}</span>
+        <h2 style="margin:6px 0 6px;font-size:26px">${esc(s.name)} practice</h2>
+        <p>${s.questions.length} questions across ${s.units.length} chapters, weighted to whatever you are weakest at.</p>
+      </div>
+      <div class="sh-r">${ring(st.mastery, s.accent, 80)}</div>
+    </div>
+    <div class="row" style="margin:6px 0 22px">
+      <button class="btn primary big" data-p="sub-adaptive" data-subject="${s.id}">⚡ Adaptive drill (all chapters)</button>
+      ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-count="12" data-title="${esc(s.name)} · endless practice">∞ Endless questions</button>
+      <button class="btn big" data-p="sub-paper" data-subject="${s.id}">📝 ISC-style paper</button>` : ''}
+      ${s.formulas.length ? `<button class="btn big" data-p="sub-go" data-to="${s.id}-formulas">Formula drills</button>` : ''}
+      ${s.mistakes !== false ? `<button class="btn big ghost" data-p="sub-go" data-to="${s.id}-mistakes">Mistakes</button>` : ''}
+      <span class="chip">${st.attempted}/${st.total} attempted · ${pct(st.accuracy)}% accuracy</span>
+    </div>
+    <div class="grid g3">
+      ${s.units.map((u) => {
+        const m = s.store.unitMastery(u.id);
+        const n = s.questions.filter((q) => q.unit === u.id).length;
+        return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+          <div class="unit-head">
+            <div class="unit-no" style="color:${u.accent || s.accent};border-color:${(u.accent || s.accent)}44;background:${(u.accent || s.accent)}14">${u.no}</div>
+            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+            <div class="tiny" style="margin-top:3px">${n} questions</div></div>
+          </div>
+          <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || s.accent},${(u.accent || s.accent)}88)"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${pct(m)}% mastery</span><span>weight ${u.weight || 1}</span></div>
+          ${s.endless ? `<div class="row" style="margin-top:10px;gap:8px">
+            <span class="chip">∞ ${genCount(s, u.id)} generators</span>
+            <span style="flex:1"></span>
+            <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" data-p="sub-endless" data-subject="${s.id}" data-unit="${u.id}" data-count="10" data-title="${esc(u.name)} · endless">Fresh questions ∞</button>
+          </div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+export function subjectUnit(s, id) {
+  const u = s.units.find((x) => x.id === id);
+  if (!u) return '<p>Unknown chapter.</p>';
+  const qs = s.questions.filter((q) => q.unit === id);
+  const m = s.store.unitMastery(id);
+  const acc = u.accent || s.accent;
+  const formulas = s.formulas.filter((f) => f.unit === id);
+  return `
+    <button class="btn ghost" data-p="sub-go" data-to="${s.id}-practice" style="margin-bottom:16px">← All chapters</button>
+    <div class="row" style="gap:14px;align-items:center">
+      <div class="unit-no" style="width:52px;height:52px;font-size:20px;color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
+      <div><div class="tiny" style="margin-bottom:4px">${esc(u.book || '')}</div>
+        <h1 style="font-size:30px;margin:0">${esc(u.name)}</h1>
+        <div class="tiny" style="margin-top:6px">${qs.length} questions · ${formulas.length} formulas · ${pct(m)}% mastery</div></div>
+    </div>
+    <p style="margin-top:14px;max-width:720px;font-size:13.5px;line-height:1.7">${esc(u.tag || '')}</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary big" data-p="sub-drill" data-subject="${s.id}" data-unit="${id}">10-question drill</button>
+      <button class="btn big" data-p="sub-deck" data-subject="${s.id}" data-unit="${id}">Study all ${qs.length} in order</button>
+    </div>
+    ${s.unitExtra ? s.unitExtra(id) : ''}
+    ${formulas.length ? `<h2 style="margin-top:26px">Formulas in this chapter</h2>
+      <div class="grid g2">${formulas.map((f) => formulaCard(s, f)).join('')}</div>` : ''}
+    <h2 style="margin-top:26px">Question map</h2>
+    <p style="font-size:13px">Tap a card to see the model answer. Green = answered correctly twice in a row.</p>
+    <div class="grid g2">
+      ${qs.map((q) => {
+        const r = s.store.rec(q.id);
+        const c = !r.seen ? '' : r.streak >= 2 ? 'good' : 'bad';
+        return `<div class="card" style="padding:14px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <span class="chip ${c}">${!r.seen ? 'new' : r.streak >= 2 ? 'locked in' : `w${r.wrong || 0}/r${r.right || 0}`}</span>
+            <span class="chip">${esc(q.t)}</span>
+          </div>
+          <div style="font-size:13.5px;line-height:1.5;color:var(--muted)">${esc(q.q.slice(0, 150))}${q.q.length > 150 ? '…' : ''}</div>
+          <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:${acc};font-weight:700">Show answer</summary>
+            <div style="font-size:13px;margin-top:8px;color:var(--muted);line-height:1.6">${esc(q.e || q.a || '')}</div>
+          </details>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+export function formulaCard(s, f) {
+  const r = s.sheet ? s.sheet.get(f.id) : { clears: 0 };
+  const state = r.clears >= 3 ? 'done' : r.clears ? '' : 'new';
+  return `<div class="card" style="padding:18px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <b style="font-size:14px">${esc(f.t)}</b>
+      <span class="fm-badge ${state}">${r.clears >= 3 ? '✔ mastered' : `${r.clears || 0} cleared`}</span>
+    </div>
+    <div class="eq">${esc(f.eq)}</div>
+    <div class="symtable">${Object.entries(f.sym).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+    <div class="tiny" style="margin-top:10px;line-height:1.65"><b>What it says.</b> ${esc(f.says)}</div>
+    <div class="tiny" style="margin-top:8px;line-height:1.65"><b>Why it works.</b> ${esc(f.why)}</div>
+    <div class="trap" style="margin-top:10px"><b>Trap</b> ${esc(f.trap)}</div>
+    <div class="exam" style="margin-top:8px"><b>Board paper</b> ${esc(f.exam)}</div>
+    ${s.drills ? `<div class="row" style="margin-top:12px"><button class="btn ghost" data-p="sub-formula" data-subject="${s.id}" data-f="${f.id}">Practise this formula →</button></div>` : ''}
+  </div>`;
+}
+
+export function subjectFormulas(s) {
+  const groups = s.groups || {};
+  const gids = Object.keys(groups);
+  return `
+    <div class="subj-hero" style="--acc:${s.accent};padding:20px 24px">
+      <div class="sh-l">
+        <span class="sh-kicker">${esc(subjectKicker(s))}</span>
+        <h2 style="margin:6px 0 6px;font-size:26px">${esc(s.name)} formula sheet</h2>
+        <p>Every formula with what it says, <b>why</b> it is true, the trap that costs marks, and how the board phrases it.
+        ${s.drills ? '“Practise” builds a fresh question on that formula — the numbers are new every time.' : ''}</p>
+      </div>
+      <div class="sh-r">${ring((s.formulas.reduce((a, f) => a + Math.min(1, (s.sheet ? s.sheet.get(f.id).clears : 0) / 3), 0)) / Math.max(1, s.formulas.length), s.accent, 80)}</div>
+    </div>
+    ${gids.map((gid) => {
+      const list = s.formulas.filter((f) => f.group === gid);
+      if (!list.length) return '';
+      return `<div class="secbar"><span class="seckey" style="background:${s.accent}1f;color:${s.accent};border-color:${s.accent}55">${esc(String(groups[gid]).toUpperCase())}</span><span class="secline"></span></div>
+        <div class="grid g2">${list.map((f) => formulaCard(s, f)).join('')}</div>`;
+    }).join('')}
+    ${s.formulas.some((f) => !gids.includes(f.group)) ? `<div class="grid g2">${s.formulas.filter((f) => !gids.includes(f.group)).map((f) => formulaCard(s, f)).join('')}</div>` : ''}`;
+}
+
+export function subjectMistakes(s) {
+  const list = s.store.mistakes();
+  return `
+    <div class="subj-hero" style="--acc:${s.accent};padding:20px 24px">
+      <div class="sh-l"><span class="sh-kicker">${esc(subjectKicker(s))}</span>
+        <h2 style="margin:6px 0 6px;font-size:26px">${esc(s.name)} mistakes</h2>
+        <p>${list.length ? `${list.length} questions have been missed at least once. Each one comes back until it is right twice in a row.` : 'Nothing here yet — miss a few and they will pile up here with the full working.'}</p>
+      </div>
+      <div class="sh-r">${ring(s.store.stats().mastery, s.accent, 80)}</div>
+    </div>
+    ${list.length ? `<div class="row" style="margin:6px 0 20px"><button class="btn primary" data-p="sub-fix" data-subject="${s.id}">Re-drill the first ${Math.min(list.length, 12)}</button></div>` : ''}
+    <div class="grid g2">
+      ${list.map((q) => `<div class="card" style="padding:16px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <span class="chip bad">missed ${s.store.rec(q.id).wrong || 0}×</span><span class="chip">${esc(q.t)}</span>
+        </div>
+        <div style="font-size:13.5px;line-height:1.55">${esc(q.q)}</div>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:${s.accent}">Full working</summary>
+          <div style="font-size:13px;margin-top:8px;color:var(--muted);line-height:1.65">${esc(q.e || '')}${q.why ? `<div style="margin-top:6px"><b>The idea:</b> ${esc(q.why)}</div>` : ''}</div>
+        </details>
+      </div>`).join('')}
+    </div>`;
+}
+
+/* ---------------- run screens, shared ---------------- */
+export function runView(s, session) {
+  if (session.i >= session.ids.length) {
+    const p = session.ids.length ? session.right / session.ids.length : 0;
+    // a generated drill's questions are not in the bank, so merge them in
+    const byId = Object.fromEntries([...s.questions, ...(session.generated || [])].map((q) => [q.id, q]));
+    return `
+      <div class="qwrap" style="text-align:center;padding:30px 0">
+        <div style="font-size:52px">${p === 1 ? '🏆' : p >= 0.7 ? '🎯' : '📚'}</div>
+        <h1 style="font-size:34px">${session.right} / ${session.ids.length} correct</h1>
+        <p>${p === 1 ? 'Flawless — that chapter is board-ready.' : p >= 0.7 ? 'Strong. The misses are queued to come back.' : 'Rough round, but now the engine knows exactly what to hit.'}</p>
+        <div class="row" style="justify-content:center;margin-top:18px">
+          ${session.mistakes.length ? `<button class="btn primary big" id="redo-miss">Re-drill the ${session.mistakes.length} I missed</button>` : ''}
+          <button class="btn big" data-p="sub-go" data-to="${s.id}">${esc(s.name)} home</button>
+          <button class="btn big ghost" id="again">Another round</button>
+        </div>
+        ${session.mistakes.length ? `<div style="text-align:left;max-width:680px;margin:34px auto 0">
+          <h2>Missed items, with the full working</h2>
+          ${session.mistakes.map((id) => {
+            const q = byId[id] || {};
+            return `<div class="mistake"><div class="mnum">${esc(q.t || '')}</div><div>
+              <div style="font-size:13.5px;color:var(--txt);line-height:1.55">${esc(q.q || '')}</div>
+              <div style="font-size:12.8px;color:var(--good);margin-top:8px;line-height:1.65">✓ ${esc(q.e || q.a || '')}</div>
+              ${q.why ? `<div style="font-size:12.4px;color:var(--muted);margin-top:6px">${esc(q.why)}</div>` : ''}
+            </div></div>`;
+          }).join('')}
+        </div>` : ''}
+      </div>`;
+  }
+  return `
+    <div class="qwrap">
+      <div class="hud">
+        <button class="btn ghost" id="quit" style="padding:8px 12px;font-size:12.5px">← Exit</button>
+        <span class="pill">${esc(session.meta.title)}</span>
+        <span class="pill">✅ ${session.right}</span>
+        <span style="flex:1"></span>
+        <span class="mono dim-lock">${session.i + 1}/${session.ids.length}</span>
+      </div>
+      <div class="bar" style="margin-bottom:22px"><i style="width:${(session.i / session.ids.length) * 100}%"></i></div>
+      <div id="qhost"></div>
+    </div>`;
+}
+
+/**
+ * Endless practice. There is no queue and no total: a fresh question is drawn
+ * from the generators after every answer, so the only number that changes is
+ * the score. This is the honest version of "practice till you get it".
+ */
+export function endlessView(s, session) {
+  return `
+    <div class="qwrap">
+      <div class="hud">
+        <button class="btn ghost" id="quit" style="padding:8px 12px;font-size:12.5px">← Exit</button>
+        <span class="pill">${esc(session.title || 'Endless practice')}</span>
+        <span class="pill">🎲 generated live</span>
+        <span style="flex:1"></span>
+        <span id="endless-hud"></span>
+        <span class="mono dim-lock">∞</span>
+      </div>
+      <div class="bar" style="margin-bottom:22px"><i style="width:16%"></i></div>
+      <div id="qhost"></div>
+      <p class="tiny" style="margin-top:14px">Every question here is written on the spot by the generator — the numbers change, the method does not. Answers are graded exactly like the bank questions, and each topic keeps its own mastery.</p>
+    </div>`;
+}

@@ -12,6 +12,20 @@ import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPa
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
 import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, wireScreenshotGuard, setTheme } from './engine/ui.js';
+import { SUBJECTS, subjectOf } from './data/subjects.js';
+import { PHY_QUESTIONS } from './data/physics/bank.js';
+import { PHY_UNIT_BY_ID } from './data/physics/units.js';
+import { phy, phySubject, phyTools, mountTools } from './views/physics/views.js';
+import { math, mathSubject } from './views/subject/maths.js';
+import { ENG2_UNIT_BY_ID, ENG2_UNITS } from './data/english/units.js';
+import { ENG2_QUESTIONS } from './data/english/bank.js';
+import { eng1, eng2, eng1Subject, eng2Subject, storyLibrary } from './views/subject/english.js';
+import {
+  subjectHub, subjectPractice, subjectUnit, subjectFormulas, subjectMistakes, runView, endlessView,
+} from './views/subject/hub.js';
+import './data/physics/gen/index.js';
+import './data/maths/gen/index.js';
+import { drawQuestion, defsFor, buildPaper, paperSections, MARKS, makeRng } from './engine/gen.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
   restoreSession, pushProgress, pullProgress, pushProfile, signOutLocal, friendlyAuthError,
@@ -32,9 +46,9 @@ function logoImg(size = 40, cls = '', compact = false) {
   return `<img src="${src}" alt="AllChemist" class="${cls}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;flex:0 0 auto" />`;
 }
 
-const route = { name: 'home', unit: null, session: null };
+const route = { name: 'home', unit: null, session: null, subject: 'chem' };
 
-const NAV = [
+const NAV_CHEM = [
   ['home', 'Home'],
   ['practice', 'Practice'],
   ['gauntlet', '🔥 Gauntlet'],
@@ -42,6 +56,42 @@ const NAV = [
   ['formulas', 'Formulas'],
   ['exam', 'Mock Paper'],
 ];
+const NAV_MATH = [
+  ['math', 'Home'],
+  ['math-practice', 'Practice'],
+  ['math-formulas', 'Formulas'],
+  ['math-mistakes', 'Mistakes'],
+];
+const NAV_ENG1 = [
+  ['eng1', 'Home'],
+  ['eng1-practice', 'Practice'],
+  ['eng1-stories', 'Story ideas'],
+  ['eng1-mistakes', 'Mistakes'],
+];
+const NAV_ENG2 = [
+  ['eng2', 'Home'],
+  ['eng2-practice', 'Practice'],
+  ['eng2-macbeth', 'Macbeth'],
+  ['eng2-prism', 'Prism'],
+  ['eng2-rhapsody', 'Rhapsody'],
+  ['eng2-mistakes', 'Mistakes'],
+];
+const NAV_PHY = [
+  ['phy', 'Home'],
+  ['phy-practice', 'Practice'],
+  ['phy-formulas', 'Formulas'],
+  ['phy-tools', 'Tools'],
+  ['phy-mistakes', 'Mistakes'],
+];
+/** screens that belong to a subject other than chemistry */
+const SUBJECT_ROUTES = {
+  phy: 'phy', 'phy-practice': 'phy', 'phy-formulas': 'phy', 'phy-tools': 'phy', 'phy-mistakes': 'phy',
+  math: 'math', 'math-practice': 'math', 'math-formulas': 'math',
+  eng1: 'eng1', 'eng1-practice': 'eng1', 'eng1-writing': 'eng1', 'eng1-stories': 'eng1',
+  eng2: 'eng2', 'eng2-practice': 'eng2', 'eng2-macbeth': 'eng2', 'eng2-prism': 'eng2', 'eng2-rhapsody': 'eng2',
+};
+const NAV_BY_SUBJECT = { phy: NAV_PHY, math: NAV_MATH, eng1: NAV_ENG1, eng2: NAV_ENG2 };
+const navFor = () => NAV_BY_SUBJECT[route.subject] || NAV_CHEM;
 
 const sectionName = (id) => (SECTIONS.find((x) => x.id === id) || {}).name || '';
 const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter || '';
@@ -50,18 +100,21 @@ const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter |
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand" data-nav="home" style="cursor:pointer" title="CHEM 100 \u00b7 AllChemist \u00b7 Class 12">
+      <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 AllChemist \u00b7 Class 12">
         ${logoImg(34, '', true)}
         <span>
-          <span class="bname">CHEM 100</span>
+          <span class="bname">${esc(subjectOf(route.subject).short)}</span>
           <small>AllChemist \u00b7 Class 12</small>
         </span>
+      </div>
+      <div class="subj-switch" role="tablist" aria-label="Subjects">
+        ${SUBJECTS.map((s2) => `<button class="subj-pill ${route.subject === s2.id ? 'on' : ''}" data-subj="${s2.id}" style="--acc:${s2.accent}" title="${esc(s2.board)}">${s2.emoji} ${esc(s2.name)}</button>`).join('')}
       </div>
       <div class="spacer"></div>
       ${accountChip()}
       <button class="iconbtn" id="theme-toggle" title="${ui.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}" aria-label="Toggle dark mode">${ui.theme === 'dark' ? '\u2600\ufe0f' : '\u{1F319}'}</button>
       <nav class="navrow">
-        ${NAV.map(([k, l]) => {
+        ${navFor().map(([k, l]) => {
           const badge = k === 'mistakes' ? lifetimeMistakes().length : 0;
           const live = k === 'gauntlet' && gauntletActive();
           return `<button class="navbtn ${route.name === k ? 'on' : ''}" data-nav="${k}">${l}${badge ? `<span class="navbadge">${badge}</span>` : ''}${live ? '<span class="navbadge" style="background:#fbbf24">live</span>' : ''}</button>`;
@@ -76,7 +129,7 @@ function shell(inner) {
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>
       </div>
       <div class="row" style="gap:6px">
-        <span class="tiny">${BANK.length} questions \u00b7 ISC Class 12 syllabus</span>
+        <span class="tiny">${route.subject === 'phy' ? PHY_QUESTIONS.length : BANK.length} questions \u00b7 ISC Class 12 syllabus</span>
       </div>
     </footer>
   `;
@@ -127,6 +180,7 @@ function wireNav() {
 
 function go(name, extra = {}) {
   route.name = name;
+  if (SUBJECT_ROUTES[name]) route.subject = SUBJECT_ROUTES[name];
   route.unit = extra.unit ?? null;
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -143,6 +197,33 @@ function render() {
   else if (route.name === 'exam') html = viewExam();
   else if (route.name === 'auth') html = viewAuth();
   else if (route.name === 'drill') html = viewDrill();
+  else if (route.name === 'phy') html = subjectHub(phySubject);
+  else if (route.name === 'phy-practice') html = subjectPractice(phySubject);
+  else if (route.name === 'phy-formulas') html = subjectFormulas(phySubject);
+  else if (route.name === 'phy-tools') html = phyTools();
+  else if (route.name === 'phy-unit') html = subjectUnit(phySubject, route.unit);
+  else if (route.name === 'phy-mistakes') html = subjectMistakes(phySubject);
+  else if (route.name === 'math') html = subjectHub(mathSubject);
+  else if (route.name === 'math-practice') html = subjectPractice(mathSubject);
+  else if (route.name === 'math-formulas') html = subjectFormulas(mathSubject);
+  else if (route.name === 'math-mistakes') html = subjectMistakes(mathSubject);
+  else if (route.name === 'math-unit') html = subjectUnit(mathSubject, route.unit);
+  else if (route.name === 'sub-run') html = runView(descriptor(route.session && route.session.subject) || mathSubject, route.session);
+  else if (route.name === 'sub-paper') html = subPaperView(descriptor(route.subject) || mathSubject);
+  else if (route.name === 'sub-endless') html = endlessView(descriptor(route.subject) || mathSubject, route.session || {});
+  else if (route.name === 'eng1') html = subjectHub(eng1Subject);
+  else if (route.name === 'eng1-practice') html = subjectPractice(eng1Subject);
+  else if (route.name === 'eng1-stories') html = storyLibrary(route.unit || '');
+  else if (route.name === 'eng1-mistakes') html = subjectMistakes(eng1Subject);
+  else if (route.name === 'eng1-unit') html = subjectUnit(eng1Subject, route.unit);
+  else if (route.name === 'eng2') html = subjectHub(eng2Subject);
+  else if (route.name === 'eng2-practice') html = subjectPractice(eng2Subject);
+  else if (route.name === 'eng2-macbeth') html = eng2Section('e2-macbeth', 'Macbeth, Acts III–V');
+  else if (route.name === 'eng2-prism') html = eng2Section('e2-prism', 'Prism — the five stories');
+  else if (route.name === 'eng2-rhapsody') html = eng2Section('e2-rhapsody', 'Rhapsody — the five poems');
+  else if (route.name === 'eng2-mistakes') html = subjectMistakes(eng2Subject);
+  else if (route.name === 'eng2-unit') html = subjectUnit(eng2Subject, route.unit);
+  else if (route.name === 'phy-run') html = viewPhyRun();
   else if (route.name === 'run') html = viewRun();
   else html = viewHome();
 
@@ -160,6 +241,12 @@ function render() {
   else if (route.name === 'formulas') wireFormulas();
   else if (route.name === 'auth') wireAuth();
   else if (route.name === 'drill') wireDrill();
+  else if (route.name === 'phy-run') wirePhyRun();
+  else if (route.name === 'sub-run') wireSubRun();
+  else if (route.name === 'sub-endless') wireEndless();
+  // subject screens, and the generated paper screen, all use the subject wiring
+  if (/^(phy|math|eng1|eng2|sub-paper)/.test(route.name)) wireSubjectViews();
+  wirePhysics();
 }
 
 function afterRender() {
@@ -454,6 +541,590 @@ function startAdaptive() {
     qs.push(q);
   }
   beginRun(qs.map((q) => q.id), { title: 'Adaptive drill · weakness weighted', unit: null, adaptive: true });
+}
+
+/* ---------------------------------------------------------------- physics run */
+function phyBeginRun(ids, meta) {
+  route.name = 'phy-run';
+  route.session = { ids, i: 0, right: 0, done: 0, meta, mistakes: [], started: Date.now(), store: 'phy' };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function phyStartUnit(unitId, count = 10) {
+  const ids = [];
+  for (let i = 0; i < count; i += 1) {
+    const q = phy.pick([unitId], { exclude: ids });
+    if (!q) break;
+    ids.push(q.id);
+  }
+  phyBeginRun(ids, { title: PHY_UNIT_BY_ID[unitId].name + ' · ' + ids.length + '-question drill', unit: unitId });
+}
+
+function phyStartAdaptive(count = 12) {
+  const weak = phy.weakUnits(4).map((w) => w.u.id);
+  const ids = [];
+  for (let i = 0; i < count; i += 1) {
+    const q = phy.pick(i < Math.round(count * 0.7) ? weak : null, { exclude: ids });
+    if (!q) break;
+    ids.push(q.id);
+  }
+  phyBeginRun(ids, { title: 'Physics · adaptive drill', unit: null, adaptive: true });
+}
+
+function phyById(id) { return PHY_QUESTIONS.find((q) => q.id === id); }
+
+function viewPhyRun() {
+  const s = route.session;
+  if (!s) return '<p>No session.</p>';
+  if (s.i >= s.ids.length) return viewPhySummary(s);
+  return `
+    <div class="qwrap">
+      <div class="hud">
+        <button class="btn ghost" id="quit" style="padding:8px 12px;font-size:12.5px">← Exit</button>
+        <span class="pill">${esc(s.meta.title)}</span>
+        <span class="pill">✅ ${s.right}</span>
+        <span style="flex:1"></span>
+        <span class="mono dim-lock">${s.i + 1}/${s.ids.length}</span>
+      </div>
+      <div class="bar" style="margin-bottom:22px"><i style="width:${(s.i / s.ids.length) * 100}%"></i></div>
+      <div id="qhost"></div>
+    </div>`;
+}
+
+function viewPhySummary(s) {
+  const p = s.ids.length ? s.right / s.ids.length : 0;
+  return `
+    <div class="qwrap" style="text-align:center;padding:30px 0">
+      <div style="font-size:52px">${p === 1 ? '🏆' : p >= 0.7 ? '🎯' : '📚'}</div>
+      <h1 style="font-size:34px">${s.right} / ${s.ids.length} correct</h1>
+      <p>${p === 1 ? 'Flawless — that chapter is board-ready.' : p >= 0.7 ? 'Strong. The misses are queued to come back.' : 'Rough round, but now the engine knows exactly what to hit.'}</p>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        ${s.mistakes.length ? `<button class="btn primary big" id="redo-miss">Re-drill the ${s.mistakes.length} I missed</button>` : ''}
+        <button class="btn big" data-nav="phy">Physics home</button>
+        <button class="btn big ghost" id="again">Another round</button>
+      </div>
+      ${s.mistakes.length ? `<div style="text-align:left;max-width:660px;margin:34px auto 0">
+        <h2>Missed items, with the full working</h2>
+        ${s.mistakes.map((id) => {
+          const q = phyById(id) || {};
+          return `<div class="mistake"><div class="mnum">${esc(q.t || '')}</div><div>
+            <div style="font-size:13.5px;color:var(--txt);line-height:1.55">${esc(q.q || '')}</div>
+            <div style="font-size:12.8px;color:var(--good);margin-top:8px;line-height:1.6">✓ ${esc(q.e || q.a || '')}</div>
+            ${q.why ? `<div style="font-size:12.4px;color:var(--muted);margin-top:6px">${esc(q.why)}</div>` : ''}
+          </div></div>`;
+        }).join('')}
+      </div>` : ''}
+    </div>`;
+}
+
+function wirePhyRun() {
+  const s = route.session;
+  if (!s || route.name !== 'phy-run') return;
+  if (s.i >= s.ids.length) {
+    if (!s.logged) { phy.logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; }
+    const redo = document.getElementById('redo-miss');
+    if (redo) redo.onclick = () => phyBeginRun(s.mistakes, { title: 'Physics · mistake re-drill', unit: s.meta.unit });
+    const again = document.getElementById('again');
+    if (again) again.onclick = () => (s.meta.adaptive ? phyStartAdaptive() : s.meta.unit ? phyStartUnit(s.meta.unit) : phyStartAdaptive());
+    return;
+  }
+  const q = phyById(s.ids[s.i]);
+  const host = document.getElementById('qhost');
+  if (!host || !q) return;
+  renderQuestion(host, q, {
+    index: s.i, total: s.ids.length,
+    onDone: (ok) => {
+      s.done += 1;
+      if (ok) s.right += 1; else s.mistakes.push(q.id);
+      s.i += 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+  });
+  const quit = document.getElementById('quit');
+  if (quit) quit.onclick = () => {
+    if (s.done) phy.logRun({ title: `${s.meta.title} (abandoned)`, right: s.right, total: s.done });
+    go('phy-practice');
+  };
+}
+
+function phyMistakes() {
+  const list = phy.mistakes();
+  return `
+    <h1 style="font-size:32px">Physics mistakes</h1>
+    <p>${list.length ? `${list.length} questions have been missed at least once. Each one comes back until it is right twice in a row.` : 'Nothing here yet — miss a few and they will pile up here with the full working.'}</p>
+    ${list.length ? `<div class="row" style="margin:16px 0 20px"><button class="btn primary" id="phy-fix">Re-drill all ${Math.min(list.length, 12)}</button></div>` : ''}
+    <div class="grid g2">
+      ${list.map((q) => `<div class="card" style="padding:16px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <span class="chip bad">missed ${phy.rec(q.id).wrong || 0}×</span><span class="chip">${esc(q.t)}</span>
+        </div>
+        <div style="font-size:13.5px;line-height:1.55">${esc(q.q)}</div>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#0ea5e9">Full working</summary>
+          <div style="font-size:13px;margin-top:8px;color:var(--muted);line-height:1.65">${esc(q.e || '')}${q.why ? `<div style="margin-top:6px">${esc(q.why)}</div>` : ''}</div>
+        </details>
+      </div>`).join('')}
+    </div>`;
+}
+
+function wirePhysics() {
+  const isPhy = route.name.startsWith('phy');
+  if (!isPhy) {
+    // subject pills are global, so wire them everywhere
+    wireSubjectPills();
+    return;
+  }
+  document.querySelectorAll('[data-p="phy-go"]').forEach((b) => {
+    b.onclick = () => go(b.dataset.to);
+  });
+  document.querySelectorAll('[data-p="phy-unit"]').forEach((b) => {
+    b.onclick = () => { route.name = 'phy-unit'; route.unit = b.dataset.unit; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  });
+  document.querySelectorAll('[data-p="phy-drill"]').forEach((b) => {
+    b.onclick = () => phyStartUnit(b.dataset.unit);
+  });
+  document.querySelectorAll('[data-p="phy-deck"]').forEach((b) => {
+    b.onclick = () => {
+      const ids = PHY_QUESTIONS.filter((q) => q.unit === b.dataset.unit).map((q) => q.id);
+      phyBeginRun(ids, { title: PHY_UNIT_BY_ID[b.dataset.unit].name + ' · full deck', unit: b.dataset.unit });
+    };
+  });
+  const ad = document.querySelector('[data-p="phy-adaptive"]');
+  if (ad) ad.onclick = () => phyStartAdaptive();
+  document.querySelectorAll('[data-p="phy-formula"]').forEach((b) => {
+    b.onclick = () => {
+      const host = document.createElement('div');
+      host.id = 'phy-formula-host';
+      const wrap = document.getElementById('view');
+      wrap.innerHTML = `<button class="btn ghost" data-p="phy-go" data-to="formulas" style="margin-bottom:16px">← Formula sheet</button>
+        <div id="phy-formula-mount"><div id="phy-formula-host"></div></div>`;
+      wirePhysics();
+      phyFormulaDrill(b.dataset.f, 'phy-formula-host');
+    };
+  });
+  const fix = document.getElementById('phy-fix');
+  if (fix) fix.onclick = () => {
+    const ids = phy.mistakes().slice(0, 12).map((q) => q.id);
+    phyBeginRun(ids, { title: 'Physics · mistake re-drill', unit: null });
+  };
+  mountTools(document.getElementById('view'));
+  wireSubjectPills();
+}
+
+function wireSubjectPills() {
+  document.querySelectorAll('[data-subj]').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.subj;
+      const s = subjectOf(id);
+      if (gauntletActive()) { toast('🔥 Finish the Gauntlet first.', 1800); return; }
+      route.subject = id;
+      route.unit = null;
+      go(s.home === 'home' ? 'home' : s.home);
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- generic subject engine */
+const DESCRIPTORS = { phy: phySubject, math: mathSubject, eng1: eng1Subject, eng2: eng2Subject };
+const ENG2_UNITS_FILTER = (prefix) => ENG2_UNITS.filter((u) => u.id.startsWith(prefix));
+const descriptor = (id) => DESCRIPTORS[id] || null;
+
+function subGo(id, to) { route.subject = id; go(to); }
+
+function subStartUnit(s, unitId, count = 10) {
+  const ids = [];
+  for (let i = 0; i < count; i += 1) {
+    const q = s.store.pick([unitId], { exclude: ids });
+    if (!q) break;
+    ids.push(q.id);
+  }
+  subBeginRun(s, ids, { title: `${(s.units.find((u) => u.id === unitId) || {}).name} · ${ids.length}-question drill`, unit: unitId });
+}
+
+function subStartAdaptive(s, count = 12) {
+  const weak = s.store.weakUnits(4).map((w) => w.u.id);
+  const ids = [];
+  for (let i = 0; i < count; i += 1) {
+    const q = s.store.pick(i < Math.round(count * 0.7) ? weak : null, { exclude: ids });
+    if (!q) break;
+    ids.push(q.id);
+  }
+  subBeginRun(s, ids, { title: `${s.name} · adaptive drill`, unit: null, adaptive: true });
+}
+
+function subBeginRun(s, ids, meta) {
+  route.name = 'sub-run';
+  route.subject = s.id;
+  route.session = { ids, i: 0, right: 0, done: 0, meta, mistakes: [], started: Date.now(), subject: s.id };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function wireSubRun() {
+  if (route.name !== 'sub-run') return;
+  const s = descriptor(route.session && route.session.subject);
+  const ses = route.session;
+  if (!s || !ses) return;
+  const byId = Object.fromEntries(s.questions.map((q) => [q.id, q]));
+  if (ses.i >= ses.ids.length) {
+    if (!ses.logged) { s.store.logRun({ title: ses.meta.title, right: ses.right, total: ses.ids.length }); ses.logged = true; }
+    const redo = document.getElementById('redo-miss');
+    if (redo) redo.onclick = () => subBeginRun(s, ses.mistakes, { title: `${s.name} · mistake re-drill`, unit: ses.meta.unit });
+    const again = document.getElementById('again');
+    if (again) again.onclick = () => (ses.meta.adaptive ? subStartAdaptive(s) : ses.meta.unit ? subStartUnit(s, ses.meta.unit) : subStartAdaptive(s));
+    return;
+  }
+  const gen = (ses.generated || []).find((g) => g.id === ses.ids[ses.i]);
+  const q = byId[ses.ids[ses.i]] || gen;
+  const host = document.getElementById('qhost');
+  if (!host || !q) return;
+  renderQuestion(host, q, {
+    index: ses.i, total: ses.ids.length,
+    onDone: (ok) => {
+      ses.done += 1;
+      if (ok) ses.right += 1; else ses.mistakes.push(q.id);
+      ses.i += 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+  });
+  const quit = document.getElementById('quit');
+  if (quit) quit.onclick = () => {
+    if (ses.done) s.store.logRun({ title: `${ses.meta.title} (abandoned)`, right: ses.right, total: ses.done });
+    go(`${s.id}-practice`);
+  };
+}
+
+function subFormulaDrill(s, formulaId, mountId) {
+  const f = s.formulas.find((x) => x.id === formulaId);
+  const host = document.getElementById(mountId);
+  if (!f || !host) return;
+  const q = s.draw ? s.draw(formulaId) : null;
+  if (!q) {
+    host.innerHTML = `<div class="card"><b>${esc(f.t)}</b><div class="eq">${esc(f.eq)}</div>
+      <p class="tiny" style="margin-top:10px">No generated question for this formula yet — study the notes above, then use the chapter drill.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-p="sub-go" data-to="${s.id}-formulas">← Formula sheet</button></div></div>`;
+    wireSubjectViews();
+    return;
+  }
+  const item = {
+    id: `gen-${formulaId}-${Date.now()}`,
+    unit: f.unit, subject: s.id, t: f.t, lvl: 2, type: 'numeric',
+    q: q.q, a: q.a, tol: q.tol || Math.max(0.01, Math.abs(q.a) * 0.03),
+    e: q.e, why: q.why, src: f.t,
+  };
+  renderQuestion(host, item, {
+    onDone: (ok) => { s.sheet.bump(formulaId, ok); subFormulaDrill(s, formulaId, mountId); },
+  });
+}
+
+/* ---------------- endless generated practice and ISC-style papers ---------------- */
+/**
+ * Physics and Mathematics are numerical subjects, so a fixed bank can be
+ * finished. These helpers draw a brand-new question from the generators with
+ * the same shape as a bank question, so the whole drill/answer/mastery pipeline
+ * works unchanged: only `generated: true` and `src: 'Generated · …'` differ.
+ */
+const GEN_SEEN = {
+  phy: new Set(),
+  math: new Set(),
+};
+
+function genQuestion(s, opts = {}) {
+  const { unit = null, count = 1, seen = GEN_SEEN[s.id] || new Set(), pickWeak = true } = opts;
+  const pool = defsFor(s.id, unit);
+  if (!pool.length) return count === 1 ? null : [];
+  // prefer topics whose *topic id* has been missed or never met
+  const weight = (def) => {
+    const rec = s.store.rec(`gen:${def.unit.replace(/^[pm]-/, '')}:${(def.topic || def.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`);
+    if (!pickWeak) return 1 + Math.random();
+    const m = rec && rec.seen ? Math.min(1, rec.right / Math.max(1, rec.seen)) : 0;
+    return (1 + 2.4 * (1 - m)) * (rec && rec.seen ? 1 : 1.6) + Math.random() * 0.8;
+  };
+  const out = [];
+  const usedKeys = new Set();
+  for (let i = 0; i < count; i += 1) {
+    let chosen = null;
+    for (let tries = 0; tries < 30; tries += 1) {
+      const total = pool.reduce((a, d) => a + weight(d), 0);
+      let r = Math.random() * total;
+      let d = pool[pool.length - 1];
+      for (const cand of pool) { r -= weight(cand); if (r <= 0) { d = cand; break; } }
+      const q = drawQuestion(d);
+      if (!q) continue;
+      const key = `${q.genId}|${q.q}`;
+      if (usedKeys.has(key) || seen.has(key)) continue;
+      usedKeys.add(key);
+      chosen = q;
+      break;
+    }
+    if (!chosen) continue;
+    seen.add(`${chosen.genId}|${chosen.q}`);
+    out.push({ ...chosen, paperMarks: opts.paperMarks });
+  }
+  GEN_SEEN[s.id] = seen;
+  return count === 1 ? out[0] : out;
+}
+
+function subStartEndless(s, opts = {}) {
+  const count = opts.count || 10;
+  const qs = genQuestion(s, { unit: opts.unit || null, count });
+  if (!qs.length) { toast('No generated questions for that chapter yet'); return; }
+  const unitName = opts.unit ? (s.units.find((u) => u.id === opts.unit) || {}).name : 'all chapters';
+  const list = Array.isArray(qs) ? qs : [qs];
+  if (opts.paper) {
+    route.name = 'sub-run';
+    route.subject = s.id;
+    route.session = {
+      ids: list.map((q) => q.id), i: 0, right: 0, done: 0, mistakes: [], started: Date.now(),
+      subject: s.id, generated: list,
+      meta: { title: opts.title || 'Generated paper', unit: opts.unit || null },
+    };
+  } else {
+    route.name = 'sub-endless';
+    route.subject = s.id;
+    route.session = {
+      subject: s.id, unit: opts.unit || null, right: 0, done: 0, mistakes: [],
+      title: opts.title || (opts.unit ? `${unitName} · endless` : `${s.name} · endless practice`),
+    };
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** the current endless question, re-drawn in place — no page reload, no lost state */
+function endlessNext(s, host) {
+  const ses = route.session || {};
+  const q = genQuestion(s, { unit: ses.unit || null });
+  if (!q || !host) return;
+  renderGenQuestion(s, q, host);
+}
+
+function wireEndless() {
+  const ses = route.session;
+  const s = ses && descriptor(ses.subject);
+  if (!s) return;
+  const host = document.getElementById('qhost');
+  const quit = document.getElementById('quit');
+  if (quit) quit.onclick = () => {
+    if (ses.done) s.store.logRun({ title: `${ses.title} (endless)`, right: ses.right, total: ses.done });
+    go(`${s.id}-practice`);
+  };
+  if (!host || host.dataset.live) return;
+  host.dataset.live = '1';
+  endlessNext(s, host);
+}
+
+/** render a generated (not in the bank) question and keep the round going */
+function renderGenQuestion(s, q, host, onDone) {
+  const ses = route.session;
+  renderQuestion(host, q, {
+    index: ses && ses.done ? ses.done : 0,
+    onDone: (ok) => {
+      if (ses) {
+        ses.done = (ses.done || 0) + 1;
+        if (ok) ses.right = (ses.right || 0) + 1; else (ses.mistakes ||= []).push(q.id);
+      }
+      if (onDone) { onDone(ok); return; }
+      endlessNext(s, host);
+    },
+  });
+  const hud = document.getElementById('endless-hud');
+  if (hud && ses) hud.innerHTML = `<span class="chip good">✓ ${ses.right}</span><span class="chip">${ses.done} done</span>`;
+}
+
+function startPaper(s) {
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  const secs = paperSections(s.id, seed);
+  route.name = 'sub-paper';
+  route.subject = s.id;
+  route.paper = {
+    seed, sections: secs, subject: s.id,
+    total: buildPaper(s.id, seed).reduce((a, q) => a + MARKS(q), 0),
+    title: `${s.name} · ISC-style paper`,
+  };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function subPaperView(s) {
+  const p = route.paper;
+  if (!p || p.subject !== s.id) return '<p>No paper generated yet.</p>';
+  let n = 0;
+  const totalQ = p.sections.reduce((a, x) => a + x.items.length, 0);
+  return `
+    <div class="qwrap">
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:6px">
+        <span class="sh-kicker">${esc(s.kicker || s.name)}</span>
+        <span style="flex:1"></span>
+        <span class="chip">${p.total} marks</span>
+        <span class="chip">${totalQ} questions</span>
+      </div>
+      <h1 style="font-size:28px;margin:4px 0 2px">${esc(p.title)}</h1>
+      <p class="tiny">Built from the same blueprint the board uses — every question is generated fresh, so no two papers repeat. Answers and full working appear only after you attempt each one.</p>
+      ${p.sections.map((sec) => `
+        <h2 style="margin-top:26px">${esc(sec.title)}</h2>
+        ${sec.items.map((q) => {
+          n += 1;
+          return `<div class="card" style="margin-bottom:10px">
+            <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">
+              <div style="flex:1">
+                <div class="tiny">Q${n} · ${esc(q.t)} · ${MARKS(q)} mark${MARKS(q) > 1 ? 's' : ''}</div>
+                <div style="font-size:13.6px;line-height:1.6;margin-top:6px">${esc(q.q)}</div>
+              </div>
+              <button class="btn ghost" data-p="paper-q" data-i="${p.sections.flatMap((x) => x.items).indexOf(q)}">Attempt</button>
+            </div>
+          </div>`;
+        }).join('')}
+      `).join('')}
+      <div class="row" style="margin-top:22px">
+        <button class="btn primary big" data-p="paper-again" data-subject="${s.id}">New paper 🎲</button>
+        <button class="btn big" data-p="paper-sit" data-subject="${s.id}">Sit the whole paper</button>
+        <button class="btn ghost big" data-p="sub-go" data-to="${s.id}-practice">← Practice</button>
+      </div>
+    </div>`;
+}
+
+function subSitPaper(s) {
+  const p = route.paper;
+  if (!p) return;
+  const list = p.sections.flatMap((x) => x.items);
+  route.name = 'sub-run';
+  route.subject = s.id;
+  route.session = {
+    ids: list.map((q) => q.id), i: 0, right: 0, done: 0, mistakes: [], started: Date.now(),
+    subject: s.id, generated: list, paper: true,
+    meta: { title: `${p.title} · ${p.total} marks`, unit: null },
+  };
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function wireSubjectViews() {
+  document.querySelectorAll('[data-p="sub-go"]').forEach((b) => {
+    b.onclick = () => go(b.dataset.to);
+  });
+  document.querySelectorAll('[data-p="sub-unit"]').forEach((b) => {
+    b.onclick = () => {
+      route.name = `${route.subject}-unit`;
+      route.unit = b.dataset.unit;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+  document.querySelectorAll('[data-p="sub-drill"]').forEach((b) => {
+    b.onclick = () => { const s = descriptor(b.dataset.subject); if (s) subStartUnit(s, b.dataset.unit); };
+  });
+  document.querySelectorAll('[data-p="sub-deck"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (!s) return;
+    b.onclick = () => {
+      const ids = s.questions.filter((q) => q.unit === b.dataset.unit).map((q) => q.id);
+      subBeginRun(s, ids, { title: `${(s.units.find((u) => u.id === b.dataset.unit) || {}).name} · full deck`, unit: b.dataset.unit });
+    };
+  });
+  document.querySelectorAll('[data-p="sub-adaptive"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    b.onclick = () => { if (s) subStartAdaptive(s); };
+  });
+  document.querySelectorAll('[data-p="sub-endless"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (!s) return;
+    b.onclick = (e) => {
+      // the fresh-question button sits inside a chapter card; do not also open the chapter
+      if (e && e.stopPropagation) e.stopPropagation();
+      subStartEndless(s, { unit: b.dataset.unit || null, count: Number(b.dataset.count || 10), title: b.dataset.title || '' });
+    };
+  });
+  document.querySelectorAll('[data-p="sub-paper"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (s) b.onclick = () => startPaper(s);
+  });
+  document.querySelectorAll('[data-p="paper-again"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (s) b.onclick = () => startPaper(s);
+  });
+  document.querySelectorAll('[data-p="paper-sit"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (s) b.onclick = () => subSitPaper(s);
+  });
+  document.querySelectorAll('[data-p="paper-q"]').forEach((b) => {
+    const s = descriptor(route.subject);
+    if (!s) return;
+    b.onclick = () => {
+      const p = route.paper;
+      const list = p.sections.flatMap((x) => x.items);
+      const q = list[Number(b.dataset.i)];
+      if (!q) return;
+      route.name = 'sub-run';
+      route.session = {
+        ids: list.map((x) => x.id), i: Number(b.dataset.i), right: 0, done: 0, mistakes: [], started: Date.now(),
+        subject: s.id, generated: list, paper: true,
+        meta: { title: `${p.title} · from Q${Number(b.dataset.i) + 1}`, unit: null },
+      };
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+  document.querySelectorAll('[data-p="sub-fix"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (!s) return;
+    b.onclick = () => subBeginRun(s, s.store.mistakes().slice(0, 12).map((q) => q.id), { title: `${s.name} · mistake re-drill`, unit: null });
+  });
+  document.querySelectorAll('[data-p="sub-formula"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (!s) return;
+    b.onclick = () => {
+      const wrap = document.getElementById('view');
+      wrap.innerHTML = `<button class="btn ghost" data-p="sub-go" data-to="${s.id}-formulas" style="margin-bottom:16px">← Formula sheet</button>
+        <div id="sub-formula-host"></div>`;
+      const s2 = descriptor(b.dataset.subject);
+      route.subject = s2.id;
+      wireSubjectViews();
+      wireSubjectPills();
+      subFormulaDrill(s2, b.dataset.f, 'sub-formula-host');
+    };
+  });
+  // story-idea genre filter repaints only the library, not the whole app
+  document.querySelectorAll('[data-story-genre]').forEach((b) => {
+    b.onclick = () => {
+      route.unit = b.dataset.storyGenre || null;
+      if (route.name === 'eng1-stories') {
+        const wrap = document.getElementById('view');
+        if (wrap) { wrap.innerHTML = storyLibrary(route.unit || ''); wireSubjectViews(); }
+      }
+    };
+  });
+  wireSubjectPills();
+}
+
+/** the three literature sections, each listing its chapters */
+function eng2Section(prefix, title) {
+  const units = ENG2_UNITS_FILTER(prefix);
+  return `
+    <div class="subj-hero" style="--acc:#14b8a6;padding:20px 24px">
+      <div class="sh-l">
+        <span class="sh-kicker">English Paper 2 · Literature</span>
+        <h2 style="margin:6px 0 6px;font-size:26px">${esc(title)}</h2>
+        <p>Each chapter below has its own question set. Answers are model paragraphs — claim, evidence, effect — with the quotations a marker is looking for.</p>
+      </div>
+    </div>
+    <div class="grid g2">
+      ${units.map((u) => {
+        const m = eng2.unitMastery(u.id);
+        const n = ENG2_QUESTIONS.filter((q) => q.unit === u.id).length;
+        return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+          <div class="unit-head">
+            <div class="unit-no" style="color:${u.accent};border-color:${u.accent}44;background:${u.accent}14">${u.no}</div>
+            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+              <div class="tiny" style="margin-top:3px">${esc(u.book)}</div></div>
+          </div>
+          <div class="bar"><i style="width:${Math.round(m * 100)}%;background:linear-gradient(90deg,${u.accent},${u.accent}88)"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} questions</span><span>${Math.round(m * 100)}%</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
 }
 
 function beginRun(ids, meta) {
@@ -1050,8 +1721,6 @@ const PHYS_SYM = {
   'w\u2082': 'mass of the solute, in grams in these formulas',
   'M\u2082': 'molar mass of the solute \u2014 the unknown these formulas find',
   'V': 'volume of solution, in litres',
-  'K\u1d47': 'ebullioscopic constant of the solvent (water: 0.512 K kg mol\u207b\u00b9)',
-  'K\u1da0': 'cryoscopic constant of the solvent (water: 1.86 K kg mol\u207b\u00b9)',
   'K\u1d9c': 'equilibrium constant written in concentrations',
   'k\u2032': 'the observed (pseudo) rate constant',
   '[A]': 'concentration of A at that moment',
@@ -1870,6 +2539,27 @@ function mountWatermark() {
 let cloudHooked = false;
 let syncTimer = null;
 
+/**
+ * Chemistry was the only subject when cloud sync was written, so it pushed
+ * `snapshotState()` and stopped there. Every other paper keeps its progress in
+ * its own store, so a sync now carries all five: { chem, phy, math, eng1, eng2 }.
+ */
+const SUBJ_STORES = () => ({ phy, math, eng1, eng2 });
+
+function snapshotAll() {
+  const out = { chem: snapshotState() };
+  for (const [k, st] of Object.entries(SUBJ_STORES())) out[k] = st.snapshot();
+  return out;
+}
+
+function mergeAll(remote) {
+  if (!remote) return;
+  if (remote.chem) mergeState(remote.chem);
+  for (const [k, st] of Object.entries(SUBJ_STORES())) {
+    if (remote[k]) st.merge(remote[k]);
+  }
+}
+
 function hookCloud() {
   if (cloudHooked) return;
   cloudHooked = true;
@@ -1885,11 +2575,17 @@ function hookCloud() {
   window.addEventListener('chem100:activity', () => {
     if (!cloud.uid) return;
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { pushProgress(snapshotState()); }, 2500);
+    syncTimer = setTimeout(() => { pushProgress(snapshotAll()); }, 2500);
+  });
+  // physics / maths / english stores emit their own activity event
+  window.addEventListener('allchemist:activity', () => {
+    if (!cloud.uid) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { pushProgress(snapshotAll()); }, 2500);
   });
   if (cloud.uid && !hookCloud._timer) {
     hookCloud._timer = setInterval(() => {
-      if (cloud.uid && !document.hidden) pushProgress(snapshotState());
+      if (cloud.uid && !document.hidden) pushProgress(snapshotAll());
     }, 120000);
     if (hookCloud._timer.unref) hookCloud._timer.unref();
   }
@@ -1904,10 +2600,10 @@ async function bootCloud() {
   // pull the cloud copy and merge whatever the user did elsewhere
   const remote = await pullProgress();
   if (remote) {
-    mergeState(remote);
+    mergeAll(remote);
     toast('Progress restored from your account.');
   } else {
-    pushProgress(snapshotState());
+    pushProgress(snapshotAll());
     pushProfile();
   }
   render();
@@ -2034,7 +2730,7 @@ function wireAuth() {
   if (cont) cont.onclick = async () => {
     cont.disabled = true;
     const ok = await restoreSession();
-    if (ok) { const r = await pullProgress(); if (r) mergeState(r); toast('Welcome back.'); go('home'); }
+    if (ok) { const r = await pullProgress(); if (r) mergeAll(r); toast('Welcome back.'); go('home'); }
     else { forgetAccount(); render(); }
   };
   const sw = document.getElementById('auth-switch');
@@ -2058,8 +2754,8 @@ function wireAuth() {
       authForm.busy = false;
       await detectDatabase();          // find the region this project really uses
       const remote = await pullProgress();
-      if (remote) { mergeState(remote); toast('Progress synced from your account.'); }
-      else { await pushProgress(snapshotState()); await pushProfile(); }
+      if (remote) { mergeAll(remote); toast('Progress synced from your account.'); }
+      else { await pushProgress(snapshotAll()); await pushProfile(); }
       render();
       go('home');
     } catch (e) {
@@ -2097,9 +2793,9 @@ function openSignedInModal() {
   document.getElementById('acct-sync').onclick = async () => {
     closeModal();
     toast('Syncing…');
-    const okPush = await pushProgress(snapshotState());
+    const okPush = await pushProgress(snapshotAll());
     const remote = await pullProgress();
-    if (remote) mergeState(remote);
+    if (remote) mergeAll(remote);
     render();
     toast(okPush ? 'Synced.' : cloud.error || 'Could not reach Firebase.');
   };

@@ -258,7 +258,7 @@ html.shield-hit #wm img { opacity: calc(var(--watermark-op) * 4.5); }
 }
 .topbar {
   position: sticky; top: 0; z-index: 40;
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 10px 20px;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
   background: var(--topbar-bg);
@@ -917,3 +917,120 @@ html[data-theme="dark"] .ma-opt.no { background: rgba(251,113,133,.06); }
 html[data-theme="dark"] .ftrapblock .fblabel { color: #f9a8d4; }
 html[data-theme="dark"] .fexamblock .fblabel { color: #7dd3fc; }
 .extra-depth .tiny b { font-weight: 800; }
+
+/* ============================================================
+   Multi-subject layer — Physics / Maths / English share these.
+   Every block is theme-aware through the same custom properties.
+   ============================================================ */
+
+/* --- subject header: the paper's own identity, no chrome borrowed --- */
+.subj-hero {
+  display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc, var(--brand)) 14%, var(--panel)), var(--panel) 62%);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 26px 28px; margin: 4px 0 26px; position: relative; overflow: hidden;
+}
+.subj-hero::after {
+  content: ""; position: absolute; inset: -40% -10% auto auto; width: 320px; height: 320px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc, var(--brand)) 26%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.sh-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--acc, var(--brand)); }
+.subj-hero h1 { font-size: 34px; margin: 6px 0 8px; letter-spacing: -.02em; }
+.subj-hero p { font-size: 13.8px; line-height: 1.7; color: var(--muted); max-width: 640px; margin: 0; }
+.sh-r { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+@media (max-width: 760px) {
+  .subj-hero { grid-template-columns: 1fr; padding: 20px; }
+  .sh-r { flex-direction: row; justify-content: flex-start; gap: 14px; }
+  .sh-r .tiny { text-align: left !important; }
+  .subj-hero h1 { font-size: 27px; }
+}
+
+/* --- formula card deep blocks --- */
+.eq {
+  font-family: var(--mono); font-size: 14px; line-height: 1.55; color: var(--code-txt);
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+}
+.symtable { margin-top: 10px; display: grid; gap: 4px; }
+.symtable > div {
+  display: grid; grid-template-columns: minmax(64px, auto) 1fr; gap: 10px;
+  font-size: 12.3px; line-height: 1.5; color: var(--muted);
+  border-bottom: 1px dashed var(--line); padding-bottom: 4px;
+}
+.symtable > div:last-child { border-bottom: 0; }
+.symtable b { font-family: var(--mono); color: var(--txt); font-size: 12.5px; }
+.trap, .exam {
+  font-size: 12.5px; line-height: 1.62; border-radius: 12px; padding: 9px 12px;
+}
+.trap { background: color-mix(in srgb, var(--bad) 9%, transparent); border-left: 3px solid color-mix(in srgb, var(--bad) 60%, transparent); }
+.exam { background: color-mix(in srgb, #0ea5e9 9%, transparent); border-left: 3px solid rgba(14,165,233,.55); }
+.trap b, .exam b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; opacity: .85; }
+
+/* --- interactive tools --- */
+.tool {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin: 16px 0 20px;
+}
+.tool-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.tool-head b { font-size: 14.5px; }
+.tool-head span { font-size: 11.5px; color: var(--dim); }
+.tool-ctls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin-bottom: 8px; }
+.tool-ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 12px; color: var(--muted); }
+.tool-ctl span { grid-column: 1 / -1; }
+.tool-ctl b { font-family: var(--mono); color: var(--txt); font-size: 12px; }
+.tool-ctl input[type="range"] { width: 100%; accent-color: var(--acc, var(--brand)); }
+.tool-ctl select {
+  font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--inp-bg); color: var(--txt); grid-column: 1 / -1;
+}
+.tool-svg { width: 100%; height: auto; display: block; border-radius: 14px; background: var(--panel-2); }
+.tool-read {
+  margin-top: 10px; font-size: 12.6px; line-height: 1.65; color: var(--muted);
+  background: var(--soft-1); border-radius: 12px; padding: 10px 12px;
+}
+.tool-read b { color: var(--txt); }
+@media (max-width: 560px) { .tool { padding: 12px; } .tool-read { font-size: 12px; } }
+
+/* --- subject switcher in the top bar --- */
+.subj-switch { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.subj-pill {
+  font: inherit; font-size: 12px; font-weight: 750; padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--muted);
+  cursor: pointer; transition: .15s; white-space: nowrap;
+}
+.subj-pill:hover { color: var(--txt); }
+.subj-pill.on { color: #fff; border-color: transparent; background: var(--acc, var(--brand)); }
+/* on phones the switcher scrolls horizontally instead of vanishing — it is the
+   only way to reach the other four papers from a phone */
+@media (max-width: 760px) {
+  .subj-switch {
+    order: 4; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap;
+    padding: 2px 0 4px; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .subj-switch::-webkit-scrollbar { display: none; }
+  .subj-pill { font-size: 11.5px; padding: 6px 10px; }
+}
+
+/* --- example / model paragraph blocks used by English --- */
+.passage {
+  font-size: 14px; line-height: 1.85; color: var(--txt);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+}
+.passage p { margin: 0 0 10px; }
+.passage p:last-child { margin-bottom: 0; }
+.quote { border-left: 3px solid var(--acc, var(--brand)); padding-left: 12px; font-style: italic; color: var(--muted); }
+.marks { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--acc, var(--brand)); }
+
+/* --- model answer blocks for written science answers --- */
+.ma-steps { margin-top: 10px; display: grid; gap: 6px; }
+.ma-steps > div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.ma-steps b {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--soft-2); color: var(--txt); font-size: 11.5px;
+}
+.ma-alt, .ma-idea { margin-top: 12px; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+.ma-alt { background: color-mix(in srgb, var(--good) 8%, transparent); }
+.ma-idea { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.ma-alt b, .ma-idea b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3px; color: var(--txt); opacity: .8; }
