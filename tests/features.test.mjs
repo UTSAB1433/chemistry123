@@ -122,7 +122,7 @@ assert(questionOnScreen() === false, 'a detached/hidden question does not arm th
 console.log('\n--- 4. regression: page still boots ---');
 await import('../src/app.js');
 const navs = [...document.querySelectorAll('.navrow [data-nav]')];
-assert(navs.length === 6, 'six nav tabs');
+assert(navs.length === 7, 'seven nav tabs');
 navs.find((b) => b.dataset.nav === 'formulas').click();
 assert(document.body.textContent.includes('formula'), 'formula sheet renders');
 assert(document.querySelectorAll('.fcard').length === FORMULAS.length, 'every formula is on the sheet');

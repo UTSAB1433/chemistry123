@@ -28,8 +28,9 @@ export function subjectHub(s) {
         <p>${s.blurb}</p>
         <div class="row" style="margin-top:18px">
           <button class="btn primary big" data-p="sub-go" data-to="${s.id}-practice">Start practising</button>
-          ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-title="${esc(s.name)} · endless practice">Endless questions ∞</button>
-          <button class="btn big ghost" data-p="sub-paper" data-subject="${s.id}">ISC-style paper</button>` : ''}
+          ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-title="${esc(s.name)} · endless practice">Endless questions ∞</button>` : ''}
+          <button class="btn big" data-p="sub-go" data-to="${s.id}-path">🎯 Path to 100</button>
+          <button class="btn big ghost" data-p="sub-go" data-to="${s.id}-board">📝 Board paper</button>
           ${s.formulas.length ? `<button class="btn big" data-p="sub-go" data-to="${s.id}-formulas">Formula sheet</button>` : ''}
           ${(s.extraTabs || []).map((t) => `<button class="btn big ghost" data-p="sub-go" data-to="${t.to}">${esc(t.label)}</button>`).join('')}
         </div>
@@ -82,8 +83,9 @@ export function subjectPractice(s) {
     </div>
     <div class="row" style="margin:6px 0 22px">
       <button class="btn primary big" data-p="sub-adaptive" data-subject="${s.id}">⚡ Adaptive drill (all chapters)</button>
-      ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-count="12" data-title="${esc(s.name)} · endless practice">∞ Endless questions</button>
-      <button class="btn big" data-p="sub-paper" data-subject="${s.id}">📝 ISC-style paper</button>` : ''}
+      ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-count="12" data-title="${esc(s.name)} · endless practice">∞ Endless questions</button>` : ''}
+      <button class="btn big" data-p="sub-go" data-to="${s.id}-path">🎯 Path to 100</button>
+      <button class="btn big" data-p="sub-go" data-to="${s.id}-board">📝 Board paper</button>
       ${s.formulas.length ? `<button class="btn big" data-p="sub-go" data-to="${s.id}-formulas">Formula drills</button>` : ''}
       ${s.mistakes !== false ? `<button class="btn big ghost" data-p="sub-go" data-to="${s.id}-mistakes">Mistakes</button>` : ''}
       <span class="chip">${st.attempted}/${st.total} attempted · ${pct(st.accuracy)}% accuracy</span>

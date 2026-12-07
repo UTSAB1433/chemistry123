@@ -5,6 +5,7 @@ import qWriting, { qComprehension, qWritingFormats, qPrecis } from './q-writing.
 import qMacbeth, { qMacbeth3, qMacbeth4, qMacbeth5 } from './q-macbeth.js';
 import qPrism from './q-prism.js';
 import qRhapsody from './q-rhapsody.js';
+import { qComposition, qDirected, qGrammarSets, qComprehensionParts, qLitSectionA } from './q-isc-exam.js';
 
 const shape = (list, unit, subject) => list.map((q) => ({
   ...q,
@@ -23,7 +24,24 @@ const ENG1_DECKS = {
   'e1-precise': qPrecis,
 };
 
-export const ENG1_QUESTIONS = Object.entries(ENG1_DECKS).flatMap(([unit, list]) => shape(list, unit, 'eng1'));
+// blueprint-shaped items are appended to the unit they belong to, so the exam
+// engine finds a 20-mark composition and a 15-mark directed task where it looks
+// every item needs a one-line statement of what the examiner is testing, so the
+// card can show "the idea being tested" the same way Physics and Maths do
+const WITH_WHY = (q) => ({
+  ...q,
+  why: q.why || (q.e ? q.e.split('. ').slice(-1)[0] : 'The format earns marks as surely as the content does.'),
+});
+
+const ENG1_EXTRA = {
+  'e1-writing': [...qComposition, ...qDirected],
+  'e1-grammar': qGrammarSets,
+  'e1-comprehension': qComprehensionParts,
+};
+export const ENG1_QUESTIONS = [
+  ...Object.entries(ENG1_DECKS).flatMap(([unit, list]) => shape(list, unit, 'eng1')),
+  ...Object.entries(ENG1_EXTRA).flatMap(([unit, list]) => shape(list, unit, 'eng1').map(WITH_WHY)),
+];
 
 /* ---------------- Paper 2: Literature ---------------- */
 const ENG2_DECKS = {
@@ -42,7 +60,18 @@ const ENG2_DECKS = {
   'e2-rhapsody-5': qRhapsody.filter((q) => q.id.startsWith('e2r5')),
 };
 
-export const ENG2_QUESTIONS = Object.entries(ENG2_DECKS).flatMap(([unit, list]) => shape(list, unit, 'eng2'));
+export const ENG2_QUESTIONS = [
+  ...Object.entries(ENG2_DECKS).flatMap(([unit, list]) => shape(list, unit, 'eng2')),
+  // Section A items carry their own unit, so each one strengthens its own text
+  ...qLitSectionA.map((q) => ({
+    ...q,
+    subject: 'eng2',
+    type: q.type || 'mcq',
+    e: q.e || '',
+    why: q.why || 'Section A rewards knowing the text closely enough to finish a sentence about it — the plot detail and the reason for it.',
+    tag: (q.src || 'PAPER 2').toUpperCase(),
+  })),
+];
 
 export const ENG1_BANK = { questions: ENG1_QUESTIONS, formulas: [], units: ENG1_UNITS };
 export const ENG2_BANK = { questions: ENG2_QUESTIONS, formulas: [], units: ENG2_UNITS };

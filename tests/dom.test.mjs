@@ -28,7 +28,7 @@ function assert(cond, msg) { if (!cond) { errors.push('ASSERT: ' + msg); log('  
 
 log('\n--- boot ---');
 assert($('#view'), 'app rendered a view');
-assert($$('.navrow [data-nav]').length === 6, '6 nav buttons present');
+assert($$('.navrow [data-nav]').length === 7, 'seven nav buttons present (home, practise, Path to 100, Board Paper, Gauntlet, mistakes, formulas)');
 assert(document.body.textContent.includes('CHEM'), 'brand rendered');
 
 // go to practice
@@ -124,22 +124,21 @@ assert($('.fcard').classList.contains('open'), 'formula cards expand');
 
 // exam
 log('\n--- exam ---');
-$('[data-nav="exam"]').click();
-$('[data-exam="10"]').click();
-assert($('#enext'), 'exam question mounted');
-for (let i=0;i<10;i++){
-  const o = $$('#ezone .opt');
-  const n = $('#ezone #enum');
-  const t = $('#ezone #etxt');
+// the old practice "Mock paper" is now the real board paper with its own blueprint
+$('[data-nav="board"]').click();
+assert($('[data-board="half"]'), 'board paper setup mounted');
+$('[data-board="half"]').click();
+assert($('#board-next'), 'board paper question mounted');
+for (let i=0;i<40;i++){
+  const o = $$('#board-zone .opt');
+  const n = $('#board-in');
   if (o.length) o[0].click();
   else if (n){ n.value='1'; n.dispatchEvent(new window.Event('input')); }
-  else if (t){ t.value='an answer with some words in it'; t.dispatchEvent(new window.Event('input')); }
-  const b = $('#enext');
+  const b = $('#board-next');
   if (!b) break;
-  assert(!b.disabled, 'exam next enabled q'+i);
   b.click();
 }
-assert($('#view').textContent.includes('/ 10') || $('#view').textContent.includes('Mock paper'), 'exam result rendered');
+assert(/\d+ \/ \d+/.test($('#view').textContent), 'board paper result rendered with a mark out of the total');
 log('  result text: ' + ($('#view h1')?.textContent || '').trim());
 
 // home after everything
