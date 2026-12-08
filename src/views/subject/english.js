@@ -25,6 +25,7 @@ export const eng1Subject = {
   store: eng1,
   sheet: null,
   drills: false,
+  endless: true,
   blurb: `${ENG1_QUESTIONS.length} questions on grammar, comprehension, every writing format the paper can ask for, and precis — plus a library of ${STORY_IDEAS.length} story ideas you can read before the paper. Every written answer is marked on the ideas it contains, not on words it happens to share.`,
   extraTabs: [{ to: 'eng1-stories', label: `Story ideas (${STORY_IDEAS.length})` }, { to: 'eng1-mistakes', label: 'Mistakes' }],
 };
@@ -41,6 +42,7 @@ export const eng2Subject = {
   store: eng2,
   sheet: null,
   drills: false,
+  endless: true,
   blurb: `${ENG2_QUESTIONS.length} questions on Macbeth (Acts III–V), the five Prism stories and the five Rhapsody poems. Each answer is a model paragraph — claim, evidence, effect — with the quotations a marker expects, and a note on the idea the question is really testing.`,
   extraTabs: [{ to: 'eng2-mistakes', label: 'Mistakes' }],
 };

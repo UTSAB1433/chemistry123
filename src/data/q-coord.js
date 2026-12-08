@@ -87,7 +87,7 @@ export default [
   {
     id: 'crd-13', t: 'Naming', lvl: 2, type: 'text',
     q: 'Write the IUPAC names of (i) [Cr(H\u2082O)\u2084Cl\u2082]\u207a and (ii) K\u2083[Fe(CN)\u2086].',
-    a: '(i) Tetraaquadichloridochromium(III) ion: Cr oxidation state x + 0 + 2(\u22121) = +1 \u21d2 x = +3. (ii) Potassium hexacyanidoferrate(III): Fe x + 6(\u22121) = \u22123 \u21d2 x = +3, so potassium hexacyanoferrate(III).',
+    a: '(i) The ion is named tetraaquadichloridochromium(III). That is because the chromium oxidation state works out as x + 0 + 2(\u22121) = +1, giving x = +3. (ii) The salt is named potassium hexacyanidoferrate(III). That is because the iron oxidation state works out as x + 6(\u22121) = \u22123, giving x = +3.',
     keys: ['tetraaquadichlorido', 'chromium(III)', 'hexacyanidoferrate(III)', 'potassium'],
     e: 'Tetraaquadichloridochromium(III); potassium hexacyanidoferrate(III).',
     src: 'SPECIMEN 2021',

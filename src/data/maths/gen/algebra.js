@@ -3,6 +3,14 @@
 // endless drill always lands on a chapter the student is actually being taught.
 import { defineMath } from '../../../engine/gen.js';
 
+/* how a book prints a sum: 6 + (−3), never "6 + -3" */
+const sumOf = (nums) => nums.map((n, i) => {
+  if (i === 0) return String(n);
+  return n < 0 ? ` − ${Math.abs(n)}` : ` + ${n}`;
+}).join('');
+
+
+
 /* ---------------- Relations and Functions ---------------- */
 defineMath({
   id: 'g-rel-composite', unit: 'm-relations', marks: 2, kind: 'numeric', topic: 'Composite function value',
@@ -24,7 +32,8 @@ defineMath({
     const a = t.int(2, 5), b = t.int(-6, 6), y = t.int(-4, 5);
     const x = (y - b) / a;         // could be fractional
     const chosen = t.dec(x, 2);
-    const yb = a * chosen + b;
+    // round the input too: 3(−1.99) + 5 must print as −0.97, not −0.9699999999998
+    const yb = t.dec(a * chosen + b, 2);
     return {
       q: `Let f(x) = ${a}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}, defined on R. Find f⁻¹(${yb}).`,
       a: t.dec((yb - b) / a, 3), unit: '', tol: 0.001,
@@ -59,7 +68,7 @@ defineMath({
       ['The relation R = {(x, y) : x + y is even} on the integers is', 'an equivalence relation', ['only reflexive', 'only symmetric', 'not transitive'], 'x + x = 2x is even (reflexive); x + y even gives y + x even (symmetric); x + y and y + z even make x + z even (transitive).'],
     ];
     const [stem, right, wrongs, why] = t.pick(bank);
-    return { ...t.mcq(right, wrongs), q: stem, e: `${right}. ${why}`, why };
+    return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });
 
@@ -120,7 +129,7 @@ defineMath({
       ['The value of cos⁻¹(cos(7π/6)) is', '5π/6', ['7π/6', 'π/6', '−7π/6'], '7π/6 is outside [0, π]; cos(7π/6) = −√3/2 and cos⁻¹(−√3/2) = 5π/6.'],
     ];
     const [stem, right, wrongs, why] = t.pick(bank);
-    return { ...t.mcq(right, wrongs), q: stem, e: `${right}. ${why}`, why };
+    return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });
 
@@ -149,7 +158,7 @@ defineMath({
     return {
       q: `A = [[${a11}, ${a12}], [${a21}, ${a22}]] and B = [[${b11}, ${b12}], [${b21}, ${b22}]]. Find the element in the 2nd row, 1st column of AB.`,
       a: e21, unit: '', tol: 0.01,
-      e: `(AB)₂₁ = (row 2 of A)·(column 1 of B) = ${a21}×${b11} + ${a22}×${b21} = ${e21}.`,
+      e: `(AB)₂₁ = (row 2 of A)·(column 1 of B) = (${a21})(${b11}) + (${a22})(${b21}) = ${sumOf([a21 * b11, a22 * b21])} = ${e21}.`,
       why: 'Row times column, and the index tells you which: 2nd row of the LEFT matrix, 1st column of the RIGHT one.',
     };
   },
@@ -166,7 +175,7 @@ defineMath({
       ['If A is a non-singular symmetric matrix, then A⁻¹ is', 'symmetric', ['skew-symmetric', 'singular', 'not defined'], '(A⁻¹)ᵀ = (Aᵀ)⁻¹ = A⁻¹, so A⁻¹ is symmetric too.'],
     ];
     const [stem, right, wrongs, why] = t.pick(bank);
-    return { ...t.mcq(right, wrongs), q: stem, e: `${right}. ${why}`, why };
+    return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });
 
@@ -180,7 +189,7 @@ defineMath({
     return {
       q: `Evaluate the determinant |${a} ${b} ${c}; ${d} ${e} ${f}; ${g} ${h} ${i}| (rows separated by semicolons).`,
       a: det, unit: '', tol: 0.01,
-      e: `Expanding along the first row: ${a}(${e}×${i} − ${f}×${h}) − ${b}(${d}×${i} − ${f}×${g}) + ${c}(${d}×${h} − ${e}×${g}) = ${det}.`,
+      e: `Expanding along the first row: (${a})[(${e})(${i}) − (${f})(${h})] − (${b})[(${d})(${i}) − (${f})(${g})] + (${c})[(${d})(${h}) − (${e})(${g})] = ${det}.`,
       why: 'The signs along the first row are + − +. Dropping that middle minus sign is the most common mistake in this question.',
     };
   },
@@ -197,7 +206,7 @@ defineMath({
     return {
       q: `Find the area of the triangle with vertices (${x1}, ${y1}), (${x2}, ${y2}) and (${x3}, ${y3}).`,
       a: t.dec(area, 2), unit: 'sq units', tol: 0.01,
-      e: `Area = ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)| = ½|${x1}(${y2 - y3}) + ${x2}(${y3 - y1}) + ${x3}(${y1 - y2})| = ½|${det}| = ${t.dec(area, 2)}.`,
+      e: `Area = ½|x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)| = ½|(${x1})(${y2 - y3}) + (${x2})(${y3 - y1}) + (${x3})(${y1 - y2})| = ½|${sumOf([x1 * (y2 - y3), x2 * (y3 - y1), x3 * (y1 - y2)])}| = ½|${det}| = ${t.dec(area, 2)}.`,
       why: 'The area is always positive, so take the modulus. If the determinant comes out zero the three points are collinear.',
     };
   },
@@ -210,10 +219,11 @@ defineMath({
     const a = t.pick([1, 2, 3, 4]), b = t.pick([1, 2, 3, -1, -2]);
     const c = t.pick([1, 2, 3, -3, -1]), d = t.pick([2, 3, 4, -2, 5]);
     const det = a * d - b * c;
-    if (!det) return { q: `Solve ${a}x + ${b}y = ${a * x + b * y} and ${c}x + ${d}y = ${c * x + d * y} for x.`, a: x, unit: '', tol: 0.001, e: `The coefficient determinant is zero, so the equations are dependent — the system has infinitely many solutions, and x = ${x} with y = ${y} is one of them.`, why: 'D = 0 with proportional right-hand sides means dependent equations, not a unique solution.' };
+    // The new edit_file
+    if (!det) return null;      // D = 0: no unique solution, so not a one-answer question
     const e1 = a * x + b * y, e2 = c * x + d * y;
     return {
-      q: `Solve ${a}x + ${b}y = ${e1} and ${c}x + ${d}y = ${e2} for x.`,
+      q: `Solve ${a}x + (${b})y = ${e1} and ${c}x + (${d})y = ${e2} for x.`,
       a: x, unit: '', tol: 0.001,
       e: `D = (${a})(${d}) − (${b})(${c}) = ${det}, D_x = (${e1})(${d}) − (${b})(${e2}) = ${e1 * d - b * e2}. x = D_x/D = ${x}.`,
       why: 'Cramer’s rule replaces one column with the constants. Check by substituting back — it takes five seconds and catches every sign error.',
@@ -240,12 +250,12 @@ defineMath({
   id: 'g-cont-k', unit: 'm-continuity', marks: 3, kind: 'numeric', topic: 'Continuity: finding k',
   build: (rnd, t) => {
     const a = t.int(1, 4);
-    const k = 2 * a + 1;                  // f(x) = x² + 1 for x < a ; kx for x ≥ a → k = (a²+1)/a
+    // f(x) = x² + 1 for x < a and kx for x ≥ a: continuity needs a² + 1 = ka
     const kk = (a * a + 1) / a;
     return {
       q: `The function f(x) = x² + 1 for x < ${a} and f(x) = kx for x ≥ ${a} is continuous at x = ${a}. Find k.`,
       a: t.dec(kk, 4), unit: '', tol: 0.001,
-      e: `Left-hand limit = ${a}² + 1 = ${a * a + 1}; right-hand limit = ${a}k. For continuity they must be equal: k = ${a * a + 1}/${a} = ${t.dec(kk, 4)}. (k = ${k} would need a different constant term.)`,
+      e: `Left-hand limit = ${a}² + 1 = ${a * a + 1}. Right-hand limit = ${a === 1 ? '' : a}k. For continuity the two must agree, so k = ${a * a + 1}/${a} = ${t.dec(kk, 4)}.`,
       why: 'Continuity at a point means the left limit, the right limit and the value all agree — write all three, then equate.',
     };
   },
@@ -278,7 +288,7 @@ defineMath({
       ['The function f(x) = [x] (greatest integer) at x = 1 is', 'discontinuous', ['continuous', 'differentiable', 'constant'], 'The value jumps from 0 to 1 at x = 1.'],
     ];
     const [stem, right, wrongs, why] = t.pick(bank);
-    return { ...t.mcq(right, wrongs), q: stem, e: `${right}. ${why}`, why };
+    return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });
 
@@ -286,12 +296,17 @@ defineMath({
 defineMath({
   id: 'g-app-tangent', unit: 'm-appderiv', marks: 2, kind: 'numeric', topic: 'Slope of the tangent',
   build: (rnd, t) => {
-    const a = t.int(1, 3), b = t.int(-4, 4), x0 = t.int(-2, 3);
+    const a = t.int(1, 3), x0 = t.int(-2, 3);
+    // a non-zero linear term keeps the curve a genuine quadratic with a slope
+    // that depends on both coefficients
+    let b = t.int(-4, 4);
+    for (let i = 0; i < 6 && b === 0; i += 1) b = t.int(-4, 4);
+    if (b === 0) b = 2;
     const slope = 2 * a * x0 + b;
     return {
-      q: `Find the slope of the tangent to the curve y = ${a}x² ${b < 0 ? '−' : '+'} ${Math.abs(b)}x at x = ${x0}.`,
+      q: `Find the slope of the tangent to the curve y = ${t.poly([[a, 'x²'], [b, 'x']])} at x = ${x0}.`,
       a: slope, unit: '', tol: 0.01,
-      e: `dy/dx = ${2 * a}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}. At x = ${x0} the slope is ${2 * a}(${x0}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${slope}.`,
+      e: `dy/dx = ${t.poly([[2 * a, 'x'], [b, '']])}. At x = ${x0} the slope is ${2 * a}(${x0}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${slope}.`,
       why: 'The derivative IS the slope of the tangent. For the normal, take the negative reciprocal.',
     };
   },
@@ -340,6 +355,6 @@ defineMath({
       ['The function f(x) = e^x is', 'increasing everywhere', ['decreasing everywhere', 'increasing only for x > 0', 'constant'], 'f′(x) = e^x > 0 for every x.'],
     ];
     const [stem, right, wrongs, why] = t.pick(bank);
-    return { ...t.mcq(right, wrongs), q: stem, e: `${right}. ${why}`, why };
+    return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });

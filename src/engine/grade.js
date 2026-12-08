@@ -252,7 +252,13 @@ function parseNumber(raw) {
 export function checkNumeric(q, raw) {
   const val = parseNumber(raw);
   if (val === null) return { ok: false, partial: false, note: 'Could not read a number.' };
-  const target = q.a;
+  // a question printed in scientific form stores its value in `aNum`; without
+  // it every such question would compare against NaN and mark a correct answer
+  // wrong — which is exactly what used to happen
+  const target = typeof q.a === 'number' ? q.a : (Number.isFinite(q.aNum) ? q.aNum : Number(q.a));
+  if (!Number.isFinite(target)) {
+    return { ok: false, partial: false, note: 'This question has no numeric answer stored — it cannot be marked.' };
+  }
   const tol = Math.abs(target) * (q.tol ?? 0.05);
   const diff = Math.abs(val - target);
   const ok = diff <= Math.max(tol, 1e-12);

@@ -62,7 +62,7 @@ export const q3D = [
   {
     id: 'm3-02', t: 'Line equation', lvl: 2, type: 'text',
     q: 'Write the equation of the line through (1, 2, 3) with direction ratios 2, −1, 4.',
-    a: '(x − 1)/2 = (y − 2)/(−1) = (z − 3)/4, equivalently r = (i + 2j + 3k) + λ(2i − j + 4k).',
+    a: 'A line needs a point and a direction, so the symmetric form is (x − 1)/2 = (y − 2)/(−1) = (z − 3)/4. The same line written in vector form is r = (i + 2j + 3k) + λ(2i − j + 4k), and either form earns the marks if it is written cleanly.',
     steps: ['Use the symmetric form (x − x₁)/a = (y − y₁)/b = (z − z₁)/c.', 'Substitute the point and the direction ratios.', 'Or write the vector form r = a + λb.'],
     e: 'Either form is accepted; write one cleanly rather than both half-finished.',
     why: 'A line needs a point and a direction — those two facts are the two halves of the equation.',
@@ -70,7 +70,7 @@ export const q3D = [
   {
     id: 'm3-03', t: 'Plane', lvl: 2, type: 'text',
     q: 'Find the equation of the plane through (1, 1, 1) with normal 2i + 3j − k.',
-    a: '2(x − 1) + 3(y − 1) − (z − 1) = 0, which simplifies to 2x + 3y − z = 4.',
+    a: 'Use the condition that the normal is perpendicular to every vector in the plane, so 2(x − 1) + 3(y − 1) − (z − 1) = 0. Expanding and collecting the constants gives the simplified equation 2x + 3y − z = 4, which is the form the examiner expects.',
     steps: ['Use a·(r − r₀) = 0.', 'Substitute the normal and the point.', 'Expand to 2x + 3y − z = 4.'],
     e: 'Expand and simplify — the answer in the compact form is easier for the examiner to check.',
     why: 'A plane is defined by a normal and one point; the dot product with the normal being constant is the flatness condition.',
@@ -85,12 +85,12 @@ export const q3D = [
     src: 'M.L. Aggarwal · ISC',
   },
   {
-    id: 'm3-05', t: 'Angle', lvl: 3, type: 'text',
-    q: 'Find the angle between the line r = (i + j) + λ(2i − j + k) and the plane 2x + y − z = 4.',
-    a: 'b·n = 4 − 1 − 1 = 2, |b| = √6 and |n| = √6, so sin θ = 2/6 = 1/3 and θ = sin⁻¹(1/3) ≈ 19.5°.',
-    steps: ['Take the direction vector b and the normal n.', 'Compute b·n and both magnitudes.', 'The angle with the plane uses sin, so sin θ = |b·n|/(|b||n|).', 'Answer θ = sin⁻¹(1/3).'],
-    e: 'Using cos here gives the angle with the NORMAL, which is the complement of what was asked — the most common error in 3-D.',
-    why: 'A line’s angle with a plane is measured from the plane, and the direction–normal angle is its complement.',
+    id: 'm3-05', t: 'Angle', lvl: 3, type: 'numeric',
+    q: 'Find the angle between the line r = (i + j) + λ(2i − j + k) and the plane 2x + y − z = 4 (degrees, to 1 d.p.).',
+    a: 19.5, tol: 0.015, unit: '°',
+    steps: ['Take the direction vector b = 2i − j + k and the normal n = 2i + j − k.', 'b·n = 4 − 1 − 1 = 2, and |b| = |n| = √6.', 'The angle with the plane uses sin, so sin θ = |b·n|/(|b||n|) = 2/6 = 1/3.', 'θ = sin⁻¹(1/3) = 19.5°.'],
+    e: 'sin θ = |b·n|/(|b||n|) = 2/6, so θ = 19.5°. Using cos here gives the angle with the NORMAL, which is the complement.',
+    why: 'A line’s angle with a plane is measured from the plane, and the direction–normal angle is its complement — the most common error in 3-D.',
     src: 'ISC 2021',
   },
 ];

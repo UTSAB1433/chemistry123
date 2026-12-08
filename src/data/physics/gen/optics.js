@@ -24,7 +24,11 @@ definePhy({
   id: 'g-lens-power-combo', unit: 'p-optics', marks: 2, topic: 'Power of a combination of lenses',
   build: (rnd, t) => {
     const f1 = t.pick([10, 20, 25, 50]);
-    const f2 = t.pick([-10, -20, -50, -100]);
+    // equal and opposite focal lengths would give zero power (F = ∞), which is
+    // not a question, so re-roll rather than print a nonsense answer
+    let f2 = t.pick([-10, -20, -50, -100]);
+    for (let i = 0; i < 8 && f1 === -f2; i += 1) f2 = t.pick([-10, -20, -50, -100]);
+    if (f1 === -f2) f2 = -25;
     const P1 = 100 / f1;
     const P2 = 100 / f2;
     const P = P1 + P2;
@@ -32,7 +36,7 @@ definePhy({
     return {
       q: `A convex lens of focal length ${f1} cm is placed in contact with a concave lens of focal length ${Math.abs(f2)} cm. Find the power and focal length of the combination.`,
       a: t.dec(P, 3), unit: 'D', tol: 0.05,
-      e: `P₁ = 100/${f1} = ${t.dec(P1, 3)} D, P₂ = −100/${Math.abs(f2)} = ${t.dec(P2, 3)} D. P = P₁ + P₂ = ${t.dec(P, 3)} D, so F = 100/P = ${t.dec(F, 2)} cm — the combination is converging.`,
+      e: `P₁ = 100/${f1} = ${t.dec(P1, 3)} D, P₂ = −100/${Math.abs(f2)} = ${t.dec(P2, 3)} D. P = P₁ + P₂ = ${t.dec(P, 3)} D, so F = 100/P = ${t.dec(F, 2)} cm — the combination is ${P > 0 ? 'converging' : 'diverging'}.`,
       why: 'Power of a concave (diverging) lens is negative. In contact, powers simply add; that is why opticians write prescriptions in dioptres.',
     };
   },
@@ -86,14 +90,16 @@ definePhy({
 definePhy({
   id: 'g-lensmaker', unit: 'p-optics', marks: 3, topic: 'Lensmaker’s formula',
   build: (rnd, t) => {
-    const n = t.pick([1.5, 1.6]) ;
+    const n = t.pick([1.5, 1.6]);
     const R1 = t.pick([10, 20, 30]);
-    const R2 = t.pick([-15, -20, -40, 25]);
+    // a biconvex lens has its first surface convex (R₁ > 0) and its second
+    // surface concave towards the incoming light (R₂ < 0)
+    const R2 = t.pick([-15, -20, -40]);
     const f = 1 / ((n - 1) * (1 / R1 - 1 / R2));
     return {
       q: `A biconvex lens of material of refractive index ${n} has radii of curvature ${R1} cm and ${Math.abs(R2)} cm. Find its focal length using the lensmaker’s formula.`,
       a: t.dec(f, 2), unit: 'cm', tol: Math.abs(f) * 0.03,
-      e: `1/f = (n − 1)(1/R₁ − 1/R₂) = (${n} − 1)(1/${R1} − 1/${R2}) = ${t.sci(1 / f, 3)} cm⁻¹ ⇒ f = ${t.dec(f, 2)} cm.`,
+      e: `1/f = (n − 1)(1/R₁ − 1/R₂) = (${n} − 1)(1/${R1} − 1/(−${Math.abs(R2)})) = ${t.num(1 / f, 5)} cm⁻¹ ⇒ f = ${t.dec(f, 2)} cm.`,
       why: 'R₁ is positive for the first refracting surface (centre of curvature on the outgoing side); R₂ is negative for a biconvex lens. Wrong signs give a nonsense focal length.',
     };
   },
@@ -180,7 +186,7 @@ definePhy({
     return {
       q: `Light of wavelength ${Math.round(lam * 1e9)} nm falls on a single slit ${t.dec(a * 1e3, 2)} mm wide, and the diffraction pattern is observed on a screen ${D} m away. Find the width of the central maximum.`,
       a: t.dec(w * 1e3, 3), unit: 'mm', tol: Math.abs(w * 1e3) * 0.03,
-      e: `The first minimum is at sin θ = λ/a, so the half-width on the screen is y = λD/a = ${t.dec(lam * 1e9, 2)} × 10⁻⁹ × ${D}/${a} = ${t.sci(lam * D / a, 3)} m. Full width = 2y = ${t.dec(w * 1e3, 3)} mm.`,
+      e: `The first minimum is at sin θ = λ/a, so the half-width on the screen is y = λD/a = ${Math.round(lam * 1e9)}×10⁻⁹ × ${D}/${t.num(a, 6)} = ${t.sci((lam * D) / a, 3)} m. Full width = 2y = ${t.dec(w * 1e3, 3)} mm.`,
       why: 'The central maximum is TWICE as wide as the secondary maxima — the factor of 2 is the most commonly dropped mark.',
     };
   },
@@ -298,16 +304,17 @@ definePhy({
 definePhy({
   id: 'g-mass-defect', unit: 'p-nuclei', marks: 3, topic: 'Mass defect and binding energy',
   build: (rnd, t) => {
-    const A = t.pick([4, 7, 12, 16, 56]);
-    const Z = t.pick([2, 3, 6, 8, 26]);
+    // (Z, A, measured nuclear mass) of real nuclides — a nucleus must be a
+    // real one, otherwise the mass defect comes out negative and the binding
+    // energy is nonsense
+    const [Z, A, M] = t.pick([[2, 4, 4.0015], [3, 7, 7.0144], [6, 12, 11.9967], [8, 16, 15.9949], [26, 56, 55.9206]]);
     const mp = 1.007276, mn = 1.008665;
-    const M = t.pick([4.0015, 7.0144, 11.9967, 15.9949, 55.9206]);
     const defect = Z * mp + (A - Z) * mn - M;
     const BE = defect * 931.5;
     return {
       q: `A nucleus has mass number ${A} and atomic number ${Z}, with nuclear mass ${M} u. Given m_p = ${mp} u and m_n = ${mn} u, calculate the mass defect and the binding energy.`,
-      a: t.dec(BE, 2), unit: 'MeV', tol: Math.abs(BE) * 0.03,
-      e: `Δm = Zm_p + (A − Z)m_n − M = ${Z} × ${mp} + ${A - Z} × ${mn} − ${M} = ${t.dec(defect, 5)} u. BE = Δm × 931.5 = ${t.dec(BE, 2)} MeV (≈ ${t.dec(BE / A, 2)} MeV per nucleon).`,
+      a: t.dec(BE, 1), unit: 'MeV', tol: Math.abs(BE) * 0.03,
+      e: `Δm = Zm_p + (A − Z)m_n − M = ${Z} × ${mp} + ${A - Z} × ${mn} − ${M} = ${t.dec(defect, 4)} u. BE = Δm × 931.5 = ${t.dec(BE, 1)} MeV (≈ ${t.dec(BE / A, 2)} MeV per nucleon).`,
       why: 'Binding energy per nucleon peaks near iron-56 at about 8.8 MeV — that is why both fusion of light nuclei and fission of heavy ones release energy.',
     };
   },
@@ -339,8 +346,8 @@ definePhy({
     const tau = 1 / lam;
     return {
       q: `The half-life of a radioactive element is ${T} ${unitName}. Calculate its decay constant and mean life.`,
-      a: () => t.sci(lam, 3), unit: unitName + '⁻¹', tol: Math.abs(lam) * 0.03,
-      e: `λ = 0.693/T = 0.693/${T} = ${t.sci(lam, 3)} ${unitName}⁻¹. Mean life τ = 1/λ = ${t.dec(tau, 3)} ${unitName}.`,
+      a: t.dec(lam, 5), unit: `${unitName}⁻¹`, tol: Math.abs(lam) * 0.03,
+      e: `λ = 0.693/T = 0.693/${T} = ${t.dec(lam, 5)} ${unitName}⁻¹. Mean life τ = 1/λ = ${t.num(tau, 3)} ${unitName} (about 1.44 half-lives).`,
       why: 'The mean life is about 1.44 half-lives — activity falls to 1/e of its initial value in one mean life, not one half-life.',
     };
   },
@@ -485,8 +492,8 @@ definePhy({
     const U = -M * B * Math.cos((th * Math.PI) / 180);
     return {
       q: `A bar magnet of magnetic moment ${M} A m² is held in a uniform field of ${B} T at ${th}° to the field. Find the torque on it and its potential energy in that position.`,
-      a: t.dec(tau, 4), unit: 'N m', tol: Math.abs(tau) * 0.03,
-      e: `τ = MB sin θ = ${M} × ${B} × sin ${th}° = ${t.dec(tau, 4)} N m. U = −MB cos θ = ${t.dec(U, 4)} J.`,
+      a: t.dec(tau, 3), unit: 'N m', tol: Math.abs(tau) * 0.03,
+      e: `τ = MB sin θ = ${M} × ${B} × sin ${th}° = ${t.num(tau, 3)} N m. U = −MB cos θ = ${t.num(U, 3)} J.`,
       why: 'Zero potential energy is taken when M is perpendicular to B here; the minimum (−MB) is when they are aligned, which is the stable position.',
     };
   },

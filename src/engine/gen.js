@@ -24,6 +24,27 @@ export function makeRng(seed = Date.now()) {
   };
 }
 
+/**
+ * Read back a printed scientific value: "2.5 × 10¹⁰" → 2.5e10.
+ * The generator prints in scientific form when a number is too large or too
+ * small to type, and the marker still needs the value to compare against.
+ */
+export function sciToNumber(text) {
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  // "10¹⁰" must be read as 10^10 BEFORE the superscripts are turned into digits,
+  // otherwise "2.5 × 10¹⁰" collapses into the nonsense "2.5*1010"
+  const s = String(text ?? '')
+    .replace(/\s*[\u00d7x]\s*10\s*([\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b]+)/g,
+      (whole, exp) => `*10^${[...exp].map((d) => (d === '\u207b' ? '-' : SUP.indexOf(d))).join('')}`)
+    .replace(/\u00d7/g, '*')
+    .replace(/\s+/g, '');
+  const m = s.match(/^([-+]?\d*\.?\d+)(?:\*10\^(-?\d+))?$/);
+  if (!m) return NaN;
+  const mant = Number(m[1]);
+  const exp = m[2] ? Number(m[2]) : 0;
+  return Number.isFinite(mant) ? mant * 10 ** exp : NaN;
+}
+
 const SLUG = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 /** helpers handed to every build() so the generators stay short and safe */
@@ -46,6 +67,45 @@ export function tools(rnd) {
     }
     return a;
   };
+  /**
+   * A number as a human writes it: no float noise (3.9999999998 → 4), no
+   * "-0", and an optional fixed number of decimals.
+   */
+  const num = (v, dp) => {
+    if (!Number.isFinite(v)) return '0';
+    const r = dp == null ? Math.round(v * 1e6) / 1e6 : Number(v.toFixed(dp));
+    return String(Object.is(r, -0) ? 0 : r);
+  };
+  /** A coefficient that may be ±1, used in front of a symbol: 1x → x, -1x → −x */
+  const coef = (n) => (n === 1 ? '' : n === -1 ? '\u2212' : String(n));
+  /**
+   * A polynomial from [coefficient, 'x²'] pairs, written the way a textbook does:
+   * 2x² + 3x − 4 — zero terms disappear and the sign is never doubled.
+   */
+  const poly = (terms) => {
+    let out = '';
+    for (const [c, sym] of terms) {
+      if (!c) continue;
+      const sign = c < 0 ? '\u2212' : '+';
+      const body = `${Math.abs(c) === 1 && sym ? '' : Math.abs(c)}${sym || ''}`;
+      out += out ? ` ${sign} ${body}` : (c < 0 ? `\u2212${body}` : body);
+    }
+    return out || '0';
+  };
+  /**
+   * A 3-D vector in i, j, k form, skipping zero components and never writing
+   * "1i" or "-1j". (-2, 0, 3) → −2i + 3k ; (0, -1, 0) → −j
+   */
+  const vec3 = (u) => {
+    let out = '';
+    ['i', 'j', 'k'].forEach((s, i) => {
+      const c = u[i];
+      if (!c) return;
+      const body = `${Math.abs(c) === 1 ? '' : Math.abs(c)}${s}`;
+      out += out ? ` ${c < 0 ? '\u2212' : '+'} ${body}` : (c < 0 ? `\u2212${body}` : body);
+    });
+    return out || '0';
+  };
   /** build a 4-option MCQ from a correct value and three distractors */
   const mcq = (correct, wrongs, fmt = (x) => String(x)) => {
     const opts = [correct, ...wrongs].map(fmt);
@@ -55,11 +115,12 @@ export function tools(rnd) {
     const list = shuffle(uniq);
     return { o: list, c: list.indexOf(correctText) };
   };
-  return { int, pick, dec, sup, sci, shuffle, mcq, rnd };
+  return { int, pick, dec, sup, sci, shuffle, mcq, num, coef, poly, vec3, rnd };
 }
 
 export const PHYS_DEFS = [];
 export const MATH_DEFS = [];
+export const ENG_DEFS = [];
 
 function register(list, def) {
   if (!def.id || !def.unit || typeof def.build !== 'function') {
@@ -72,8 +133,16 @@ function register(list, def) {
 
 export const definePhy = (def) => register(PHYS_DEFS, { subject: 'phy', marks: 2, kind: 'numeric', ...def });
 export const defineMath = (def) => register(MATH_DEFS, { subject: 'math', marks: 2, kind: 'numeric', ...def });
+/** English is marked on ideas, so its questions are MCQ (exact) or text (model answer) */
+export const defineEng = (def) => register(ENG_DEFS, {
+  // a unit id already says which paper it belongs to: e1-* is Language, e2-* is Literature
+  subject: String(def.unit || '').startsWith('e2') ? 'eng2' : 'eng1',
+  marks: 2,
+  kind: 'text',
+  ...def,
+});
 
-export const ALL_DEFS = () => [...PHYS_DEFS, ...MATH_DEFS];
+export const ALL_DEFS = () => [...PHYS_DEFS, ...MATH_DEFS, ...ENG_DEFS];
 export const defsFor = (subject, unit) => ALL_DEFS().filter((d) => d.subject === subject && (!unit || d.unit === unit));
 export const defById = (id) => ALL_DEFS().find((d) => d.id === id) || null;
 
@@ -96,6 +165,20 @@ export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), ex
     return null;
   }
   if (!out || !out.q) return null;
+  // A generator that produces a non-finite or undefined answer has hit a
+  // degenerate case (parallel lines, equal powers, a zero denominator). Such a
+  // question can never be marked, so it is thrown away and re-drawn instead of
+  // being shown with "Infinity" printed in the working.
+  if (out.a !== undefined && typeof out.a !== 'function') {
+    const probe = Number(out.a);
+    if (typeof out.a === 'number' && !Number.isFinite(out.a)) return null;
+    if (out.a === null || out.a === '') return null;
+    if (typeof out.a === 'number' && probe === 0 && def.nonZero) return null;
+  }
+  if (def.kind === 'mcq' && (!Array.isArray(out.o) || out.o.length < 2 || !(out.c >= 0) || out.c >= out.o.length)) return null;
+  // A stray "NaN", "undefined" or "Infinity" in the wording is always a
+  // generator bug; the student must never see it.
+  if (/\bNaN\b|\bundefined\b|\bInfinity\b|\bnull\b/.test(String(out.q))) return null;
   const q = {
     id: `gen:${SLUG(def.unit)}:${SLUG(def.topic || def.id)}`,
     genId: def.id,
@@ -122,6 +205,8 @@ export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), ex
   } else if (def.kind === 'text') {
     q.a = out.a;
     q.steps = out.steps || [];
+    // curated synonyms: the marker accepts these outright
+    if (out.accept) q.accept = out.accept;
   } else {
     // a generator may hand back a lazy value so it can print in scientific form
     const raw = typeof out.a === 'function' ? out.a() : out.a;
@@ -135,7 +220,15 @@ export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), ex
       q.steps = out.steps || [];
       q.type = 'numeric';
       q.sciAnswer = true;
-      q.tol = out.tol != null ? Math.abs(out.tol) : Math.max(Math.abs(numeric) * 0.02, 1e-9);
+      // the value behind the printed form, so the marker has something to compare
+      const value = sciToNumber(q.a);
+      if (!Number.isFinite(value)) return null;
+      q.aNum = value;
+      // ...and the tolerance is a FRACTION of it, exactly as for every other
+      // numeric question (checkNumeric multiplies by the answer)
+      const sAbs = out.tol != null ? Math.abs(out.tol) : Math.abs(value) * 0.02;
+      const sFrac = value ? sAbs / Math.abs(value) : 0.02;
+      q.tol = Math.min(0.08, Math.max(0.002, Number.isFinite(sFrac) ? sFrac : 0.02));
       return q;
     }
     q.a = numeric;
