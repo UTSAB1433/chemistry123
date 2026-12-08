@@ -175,3 +175,127 @@ for (const f of STORY_FRAMES) {
     },
   });
 }
+
+/* ======================================================================
+ * DEEPER: each story examined on its OWN detail
+ * Every story shared one pool of questions and one model paragraph, which is
+ * why four of the five chapter cards could only produce four to nine
+ * questions. Each story now has its own moments, quotations and arguments, so
+ * practising a chapter asks about that text and no other.
+ * ==================================================================== */
+const STORY_DETAIL = {
+  'e2-prism-1': {
+    name: 'The Guest (Atithi)', author: 'Tagore',
+    moments: [
+      ['Tarapada announcing that he will stay', 'the household’s helplessness: hospitality has already begun, so refusing him would be a kind of rudeness'],
+      ['the narrator arranging the guard at the door', 'the moment affection turns into custody — the family’s care and their confinement are the same act'],
+      ['the final ambiguity of Tarapada’s escape', 'the story’s refusal to say whether he was freed or lost, which is its argument about freedom'],
+      ['the meals and the small gifts', 'how warmth is expressed through objects, and how those objects become obligations'],
+    ],
+    argument: 'Tagore’s subject is the ethics of hospitality: a guest who will not leave becomes a captive of the family’s own kindness, and neither side can name the moment it happened.',
+    quotes: [
+      'the boy’s cheerful assumption that he has been invited',
+      'the narrator’s irritation turning into reluctance to let him go',
+    ],
+  },
+  'e2-prism-2': {
+    name: 'The Cookie Lady', author: 'Philip K. Dick',
+    moments: [
+      ['Bubber’s first visit and the plate of cookies', 'the apparent ordinariness that the story will turn into horror'],
+      ['the payment Bubber receives', 'the transaction that makes him a supply rather than a guest'],
+      ['the description of Mrs Drew growing younger', 'the physical cost, paid by someone who is thanked for paying it'],
+      ['the ending, where Bubber returns anyway', 'compulsion: he knows the cost and comes back, which is what makes it a horror story rather than a fairy tale'],
+      ["Bubber's mother letting him go each afternoon", "the ordinary permission that makes the visits possible, and the adults' failure to ask what they cost"],
+      ['the house described from the outside', 'cosiness used to cover the transaction happening inside it'],
+    ],
+    argument: 'Dick writes about dependency and the price of youth: Mrs Drew’s vitality is drawn from Bubber, and the ordinary courtesy of the visits is what makes the extraction invisible.',
+    quotes: [
+      'the physical description of appetite at the door',
+      'the detail of what Bubber is paid with',
+    ],
+  },
+  'e2-prism-3': {
+    name: 'There Will Come Soft Rains', author: 'Bradbury',
+    moments: [
+      ['the house announcing the time to an empty room', 'the routine continuing without the people it was built for'],
+      ['the shadow burned onto the wall', 'the only trace of the family, and the story’s quietest piece of evidence'],
+      ['the poem read aloud to nobody', 'nature’s indifference stated in someone else’s words'],
+      ['the fire and the house’s death', 'technology failing in the same way the people already had'],
+      ['the dog entering the house', "the one living thing left, and its death, which tells us the family's fate"],
+      ['the automatic cleaning and the fire', 'machinery carrying on with its duties while everything it served has gone'],
+    ],
+    argument: 'Bradbury’s subject is technology without people: the house performs every duty perfectly and means nothing, and nature carries on with no interest in whether we do.',
+    quotes: [
+      'the time announced to an empty kitchen',
+      'the shadow on the wall',
+    ],
+  },
+  'e2-prism-4': {
+    name: 'Indigo', author: 'Louis Fischer',
+    moments: [
+      ['Gandhi arriving alone in Champaran', 'the method: evidence first, confrontation later'],
+      ['the tinkathia arrangement explained', 'the legal machinery that made the exploitation look like a contract'],
+      ['Gandhi courting arrest at the courthouse', 'civil disobedience as an argument addressed to the law itself'],
+      ['the villagers opening their own schools', 'the real victory — self-reliance, which cannot be withdrawn by an order'],
+      ["the peasants' fear of the planters", 'the intimidation that the law is supposed to prevent and instead enables'],
+      ['the negotiations over the tinkathia refunds', 'how a settlement is reached without either side admitting what it was'],
+    ],
+    argument: 'Fischer argues that Champaran’s importance was not the indigo settlement but the demonstration that ordinary people could act for themselves.',
+    quotes: [
+      'the moment Gandhi refuses to leave the district',
+      'the detail of the schools and the clinics the peasants ran',
+    ],
+  },
+  'e2-prism-5': {
+    name: 'The Medicine Bag', author: 'Sneve',
+    moments: [
+      ['Martin’s first sight of his grandfather at the bus stop', 'shame, stated plainly, before the story asks us to judge it'],
+      ['the iron piece and the bag’s contents', 'the inheritance as a set of objects with rules attached'],
+      ['the grandfather’s death', 'the moment the bag stops being an embarrassment and becomes the only thing left'],
+      ['Martin wearing the bag at the end', 'acceptance as an action rather than a feeling'],
+      ["Martin's friends seeing the grandfather", 'the social pressure that makes the inheritance costly to accept'],
+      ["the grandfather's storytelling in the yard", 'the oral tradition that the bag is meant to keep alive'],
+    ],
+    argument: 'Sneve writes about inheritance as a role you take on: the bag is worthless until Martin agrees to carry what it stands for.',
+    quotes: [
+      'the description of the grandfather’s appearance at the depot',
+      'what the bag contains and what Martin is told to do with it',
+    ],
+  },
+};
+
+// one template per story per task, and the moment is named in the question so
+// two draws on the same task still ask about different parts of the text
+const DETAIL_TASKS = [
+  { id: 'moment', q: (d, m) => `Examine the moment in ${d.name} when ${m}`, focus: (d, m, meaning) => meaning },
+  { id: 'quote', q: (d, m) => `Show what the writer does with the moment in ${d.name} when ${m}`,
+    focus: (d, m, meaning) => `Quote three or four words from this moment and comment on one of them. ${meaning}` },
+  { id: 'argument', q: (d, m) => `What does the moment in ${d.name} when ${m} contribute to the story’s argument`,
+    focus: (d) => d.argument },
+  { id: 'turn', q: (d, m) => `Why is the moment in ${d.name} when ${m} a turning point`,
+    focus: (d, m, meaning) => meaning },
+  { id: 'reader', q: (d, m) => `What effect does the moment in ${d.name} when ${m} have on the reader`,
+    focus: (d, m, meaning) => `${meaning} Say which feeling the writer is producing and how the language produces it.` },
+  { id: 'ending', q: (d, m) => `How does the moment in ${d.name} when ${m} prepare for the story’s ending`,
+    focus: (d, m, meaning) => `${meaning} Then connect it to the last page.` },
+];
+
+for (const [unit, d] of Object.entries(STORY_DETAIL)) {
+  for (const task of DETAIL_TASKS) {
+    defineEng({
+      id: `${unit}-${task.id}`, unit, marks: 4, kind: 'text', lvl: 3, topic: `${d.name}: ${task.id} question`,
+      build: (rnd, t) => {
+        const [moment, meaning] = t.pick(d.moments);
+        const body = task.q(d, moment).replace(/\?+$/, '');
+        return {
+          q: `${body}?`,
+          a: `${d.argument} ${task.focus(d, moment, meaning)}. Anchor the answer in this moment — ${moment} — and comment on the exact words the writer uses rather than paraphrasing them.`,
+          steps: ['Answer directly in the first sentence.', `Use the moment: ${moment}.`, `Say what it means: ${meaning}.`, 'Close on the story’s argument.'],
+          why: 'A story answer earns its marks from one specific moment plus a comment on the language; a plot summary earns nothing.',
+          e: `${d.argument} Anchor it in ${moment}.`,
+          accept: [d.argument.split(' ').slice(0, 4).join(' ')],
+        };
+      },
+    });
+  }
+}

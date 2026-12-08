@@ -171,3 +171,111 @@ for (const f of POEM_FRAMES) {
     },
   });
 }
+
+/* ======================================================================
+ * DEEPER: each poem on its OWN lines
+ * The per-poem chapters could only produce four to nine questions because the
+ * frame templates all drew on the shared poem pool. These use each poem's own
+ * quotations and concerns, so the chapter asks about that poem alone.
+ * ==================================================================== */
+const POEM_DETAIL = {
+  'e2-rhapsody-1': {
+    name: 'Telephone Conversation', poet: 'Soyinka',
+    concern: 'the landlady’s coded racism and the speaker’s ironic self-awareness',
+    turns: [
+      ['the speaker announcing that he is African', 'the decision to name himself before he is named, and what that costs him'],
+      ['the question about how dark he is', 'the reduction of a person to a colour chart, made absurd by the landlady’s vocabulary'],
+      ['the speaker’s elaborate sarcasm', 'irony as the only weapon available to someone who needs the flat'],
+      ['the final “recognition”', 'hospitality granted on a condition, which is not recognition at all'],
+      ["the speaker repeating the landlady's words back to her", 'mock-deference used as a mirror, so her language is shown rather than described'],
+      ['the red booth and the public telephone', 'the humiliation happening in a public place, which sharpens it'],
+    ],
+  },
+  'e2-rhapsody-2': {
+    name: 'Tithonus', poet: 'Tennyson',
+    concern: 'immortality without youth and the longing for death',
+    turns: [
+      ['the opening about the woods decaying', 'human decay measured against a speaker who cannot decay'],
+      ['the description of Aurora at dawn', 'the beloved who is renewed every morning while he is not'],
+      ['“immortal age beside immortal youth”', 'the paradox at the centre: he cannot change and she cannot stop'],
+      ['the plea to be released', 'the poem arguing against its own premise, and against the wish that began it'],
+      ['Tithonus watching the dawn come again', 'the renewal that is a gift to her and a sentence to him'],
+      ['the memory of being chosen', 'the origin of the bargain, recalled by someone who now regrets asking'],
+      ['the contrast with ordinary men who die', 'envy of mortality, which reverses the usual complaint about death'],
+    ],
+  },
+  'e2-rhapsody-3': {
+    name: 'the prescribed music poem', poet: 'as prescribed',
+    concern: 'the movement from sound to memory and the tone of the closing lines',
+    turns: [
+      ['the opening address to the music', 'the tone chosen at once — reverence, longing or grief'],
+      ['the passage where sound becomes an image', 'the shift from hearing to seeing, which is where the argument lies'],
+      ['the reference to the dead composer', 'memory as the thing the music actually carries'],
+      ['the closing line', 'what the poet finally claims the music has done'],
+      ['the moment the music is called immortal', 'the claim the whole poem rests on'],
+      ['the description of the audience listening', 'the shared experience that the poem is really about'],
+      ['the line about the instrument being dead', 'the claim that art outlives the artist, which is the poem’s subject'],
+      ['the shift from the concert hall to the listener’s mind', 'the move inward that the poem depends on'],
+    ],
+  },
+  'e2-rhapsody-4': {
+    name: 'Small Towns and the River', poet: 'Mamang Dai',
+    concern: 'loss, rootedness and the river that outlasts the town',
+    turns: [
+      ['the claim that the river has a soul', 'place itself treated as alive, and therefore as a witness'],
+      ['the description of the small town', 'intimacy between the place and the speaker’s memory'],
+      ['the plain account of the dead', 'loss stated rather than performed, which is why it lands'],
+      ['the image of death as a quiet wave', 'gentleness and irreversibility in the same figure'],
+      ['the statement that the river has no beginning and no end', "permanence set against the town's fragility"],
+      ['the memory of a childhood by the water', 'personal memory used as evidence for a general claim'],
+      ['the line about the dead lying quietly', 'grief held at a distance, which makes it harder to dismiss'],
+    ],
+  },
+  'e2-rhapsody-5': {
+    name: 'Death be not proud', poet: 'Donne',
+    concern: 'the argument that death is powerless and the sonnet’s structure',
+    turns: [
+      ['the opening address to Death', 'speaking to death familiarly, which strips it of authority before any argument is made'],
+      ['the claim that death is a slave', 'the reversal that turns the feared into the servant'],
+      ['the comparison with sleep and rest', 'death redefined as a passage rather than an end'],
+      ['“Death, thou shalt die”', 'the paradox that completes the argument and depends on everything before it'],
+      ['the taunt that death is not mighty', 'the argument begun before any proof is offered'],
+      ['the comparison of death with rest and sleep', 'substitution of a gentler image for the feared one'],
+      ['the claim that death lives in poison, war and sickness', "death as a dependent, which is the poem's central reversal"],
+      ['the address to Death as a person', 'apostrophe: the poem argues with a thing as if it could hear'],
+      ['the closing paradox', 'the poem ending on a claim that only makes sense if everything before it is true'],
+    ],
+  },
+};
+
+const POEM_TASKS = [
+  { id: 'turn', q: (d, m) => `Examine the moment in ${d.name} when ${m}`, focus: (d, m, meaning) => meaning },
+  { id: 'argument', q: (d, m) => `What does the moment in ${d.name} when ${m} show about ${d.concern}`,
+    focus: (d, m, meaning) => meaning },
+  { id: 'structure', q: (d, m) => `How does the moment in ${d.name} when ${m} move the poem forward`,
+    focus: (d, m, meaning) => meaning },
+  { id: 'language', q: (d, m) => `Analyse the language of the moment in ${d.name} when ${m}`,
+    focus: (d, m, meaning) => `Quote two short phrases and comment on one exact word in each. ${meaning}` },
+  { id: 'ending', q: (d, m) => `How does the moment in ${d.name} when ${m} prepare for the poem’s ending`,
+    focus: (d, m, meaning) => `${meaning} Then connect it to the last line.` },
+];
+
+for (const [unit, d] of Object.entries(POEM_DETAIL)) {
+  for (const task of POEM_TASKS) {
+    defineEng({
+      id: `${unit}-${task.id}`, unit, marks: 5, kind: 'text', lvl: 4, topic: `${d.name}: ${task.id} question`,
+      build: (rnd, t) => {
+        const [turn, meaning] = t.pick(d.turns);
+        const body = task.q(d, turn).replace(/\?+$/, '');
+        return {
+          q: `${body}? Quote two short phrases.`,
+          a: `In ${d.name} the concern is ${d.concern}. ${task.focus(d, turn, meaning)} Quote two short phrases and comment on one exact word in each — its sound, its image, or the way it contradicts what the poem says elsewhere. Close on what the poem finally argues.`,
+          steps: ['State the poem’s position in one sentence.', `Anchor it in: ${turn}.`, `Say what it does: ${meaning}.`, 'Close on the poem’s final claim.'],
+          why: 'Two quotations with a comment on the language beat four quotations with none — that is where the marks are.',
+          e: `${d.concern}; anchor in ${turn}.`,
+          accept: [d.concern.split(' ')[0]],
+        };
+      },
+    });
+  }
+}

@@ -34,6 +34,7 @@ await import('../src/data/english/gen/index.js');
 const { defsFor, drawQuestion, ALL_DEFS } = await import('../src/engine/gen.js');
 const { grade } = await import('../src/engine/grade.js');
 const { gradeScience } = await import('../src/engine/scitext.js');
+const { checkNumeric } = await import('../src/engine/grade.js');
 const { ENG1_UNITS, ENG2_UNITS } = await import('../src/data/english/units.js');
 
 log('\n--- the generators exist and cover both papers ---');
@@ -62,7 +63,7 @@ log('\n--- the generators exist and cover both papers ---');
 
 log('\n--- every generated question can be answered and marked ---');
 {
-  let mcq = 0; let text = 0; let wrongIndex = 0; let unmarkable = 0;
+  let mcq = 0; let text = 0; let numeric = 0; let wrongIndex = 0; let unmarkable = 0;
   for (const d of [...defsFor('eng1'), ...defsFor('eng2')]) {
     for (let i = 0; i < 40; i += 1) {
       const q = drawQuestion(d);
@@ -74,6 +75,11 @@ log('\n--- every generated question can be answered and marked ---');
         // marking a different option must be wrong unless the text is identical
         const other = q.c === 0 ? 1 : 0;
         if (q.o[other] !== q.o[q.c] && grade(q, other).ok) unmarkable += 1;
+      } else if (q.type === 'numeric') {
+        numeric += 1;
+        // a number is marked as a number: gradeScience reads prose, so feeding it
+        // a bare value proves nothing about whether the question can be marked
+        if (!checkNumeric(q, q.aText ?? q.a).ok) unmarkable += 1;
       } else {
         text += 1;
         // the model answer must earn the mark — otherwise no student answer could
@@ -83,6 +89,7 @@ log('\n--- every generated question can be answered and marked ---');
   }
   A(mcq > 500, `${mcq} generated options questions, all with a valid answer index`);
   A(text > 200, `${text} generated written questions, each with a model answer`);
+  A(numeric > 0, `${numeric} generated numeric questions, each marked by value`);
   A(wrongIndex === 0, 'no generated MCQ points outside its options');
   A(unmarkable === 0, `every generated English question is markable by the app (${unmarkable} were not)`);
 }

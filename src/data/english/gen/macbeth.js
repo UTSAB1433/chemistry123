@@ -214,3 +214,58 @@ for (const f of FRAMES) {
     },
   });
 }
+
+/* ======================================================================
+ * DEEPER: Acts IV and V on their own material
+ * The frame templates all pointed at Act III's moment list, so Acts IV and V
+ * could only produce eight and twenty-one questions. Each act now has its own
+ * scenes, and the frames draw from the act they belong to.
+ * ==================================================================== */
+const ACT_MOMENTS = {
+  'e2-macbeth-4': [
+    ['Macbeth’s second visit to the witches', 'the apparitions that tell the truth in a form designed to be misread'],
+    ['the armed head warning of Macduff', 'a warning Macbeth chooses to act on by killing rather than by thinking'],
+    ['the murder of Lady Macduff and her son', 'the slaughter of the innocent, staged in ordinary domestic talk so the horror is domestic'],
+    ['Malcolm testing Macduff in England', 'kingship examined as a set of qualities, and loyalty tested before it is trusted'],
+    ['Macduff’s grief turning to resolve', 'sorrow converted into action, which is the opposite of Macbeth’s conversion of ambition into paralysis'],
+  ],
+  'e2-macbeth-5': [
+    ['Lady Macbeth’s sleepwalking', 'guilt surfacing when the will is asleep, and the failure of washing'],
+    ['the “tomorrow and tomorrow” speech', 'meaning collapsing after the death he has no feeling left for'],
+    ['Birnam Wood moving', 'the prophecy fulfilled by camouflage, so the literal truth is a trap'],
+    ['the death of young Siward', 'a soldier dying with his name intact, set against Macbeth’s isolation'],
+    ['Macbeth’s death and Malcolm’s coronation', 'order restored, and the question of whether anything but the ruler has changed'],
+  ],
+};
+
+const ACT_FRAMES = [
+  { id: 'significance', q: (m) => `Explain the dramatic significance of ${m}` },
+  { id: 'effect', q: (m) => `What is the effect on the audience of ${m}` },
+  { id: 'language', q: (m) => `Analyse the language Shakespeare uses in ${m}` },
+  { id: 'theme', q: (m) => `How does ${m} develop the play’s central themes` },
+  { id: 'character', q: (m) => `What does ${m} reveal about the character involved` },
+  { id: 'compare', q: (m) => `Compare ${m} with an earlier moment in the play` },
+  { id: 'structure', q: (m) => `How does ${m} work as part of the act’s structure` },
+  { id: 'audience', q: (m) => `How does Shakespeare make ${m} convincing on stage` },
+];
+
+for (const [unit, moments] of Object.entries(ACT_MOMENTS)) {
+  const act = unit.endsWith('4') ? 'Act IV' : 'Act V';
+  for (const f of ACT_FRAMES) {
+    defineEng({
+      id: `${unit}-${f.id}`, unit, marks: 5, kind: 'text', lvl: 3, topic: `${act}: ${f.id} question`,
+      build: (rnd, t) => {
+        const [moment, meaning] = t.pick(moments);
+        const body = f.q(moment).replace(/\?+$/, '');
+        return {
+          q: `${body}? This is from ${act} — quote two or three exact words.`,
+          a: `In ${act}, ${moment} matters for ${meaning} Quote two or three words exactly and comment on one of them — its image, its sound, or the way it contradicts what the character says elsewhere. Then link the moment to the play's movement from ambition to ruin.`,
+          steps: ['Place the moment in its scene.', `Say what it is doing: ${meaning}`, 'Quote briefly and comment on one word.', 'Link it to the play’s argument.'],
+          why: 'A quotation plus a comment on one exact word is what earns the marks; a description of the scene earns none however accurate it is.',
+          e: `${meaning} Quote briefly and comment on one word.`,
+          accept: [meaning.split(' ').slice(0, 4).join(' ')],
+        };
+      },
+    });
+  }
+}

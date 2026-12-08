@@ -67,6 +67,22 @@ export const MATH_EXERCISES = [
   ...build('c', SECTION_C_PURE),
 ];
 
+/**
+ * The case-study sets. icsesolutions publishes four of them, grouped by section
+ * rather than by chapter, so they cannot hang off one chapter's exercise list.
+ * They are indexed against the chapters whose material they draw on: Section A
+ * ch 1-7 and ch 8-10, Section B, and Section C.
+ */
+const CASE_STUDIES = [
+  { unit: 'm-relations', key: 'Case studies · Section A ch 1–7', url: `${SITE}/ml-aggarwal-class-12-maths-solutions-case-study-based-questions-section-a-chapter-1-7/` },
+  { unit: 'm-integrals', key: 'Case studies · Section A ch 8–10', url: `${SITE}/ml-aggarwal-class-12-maths-solutions-case-study-based-questions-section-a-chapter-8-10/` },
+  { unit: 'm-vectors', key: 'Case studies · Section B', url: `${SITE}/ml-aggarwal-class-12-maths-solutions-case-study-based-questions-section-b/` },
+  { unit: 'm-lpp', key: 'Case studies · Section C', url: `${SITE}/ml-aggarwal-class-12-maths-solutions-case-study-based-questions-section-c/` },
+];
+
+/** case-study sets that belong to one chapter of our map */
+export const caseStudiesForUnit = (unitId) => CASE_STUDIES.filter((c) => c.unit === unitId);
+
 
 /* ------------------------------------------------------------------ *
  * S.N. Dey, Class 12 — the West Bengal board book.
