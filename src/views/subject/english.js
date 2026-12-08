@@ -5,6 +5,8 @@ import { ENG1_QUESTIONS, ENG2_QUESTIONS } from '../../data/english/bank.js';
 import { ENG1_UNITS, ENG2_UNITS } from '../../data/english/units.js';
 import { STORY_IDEAS, GENRES } from '../../data/english/story-ideas.js';
 import { esc } from '../components.js';
+import { defsFor } from '../../engine/gen.js';
+import { patternsOfGenerator } from '../../engine/patterns.js';
 
 export const eng1 = registerStore('eng1', makePractice('eng1100.v1', () => ({
   questions: ENG1_QUESTIONS, formulas: [], units: ENG1_UNITS,
@@ -30,6 +32,25 @@ export const eng1Subject = {
   extraTabs: [{ to: 'eng1-stories', label: `Story ideas (${STORY_IDEAS.length})` }, { to: 'eng1-mistakes', label: 'Mistakes' }],
 };
 
+/* The MCQ block and the one-mark reasons are served from generators, so the
+   paper's real depth is a format count, not a question count. It is computed
+   once — the number must not move, and it must not be retyped by hand. */
+let eng2Shape = null;
+function eng2Counts() {
+  if (eng2Shape) return eng2Shape;
+  const P = patternsOfGenerator;
+  let mcq = 0, two = 0, reason = 0;
+  for (const d of defsFor('eng2')) {
+    const s = P(d);
+    const n = s ? s.patterns.length : 0;
+    if (d.kind === 'mcq') mcq += n;
+    else if (d.reason) reason += n;
+    else if (d.marks === 2) two += n;
+  }
+  eng2Shape = { mcq, two, reason };
+  return eng2Shape;
+}
+
 export const eng2Subject = {
   id: 'eng2',
   name: 'English 2',
@@ -43,7 +64,10 @@ export const eng2Subject = {
   sheet: null,
   drills: false,
   endless: true,
-  blurb: `${ENG2_QUESTIONS.length} questions on Macbeth (Acts III–V), the five Prism stories and the five Rhapsody poems. Each answer is a model paragraph — claim, evidence, effect — with the quotations a marker expects, and a note on the idea the question is really testing.`,
+  blurb: (() => {
+    const c = eng2Counts();
+    return `${ENG2_QUESTIONS.length} written questions plus ${c.mcq.toLocaleString('en-IN')} MCQ formats, ${c.two.toLocaleString('en-IN')} two-mark questions and ${c.reason.toLocaleString('en-IN')} “complete the sentence and give the reason” questions, across Macbeth (Acts III–V), the five Prism stories and the five Rhapsody poems. The MCQ block and the one-mark reasons are what Section A actually asks; every one is drawn from a checked fact about the text, with its own explanation. Section B keeps the model paragraphs — claim, evidence, effect — with the quotations a marker expects.`;
+  })(),
   extraTabs: [{ to: 'eng2-mistakes', label: 'Mistakes' }],
 };
 

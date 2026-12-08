@@ -45,7 +45,12 @@ export function sciToNumber(text) {
   return Number.isFinite(mant) ? mant * 10 ** exp : NaN;
 }
 
-const SLUG = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+/* The slug is part of a question's identity, so it must not be so short that two
+   different questions of the same topic collide — English 2's topics are long
+   (“1 mark · The Cookie Lady — complete the sentence and give the reason”) and
+   at 40 characters a batch of them truncated to the same string, which made the
+   paper engine think a fresh question was a repeat. */
+const SLUG = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
 
 /** helpers handed to every build() so the generators stay short and safe */
 const sameValue = (a, b) => a === b || (a && b && typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
@@ -337,12 +342,21 @@ function finish(def, out, extra) {
   // generator bug; the student must never see it.
   if (/\bNaN\b|\bundefined\b|\bInfinity\b|\bnull\b/.test(String(out.q))) return null;
   const q = {
-    id: `gen:${SLUG(def.unit)}:${SLUG(def.topic || def.id)}`,
+    // A databank generator serves many different questions under one topic, so
+    // the topic alone is not an identity — two different rows would collide and
+    // a paper would think a fresh question was a repeat. `out.key` is the row's
+    // own stable key (its stem), so the same question always keeps the same id
+    // and different questions never share one.
+    id: out.key
+      ? `gen:${SLUG(def.unit)}:${SLUG(def.topic || def.id)}:${SLUG(out.key).slice(0, 60)}`
+      : `gen:${SLUG(def.unit)}:${SLUG(def.topic || def.id)}`,
     genId: def.id,
     unit: def.unit,
     subject: def.subject,
     t: def.topic || def.id,
-    lvl: def.lvl || 2,
+    // a databank generator sets difficulty per row, so the row's level wins
+    // over the generator's default — that is what makes easy/medium/tough real
+    lvl: (out && out.lvl) || def.lvl || 2,
     type: def.kind === 'mcq' ? 'mcq' : def.kind === 'expr' ? 'text' : def.kind === 'text' ? 'text' : 'numeric',
     q: out.q,
     // a model answer may be handed back as a function so it can print in

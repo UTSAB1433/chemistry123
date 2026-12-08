@@ -14,6 +14,9 @@ import { ENG_DEFS, defsFor } from '../../../engine/gen.js';
 import './grammar.js';
 import './writing.js';
 import './macbeth.js';
+import './mcq-eng2.js';
+import './mcq-eng2-bank.js';
+import './reasons.js';
 import './prism.js';
 import './rhapsody.js';
 

@@ -56,50 +56,55 @@ const STORY = [
   },
 ];
 
-defineEng({
-  id: 'e2p-story', unit: 'e2-prism-1', marks: 5, kind: 'text', lvl: 3, topic: 'Prism stories',
-  build: (rnd, t) => {
-    const s = t.pick(STORY);
-    const q = t.pick(s.qs);
-    return {
-      q: `${s.name} (${s.author}): ${q}`,
-      a: s.model,
-      steps: ['Answer the question directly in the first sentence.', `Use the story’s idea of ${s.ideas[0]} and one other.`, 'Quote or refer to a specific moment.', 'Close on what the story is arguing.'],
-      why: 'A story answer needs a moment from the text, not only its theme; the theme alone could belong to any story.',
-      e: s.model,
-      accept: [s.ideas[0]],
-    };
-  },
-});
+/* Every one of these used to draw from all five stories and then claim to
+   belong to one chapter, so practising “The Cookie Lady” could serve a question
+   on Indigo. Each text now has its own generators. */
+for (const s of STORY) {
+  defineEng({
+    id: `e2p-story-${s.unit}`, unit: s.unit, marks: 5, kind: 'text', lvl: 3,
+    topic: `${s.name} — study question`,
+    build: (rnd, t) => {
+      const q = t.pick(s.qs);
+      return {
+        q: `${s.name} (${s.author}): ${q}`,
+        a: s.model,
+        steps: ['Answer the question directly in the first sentence.', `Use the story’s idea of ${s.ideas[0]} and one other.`, 'Quote or refer to a specific moment.', 'Close on what the story is arguing.'],
+        why: 'A story answer needs a moment from the text, not only its theme; the theme alone could belong to any story.',
+        e: s.model,
+        accept: [s.ideas[0]],
+      };
+    },
+  });
 
-defineEng({
-  id: 'e2p-theme', unit: 'e2-prism-2', marks: 4, kind: 'mcq', lvl: 2, topic: 'Story and its central idea',
-  build: (rnd, t) => {
-    const s = t.pick(STORY);
-    const others = STORY.filter((x) => x !== s).slice(0, 3).flatMap((x) => x.ideas).filter((i) => !s.ideas.includes(i));
-    const wrong = t.shuffle(others).slice(0, 3);
-    return {
-      q: `Which of these is a central idea of “${s.name}” by ${s.author}?`,
-      ...t.mcq(s.ideas[0], wrong),
-      e: `${s.ideas[0]} — ${s.model.split('.')[0]}.`,
-      why: 'The central idea is the one the whole story is arranged to argue, not a detail that happens to appear in it.',
-    };
-  },
-});
+  defineEng({
+    id: `e2p-theme-${s.unit}`, unit: s.unit, marks: 1, kind: 'mcq', lvl: 2,
+    topic: `${s.name} — central idea`,
+    build: (rnd, t) => {
+      const others = STORY.filter((x) => x !== s).flatMap((x) => x.ideas).filter((i) => !s.ideas.includes(i));
+      const wrong = t.shuffle(others).slice(0, 3);
+      return {
+        q: `Which of these is a central idea of “${s.name}” by ${s.author}?`,
+        ...t.mcq(s.ideas[0], wrong),
+        e: `${s.ideas[0]} — ${s.model.split('.')[0]}.`,
+        why: 'The central idea is the one the whole story is arranged to argue, not a detail that happens to appear in it.',
+      };
+    },
+  });
 
-defineEng({
-  id: 'e2p-author', unit: 'e2-prism-3', marks: 1, kind: 'mcq', lvl: 1, topic: 'Authors of the prescribed stories',
-  build: (rnd, t) => {
-    const s = t.pick(STORY);
-    const wrong = t.shuffle(STORY.filter((x) => x.author !== s.author).map((x) => x.author)).slice(0, 3);
-    return {
-      q: `Who wrote “${s.name}”?`,
-      ...t.mcq(s.author, wrong),
-      e: `${s.name} is by ${s.author}.`,
-      why: 'Author names are free marks — learn all five before the paper.',
-    };
-  },
-});
+  defineEng({
+    id: `e2p-author-${s.unit}`, unit: s.unit, marks: 1, kind: 'mcq', lvl: 1,
+    topic: `${s.name} — who wrote it`,
+    build: (rnd, t) => {
+      const wrong = t.shuffle(STORY.filter((x) => x.author !== s.author).map((x) => x.author)).slice(0, 3);
+      return {
+        q: `Who wrote “${s.name}”?`,
+        ...t.mcq(s.author, wrong),
+        e: `${s.name} is by ${s.author}.`,
+        why: 'Author names are free marks — learn all five before the paper.',
+      };
+    },
+  });
+}
 
 /* --------------------------------------------------- per-story chapters
  * Every prescribed story is its own chapter on the practice screen, so every
@@ -158,10 +163,13 @@ const STORY_FRAMES = [
 ];
 
 for (const f of STORY_FRAMES) {
-  defineEng({
-    id: `e2p-frame-${f.id}`, unit: 'e2-prism-1', marks: 5, kind: 'text', lvl: 3, topic: `Prism — ${f.id} question`,
+  for (const story of STORY) defineEng({
+    id: `e2p-frame-${f.id}-${story.unit}`, unit: story.unit, marks: 5, kind: 'text', lvl: 3,
+    topic: `Prism — ${f.id} question on ${story.name}`,
     build: (rnd, t) => {
-      const s = t.pick(STORY);
+      // the chapter card is a promise: practising The Cookie Lady must not
+      // serve a question on Indigo, so each text gets its own generator
+      const s = story;
       const body = f.q(s.name).replace(/\?+$/, '');
       return {
         q: `${body}? Answer on “${s.name}” by ${s.author}.`,

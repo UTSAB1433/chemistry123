@@ -54,94 +54,51 @@ const POEMS = [
   },
 ];
 
-defineEng({
-  id: 'e2r-quote', unit: 'e2-rhapsody-1', marks: 4, kind: 'text', lvl: 3, topic: 'Poetry quotation',
-  build: (rnd, t) => {
-    const p = t.pick(POEMS);
-    const [line, what] = t.pick(p.lines);
-    return {
-      q: `${p.name} (${p.poet}): comment on the significance of ${line}`,
-      a: `The line matters for ${what}. Pick one word and show what it does — its sound, its image, or the way it contradicts the rest of the stanza — then connect the line to the poem's concern with ${p.concern}.`,
-      steps: ['Place the line in the poem.', `Name what it is doing: ${what}.`, 'Comment on one exact word.', `Link it to ${p.concern}.`],
-      why: 'Poetry answers are marked on the words in front of you: quote, then comment on a single word, then connect to the poem’s argument.',
-      e: `${what}; ${p.concern}.`,
-    };
-  },
-});
-
-defineEng({
-  id: 'e2r-theme', unit: 'e2-rhapsody-2', marks: 5, kind: 'text', lvl: 4, topic: 'Poetry themes',
-  build: (rnd, t) => {
-    const p = t.pick(POEMS);
-    return {
-      q: `How does ${p.poet} handle ${p.concern} in “${p.name}”?`,
-      a: p.model,
-      steps: ['State the poem’s position in one sentence.', 'Quote two short phrases.', 'Comment on the language of each.', 'Close on what the poem finally argues.'],
-      why: 'Two quotations with a comment on the language beat four quotations with none.',
-      e: p.model,
-      accept: [p.concern.split(' ')[0]],
-    };
-  },
-});
-
-defineEng({
-  id: 'e2r-poet', unit: 'e2-rhapsody-4', marks: 1, kind: 'mcq', lvl: 1, topic: 'Poets of the prescribed poems',
-  build: (rnd, t) => {
-    const p = t.pick(POEMS);
-    const wrong = t.shuffle(POEMS.filter((x) => x.poet !== p.poet).map((x) => x.poet)).slice(0, 3);
-    return {
-      q: `Who wrote “${p.name}”?`,
-      ...t.mcq(p.poet, wrong),
-      e: `“${p.name}” is by ${p.poet}.`,
-      why: 'Poet and poem must be matched; this mark is lost more often than any other in Paper 2.',
-    };
-  },
-});
-
-/* --------------------------------------------------- per-poem chapters
- * Each prescribed poem is its own chapter, so each one gets a generator of its
- * own; a chapter card that opens with no fresh questions is a dead end.
- */
-const PER_POEM = {
-  'e2-rhapsody-1': 'Telephone Conversation',
-  'e2-rhapsody-2': 'Tithonus',
-  'e2-rhapsody-3': 'the prescribed poem on music (Bequest of a Great Poet)',
-  'e2-rhapsody-4': 'Small Towns and the River',
-  'e2-rhapsody-5': 'Death be not proud',
-};
-
-for (const [unit, title] of Object.entries(PER_POEM)) {
-  const p = POEMS.find((x) => x.name === title);
+/* Each poem's quotation, theme and poet questions live in that poem's own
+   chapter — a poetry card must not ask about another poem. */
+for (const poem of POEMS) {
   defineEng({
-    id: `e2r-${unit}-study`, unit, marks: 5, kind: 'text', lvl: 4, topic: `${title} — study question`,
+    id: `e2r-quote-${poem.unit}`, unit: poem.unit, marks: 2, kind: 'text', lvl: 3,
+    topic: `${poem.name} — quotation`,
     build: (rnd, t) => {
-      const [line, what] = t.pick(p.lines);
+      const [line, what] = t.pick(poem.lines);
       return {
-        q: `${title} (${p.poet}): how does the poet handle ${p.concern}? Quote one line in your answer.`,
-        a: p.model,
-        steps: ['State the poem’s position in one sentence.', `Quote a short phrase, for example ${line}.`, `Comment on what it does: ${what}.`, 'Close on what the poem finally argues.'],
-        why: 'Two quotations with a comment on the language beat four quotations with none.',
-        e: p.model,
-        accept: [p.concern.split(' ')[0]],
+        q: `${poem.name} (${poem.poet}): comment on the significance of ${line}`,
+        a: `The line matters for ${what}. Pick one word and show what it does — its sound, its image, or the way it contradicts the rest of the stanza — then connect the line to the poem's concern with ${poem.concern}.`,
+        steps: ['Place the line in the poem.', `Name what it is doing: ${what}.`, 'Comment on one exact word.', `Link it to ${poem.concern}.`],
+        why: 'Poetry answers are marked on the words in front of you: quote, then comment on a single word, then connect to the poem’s argument.',
+        e: `${what}; ${poem.concern}.`,
       };
     },
   });
+
   defineEng({
-    id: `e2r-${unit}-line`, unit, marks: 3, kind: 'mcq', lvl: 2, topic: `${title} — whose line`,
+    id: `e2r-theme-${poem.unit}`, unit: poem.unit, marks: 5, kind: 'text', lvl: 4,
+    topic: `${poem.name} — theme`,
+    build: () => ({
+      q: `How does ${poem.poet} handle ${poem.concern} in “${poem.name}”?`,
+      a: poem.model,
+      steps: ['State the poem’s position in one sentence.', 'Quote two short phrases.', 'Comment on the language of each.', 'Close on what the poem finally argues.'],
+      why: 'Two quotations with a comment on the language beat four quotations with none.',
+      e: poem.model,
+    }),
+  });
+
+  defineEng({
+    id: `e2r-poet-${poem.unit}`, unit: poem.unit, marks: 1, kind: 'mcq', lvl: 1,
+    topic: `${poem.name} — who wrote it`,
     build: (rnd, t) => {
-      const [line] = t.pick(p.lines);
-      const wrong = t.shuffle(POEMS.filter((x) => x.name !== title).map((x) => x.name)).slice(0, 3);
+      const wrong = t.shuffle(POEMS.filter((x) => x.poet !== poem.poet).map((x) => x.poet)).slice(0, 3);
       return {
-        q: `Which poem contains the line ${line}?`,
-        ...t.mcq(title, wrong),
-        e: `The line is from “${title}” by ${p.poet}.`,
-        why: 'Matching a quotation to its poem is a free mark, and it is the mark most often lost in Paper 2.',
+        q: `Who wrote “${poem.name}”?`,
+        ...t.mcq(poem.poet, wrong),
+        e: `“${poem.name}” is by ${poem.poet}.`,
+        why: 'Naming the poet is a free mark, and the paper asks it every year.',
       };
     },
   });
 }
 
-/* --------------------------------------------------- the same poem, many tasks */
 const POEM_FRAMES = [
   { id: 'tone', q: (n) => `What is the tone of ${n}, and where does the poem show it` },
   { id: 'turn', q: (n) => `Where does ${n} change direction, and why does it turn there` },
@@ -154,10 +111,12 @@ const POEM_FRAMES = [
 ];
 
 for (const f of POEM_FRAMES) {
-  defineEng({
-    id: `e2r-frame-${f.id}`, unit: 'e2-rhapsody-1', marks: 5, kind: 'text', lvl: 4, topic: `Rhapsody — ${f.id} question`,
+  for (const poem of POEMS) defineEng({
+    id: `e2r-frame-${f.id}-${poem.unit}`, unit: poem.unit, marks: 5, kind: 'text', lvl: 4,
+    topic: `Rhapsody — ${f.id} question on ${poem.name}`,
     build: (rnd, t) => {
-      const p = t.pick(POEMS);
+      // one generator per poem: the chapter card must only ask about this poem
+      const p = poem;
       const body = f.q(`“${p.name}”`).replace(/\?+$/, '');
       return {
         q: `${body}? Answer on “${p.name}” by ${p.poet}, quoting two short phrases.`,
