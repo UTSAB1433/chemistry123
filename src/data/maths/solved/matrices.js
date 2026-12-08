@@ -2,6 +2,7 @@
 export const solvedMatrices = [
   {
     id: 's-mx-1', ex: 'Ex 3.1 Q2', level: 1,
+    check: () => { const A=[[1,2],[3,4]];const sum=A.map((r,i)=>r.map((v,j)=>v+A[j][i]));const diff=A.map((r,i)=>r.map((v,j)=>v-A[j][i]));return JSON.stringify(sum)===JSON.stringify([[2,5],[5,8]])&&JSON.stringify(diff)===JSON.stringify([[0,-1],[1,0]]); },
     q: 'A = [[1, 2], [3, 4]]. Find A + Aᵀ and A − Aᵀ.',
     steps: [
       'Aᵀ swaps rows and columns: Aᵀ = [[1, 3], [2, 4]].',
@@ -13,6 +14,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-2', ex: 'Ex 3.2 Q4', level: 2,
+    check: () => { const mul=(X,Y)=>X.map((r)=>[0,1].map(j=>r.reduce((a,v,k)=>a+v*Y[k][j],0)));return JSON.stringify(mul([[1,2],[3,4]],[[2,0],[1,3]]))===JSON.stringify([[4,6],[10,12]])&&JSON.stringify(mul([[2,0],[1,3]],[[1,2],[3,4]]))===JSON.stringify([[2,4],[10,14]]); },
     q: 'A = [[1, 2], [3, 4]] and B = [[2, 0], [1, 3]]. Find AB and BA.',
     steps: [
       'AB: row of A against column of B. Entry (1,1) = 1(2) + 2(1) = 4. Entry (1,2) = 1(0) + 2(3) = 6.',
@@ -24,6 +26,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-3', ex: 'Ex 3.3 Q3', level: 3,
+    check: () => { const x=3,y=2;return x+2===5&&y-1===2*y-3; },
     q: 'Find x and y if [[x + 2, 3], [4, y − 1]] = [[5, 3], [4, 2y − 3]].',
     steps: [
       'Two matrices are equal only when every corresponding entry is equal.',
@@ -36,6 +39,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-4', ex: 'Ex 4.1 Q2', level: 2,
+    check: () => { return 1*4-2*3===-2; },
     q: 'Evaluate the determinant |1 2; 3 4|.',
     steps: [
       'For a 2×2 determinant |a b; c d| the value is ad − bc.',
@@ -47,6 +51,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-5', ex: 'Ex 4.3 Q5', level: 3,
+    check: () => { const d=[[2,3,1],[4,1,2],[3,5,3]];const v=d[0][0]*(d[1][1]*d[2][2]-d[1][2]*d[2][1])-d[0][1]*(d[1][0]*d[2][2]-d[1][2]*d[2][0])+d[0][2]*(d[1][0]*d[2][1]-d[1][1]*d[2][0]);return v===-15; },
     q: 'Evaluate |2 3 1; 4 1 2; 3 5 3|.',
     steps: [
       'Expand along the first row: 2·|1 2; 5 3| − 3·|4 2; 3 3| + 1·|4 1; 3 5|.',
@@ -60,6 +65,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-6', ex: 'Ex 4.5 Q4', level: 3,
+    check: () => { return [[1,2,3],[1,2,3],[1,2,3]].every((r,i,a)=>i===0||JSON.stringify(r)===JSON.stringify(a[0])); },
     q: 'Show that |a b c; a b c; a b c| = 0 without expanding.',
     steps: [
       'Two rows of the determinant are identical (all three rows are the same).',
@@ -71,6 +77,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-7', ex: 'Ex 4.6 Q2', level: 4,
+    check: () => { const mul=(X,Y)=>X.map((r)=>[0,1].map(j=>r.reduce((a,v,k)=>a+v*Y[k][j],0)));const okI=JSON.stringify(mul([[2,3],[1,2]],[[2,-3],[-1,2]]))===JSON.stringify([[1,0],[0,1]]);return okI&&2*1+3*2===8&&1*1+2*2===5; },
     q: 'A = [[2, 3], [1, 2]]. Find A⁻¹ and use it to solve 2x + 3y = 8, x + 2y = 5.',
     steps: [
       '|A| = 2(2) − 3(1) = 1. Since |A| ≠ 0, A⁻¹ exists.',
@@ -84,6 +91,7 @@ export const solvedMatrices = [
   },
   {
     id: 's-mx-8', ex: 'Chapter Test Q6', level: 4,
+    check: () => { const k=1;return 6*k-6===0&&[[1,1],[3,0],[-1,2]].every(([x,y])=>x+2*y===3&&3*x+6*y===9); },
     q: 'For which values of k does the system kx + 2y = 3, 3x + 6y = 9 have infinitely many solutions?',
     steps: [
       'Write the coefficient matrix A = [[k, 2], [3, 6]]. |A| = 6k − 6 = 6(k − 1).',

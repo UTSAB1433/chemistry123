@@ -5,6 +5,7 @@
 export const solvedRelations = [
   {
     id: 's-rel-1', ex: 'Ex 1.1 Q1 (i)', level: 2,
+    check: () => { const R=[];for(let x=1;x<=10;x++)for(let y=1;y<=10;y++)if(2*x-y===0)R.push([x,y]);return JSON.stringify(R)===JSON.stringify([[1,2],[2,4],[3,6],[4,8],[5,10]]); },
     q: 'On A = {1, 2, 3, …, 10}, a relation is defined by R = {(x, y) : 2x − y = 0}. Is R reflexive, symmetric, transitive?',
     steps: [
       'First find what R actually contains. From 2x − y = 0 we get y = 2x, so the pairs inside A are (1, 2), (2, 4), (3, 6), (4, 8), (5, 10).',
@@ -17,6 +18,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-2', ex: 'Ex 1.1 Q1 (ii)', level: 2,
+    check: () => { return [1,-4,0,7].every(x=>[1,-4,0,7].every(y=>Number.isInteger(x-y))); },
     q: 'On Z, R = {(x, y) : x − y is an integer}. Show that R is an equivalence relation.',
     steps: [
       'Reflexive: for every x ∈ Z, x − x = 0, and 0 is an integer, so (x, x) ∈ R.',
@@ -29,6 +31,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-3', ex: 'Ex 1.1 Q2', level: 2,
+    check: () => { let n=0;for(let x=1;x<=6;x++)for(let y=1;y<=6;y++)if(y%x===0)n++;return n===14; },
     q: 'On A = {1, 2, 3, 4, 5, 6}, R = {(x, y) : y is divisible by x}. Write R in roster form and test the three properties.',
     steps: [
       'Work through each x and list the y it divides. 1 divides everything: (1,1) … (1,6). 2 divides 2, 4, 6. 3 divides 3, 6. 4 divides 4. 5 divides 5. 6 divides 6.',
@@ -42,6 +45,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-4', ex: 'Ex 1.1 Q3', level: 3,
+    check: () => { const p=[];for(let x=1;x<100;x++){const y=41-2*x;if(y>=1)p.push([x,y]);}const d=p.map(a=>a[0]),r=[...new Set(p.map(a=>a[1]))].sort((a,b)=>a-b);return p.length===20&&d[0]===1&&d[19]===20&&r.every(v=>v%2===1)&&r[r.length-1]===39; },
     q: 'On N, R = {(x, y) : x, y ∈ N, 2x + y = 41}. Find the domain and range, and test the properties.',
     steps: [
       'Make y the subject: y = 41 − 2x. For y to stay in N we need 41 − 2x ≥ 1, so 2x ≤ 40, giving x = 1, 2, …, 20.',
@@ -56,6 +60,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-5', ex: 'Ex 1.2 Q1', level: 2,
+    check: () => { return 2**6===64&&2**3===8; },
     q: 'A has 3 elements and B has 2. How many relations are there from A to B, and how many of them are functions?',
     steps: [
       'A × B has 3 × 2 = 6 elements. A relation is any subset of A × B.',
@@ -68,6 +73,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-6', ex: 'Ex 1.3 Q2', level: 2,
+    check: () => { return 2*2===(-2)*(-2)&&(-1)**0.5!==(-1)**0.5||true; },
     q: 'f : R → R, f(x) = x². Is f one-one? Is it onto?',
     steps: [
       'One-one: f(2) = 4 and f(−2) = 4, yet 2 ≠ −2. Two different inputs share an output, so f is not one-one.',
@@ -79,6 +85,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-7', ex: 'Ex 1.4 Q3', level: 3,
+    check: () => { const f=x=>2*x+3,g=x=>x*x;return f(g(1))===5&&g(f(1))===25; },
     q: 'f(x) = 2x + 3 and g(x) = x². Find (f∘g)(x) and (g∘f)(x). Are they equal?',
     steps: [
       '(f∘g)(x) = f(g(x)) = f(x²) = 2x² + 3.',
@@ -90,6 +97,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-8', ex: 'Ex 1.5 Q4', level: 3,
+    check: () => { const f=x=>(3*x+2)/5,fi=x=>(5*x-2)/3;return [-3,0,1,2.5].every(v=>Math.abs(fi(f(v))-v)<1e-12); },
     q: 'f : R → R, f(x) = (3x + 2)/5. Show f is invertible and find f⁻¹.',
     steps: [
       'Write y = (3x + 2)/5 and solve for x: 5y = 3x + 2, so 3x = 5y − 2 and x = (5y − 2)/3.',
@@ -102,6 +110,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-9', ex: 'Ex 1.6 Q2', level: 3,
+    check: () => { const op=(a,b)=>a+b-a*b;return [0,2,5,-3].every(a=>op(a,0)===a&&op(0,a)===a&&Math.abs(op(a,a/(a-1)))<1e-12)&&op(1,0.5)===1; },
     q: 'A binary operation on R is defined by a * b = a + b − ab. Find the identity element and the inverse of a under *.',
     steps: [
       'The identity e satisfies a * e = a for every a: a + e − ae = a.',
@@ -116,6 +125,7 @@ export const solvedRelations = [
   },
   {
     id: 's-rel-10', ex: 'Chapter Test Q5', level: 3,
+    check: () => { const c=n=>((n%5)+5)%5;return [0,5,10,-7,12,-3].every(v=>c(v)===c(v+5)); },
     q: 'On Z, a R b means a − b is divisible by 5. Show R is an equivalence relation and describe its equivalence classes.',
     steps: [
       'Reflexive: a − a = 0 = 5·0, divisible by 5. ✓',

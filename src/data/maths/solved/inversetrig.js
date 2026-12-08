@@ -2,6 +2,7 @@
 export const solvedInverseTrig = [
   {
     id: 's-it-1', ex: 'Ex 2.1 Q1', level: 1,
+    check: () => { return Math.abs(Math.asin(0.5)-Math.PI/6)<1e-12; },
     q: 'Find the principal value of sin⁻¹(1/2).',
     steps: [
       'The principal value branch of sin⁻¹ is [−π/2, π/2].',
@@ -13,6 +14,7 @@ export const solvedInverseTrig = [
   },
   {
     id: 's-it-2', ex: 'Ex 2.1 Q3', level: 2,
+    check: () => { return Math.abs(Math.acos(-0.5)-2*Math.PI/3)<1e-12; },
     q: 'Find the principal value of cos⁻¹(−1/2).',
     steps: [
       'The principal branch of cos⁻¹ is [0, π].',
@@ -24,6 +26,7 @@ export const solvedInverseTrig = [
   },
   {
     id: 's-it-3', ex: 'Ex 2.2 Q2', level: 3,
+    check: () => { return Math.abs(Math.atan(1)+Math.atan(2)+Math.atan(3)-Math.PI)<1e-12; },
     q: 'Evaluate tan⁻¹1 + tan⁻¹2 + tan⁻¹3.',
     steps: [
       'Use tan⁻¹x + tan⁻¹y = tan⁻¹((x + y)/(1 − xy)) only when xy < 1. Here 2 × 3 = 6 > 1, so that formula would give the wrong branch.',
@@ -35,6 +38,7 @@ export const solvedInverseTrig = [
   },
   {
     id: 's-it-4', ex: 'Ex 2.3 Q4', level: 3,
+    check: () => { return [-1,-0.7,0,0.3,1].every(x=>Math.abs(Math.asin(x)+Math.acos(x)-Math.PI/2)<1e-12); },
     q: 'Prove that sin⁻¹x + cos⁻¹x = π/2 for x ∈ [−1, 1].',
     steps: [
       'Let θ = sin⁻¹x, so sin θ = x and θ ∈ [−π/2, π/2].',
@@ -47,6 +51,7 @@ export const solvedInverseTrig = [
   },
   {
     id: 's-it-5', ex: 'Ex 2.3 Q7', level: 3,
+    check: () => { return [-1.2,-0.4,0,0.6,1.3].every(x=>Math.abs(Math.atan(Math.cos(x)/(1+Math.sin(x)))-(Math.PI/4-x/2))<1e-12); },
     q: 'Simplify tan⁻¹((cos x)/(1 + sin x)) for −π/2 < x < π/2.',
     steps: [
       'Write cos x = sin(π/2 − x) and 1 + sin x = 1 + cos(π/2 − x) = 2cos²((π/2 − x)/2).',
@@ -59,6 +64,7 @@ export const solvedInverseTrig = [
   },
   {
     id: 's-it-6', ex: 'Chapter Test Q3', level: 4,
+    check: () => { const f=x=>Math.atan(2*x)+Math.atan(3*x);return Math.abs(f(1/6)-Math.PI/4)<1e-12&&Math.abs(f(-1)+3*Math.PI/4)<1e-12; },
     q: 'Solve tan⁻¹(2x) + tan⁻¹(3x) = π/4.',
     steps: [
       'Here 2x · 3x = 6x², and for a solution near the answer this is below 1, so the addition formula applies: tan⁻¹((2x + 3x)/(1 − 6x²)) = π/4.',

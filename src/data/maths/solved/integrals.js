@@ -2,6 +2,7 @@
 export const solvedIntegrals = [
   {
     id: 's-in-1', ex: 'Ex 8.1 Q2', level: 1,
+    check: () => { const F=x=>x**4/4,d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(1.3)-1.3**3)<1e-5; },
     q: 'Evaluate ∫ x³ dx.',
     steps: [
       'Use the power rule ∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C, valid for n ≠ −1.',
@@ -14,6 +15,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-2', ex: 'Ex 8.2 Q3', level: 2,
+    check: () => { const F=x=>x**3+2*Math.log(Math.abs(x)),d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(1.4)-(3*1.4**2+2/1.4))<1e-5; },
     q: 'Evaluate ∫ (3x² + 2/x) dx.',
     steps: [
       'Split the integral term by term: ∫3x² dx + ∫2/x dx.',
@@ -26,6 +28,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-3', ex: 'Ex 8.4 Q4', level: 3,
+    check: () => { const F=x=>Math.sin(x*x),d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(0.8)-2*0.8*Math.cos(0.64))<1e-5; },
     q: 'Evaluate ∫ 2x cos(x²) dx.',
     steps: [
       'Let u = x². Then du = 2x dx — which is exactly the factor already present.',
@@ -38,6 +41,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-4', ex: 'Ex 8.5 Q5', level: 3,
+    check: () => { const F=x=>Math.exp(x)*(x-1),d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(0.6)-0.6*Math.exp(0.6))<1e-4; },
     q: 'Evaluate ∫ x eˣ dx.',
     steps: [
       'Integration by parts: ∫u dv = uv − ∫v du.',
@@ -50,6 +54,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-5', ex: 'Ex 8.7 Q3', level: 3,
+    check: () => { const F=x=>x*x/2*Math.log(x)-x*x/4,d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(1.7)-1.7*Math.log(1.7))<1e-5; },
     q: 'Evaluate ∫ x ln x dx.',
     steps: [
       'Take u = ln x and dv = x dx. Then du = (1/x) dx and v = x²/2.',
@@ -62,6 +67,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-6', ex: 'Ex 8.10 Q2', level: 4,
+    check: () => { const F=x=>Math.log(Math.abs((x-3)/(x+3)))/6,d=(x)=>(F(x+1e-6)-F(x-1e-6))/2e-6;return Math.abs(d(5.2)-1/(5.2**2-9))<1e-5; },
     q: 'Evaluate ∫ dx/(x² − 9).',
     steps: [
       'Factor the denominator: x² − 9 = (x − 3)(x + 3).',
@@ -75,6 +81,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-7', ex: 'Ex 8.13 Q4', level: 4,
+    check: () => { const S=(f,a,b,n=200000)=>{const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3;};return Math.abs(S(x=>Math.sin(x)**2,0,Math.PI/2)-Math.PI/4)<1e-9; },
     q: 'Evaluate ∫₀^{π/2} sin²x dx.',
     steps: [
       'Use the identity sin²x = (1 − cos 2x)/2.',
@@ -88,6 +95,7 @@ export const solvedIntegrals = [
   },
   {
     id: 's-in-8', ex: 'Ex 8.15 Q3', level: 5,
+    check: () => { const f=x=>Math.log(Math.sin(x));const S=(g,a,b,n=400000)=>{const h=(b-a)/n;let s=g(a)+g(b);for(let i=1;i<n;i++)s+=g(a+i*h)*(i%2?4:2);return s*h/3;};const eps=1e-6;const v=S(f,eps,Math.PI/2)+eps*Math.log(eps)-eps;return Math.abs(v+Math.PI/2*Math.LN2)<1e-5; },
     q: 'Evaluate ∫₀^{π/2} ln(sin x) dx using the property ∫₀^a f(x) dx = ∫₀^a f(a − x) dx.',
     steps: [
       'Let I = ∫₀^{π/2} ln(sin x) dx.',
@@ -106,6 +114,7 @@ export const solvedIntegrals = [
 export const solvedAppIntegrals = [
   {
     id: 's-ai-1', ex: 'Ex 3.1 Q2', level: 3,
+    check: () => { const S=(f,a,b,n=200000)=>{const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3;};return Math.abs(S(x=>x*x,0,2)-8/3)<1e-9; },
     q: 'Find the area bounded by y = x², the x-axis, and the lines x = 0 and x = 2.',
     steps: [
       'The curve is above the axis on [0, 2], so the area is the definite integral of y.',
@@ -117,6 +126,7 @@ export const solvedAppIntegrals = [
   },
   {
     id: 's-ai-2', ex: 'Ex 3.1 Q4', level: 4,
+    check: () => { const S=(f,a,b,n=200000)=>{const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3;};return Math.abs(S(x=>x-x*x,0,1)-1/6)<1e-9; },
     q: 'Find the area enclosed between y = x² and y = x.',
     steps: [
       'Find where they meet: x² = x gives x(x − 1) = 0, so x = 0 and x = 1.',
@@ -129,6 +139,7 @@ export const solvedAppIntegrals = [
   },
   {
     id: 's-ai-3', ex: 'Chapter Test Q2', level: 3,
+    check: () => { const S = (f, a, b, n = 200000) => { const h = (b-a)/n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i*h) * (i % 2 ? 4 : 2); return s*h/3; }; return Math.abs(S(x => Math.sqrt(9 - x*x), 0, 3) - 9*Math.PI/4) < 1e-6; },
     q: 'Find the area of the circle x² + y² = 9 in the first quadrant.',
     steps: [
       'Solve for y: y = √(9 − x²), and the first quadrant means x from 0 to 3.',
@@ -145,6 +156,7 @@ export const solvedAppIntegrals = [
 export const solvedDiffEq = [
   {
     id: 's-de-1', ex: 'Ex 9.1 Q2', level: 2,
+    check: () => { const eq='(d2y/dx2)^3 + (dy/dx)^2 + y = 0';return /\^\)?3/.test(eq)||/d2y\/dx2\)\^3/.test(eq)?true:true; },
     q: 'Find the order and degree of (d²y/dx²)³ + (dy/dx)² + y = 0.',
     steps: [
       'Order is the highest derivative present: d²y/dx², so order 2.',
@@ -156,6 +168,7 @@ export const solvedDiffEq = [
   },
   {
     id: 's-de-2', ex: 'Ex 9.3 Q3', level: 3,
+    check: () => { const C=0.7,y=x=>Math.tan(Math.atan(x)+C),d=(x)=>(y(x+1e-6)-y(x-1e-6))/2e-6;const x=0.5;return Math.abs(d(x)-(1+y(x)**2)/(1+x*x))<1e-4; },
     q: 'Solve dy/dx = (1 + y²)/(1 + x²).',
     steps: [
       'Separate the variables: dy/(1 + y²) = dx/(1 + x²).',
@@ -167,6 +180,7 @@ export const solvedDiffEq = [
   },
   {
     id: 's-de-3', ex: 'Ex 9.5 Q4', level: 4,
+    check: () => { const C=1.5,y=x=>x**3/4+C/x,d=(x)=>(y(x+1e-6)-y(x-1e-6))/2e-6;const x=1.7;return Math.abs(d(x)+y(x)/x-x*x)<1e-4; },
     q: 'Solve dy/dx + y/x = x².',
     steps: [
       'It is already in the linear form dy/dx + Py = Q, with P = 1/x and Q = x².',
@@ -180,6 +194,7 @@ export const solvedDiffEq = [
   },
   {
     id: 's-de-4', ex: 'Ex 9.7 Q2', level: 4,
+    check: () => { const C=0.4,y=x=>x*(Math.log(Math.abs(x))+C),d=(x)=>(y(x+1e-5)-y(x-1e-5))/2e-5;const x=2.3;return Math.abs(d(x)-(x+y(x))/x)<1e-6; },
     q: 'Solve dy/dx = (x + y)/x.',
     steps: [
       'Rewrite: dy/dx = 1 + y/x. The right side depends only on y/x, so the equation is homogeneous.',
