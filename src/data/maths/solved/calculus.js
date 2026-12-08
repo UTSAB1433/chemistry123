@@ -2,6 +2,7 @@
 export const solvedCalculus = [
   {
     id: 's-cd-1', ex: 'Ex 5.1 Q2', level: 2,
+    check: () => { const l=(f,x,h=1e-7)=>(f(x)-f(x-h))/h,r=(f,x,h=1e-7)=>(f(x+h)-f(x))/h;return Math.abs(l(Math.abs,0)+1)<1e-5&&Math.abs(r(Math.abs,0)-1)<1e-5; },
     q: 'f(x) = |x| at x = 0. Is f continuous? Is it differentiable?',
     steps: [
       'Continuity: left limit is lim(x→0⁻) −x = 0, right limit is lim(x→0⁺) x = 0, and f(0) = 0. All three agree, so f is continuous at 0.',
@@ -14,6 +15,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-2', ex: 'Ex 5.2 Q3', level: 3,
+    check: () => { const k=0;return 2*k+1===3*2-5; },
     q: 'Find k so that f(x) = kx + 1 for x ≤ 2 and f(x) = 3x − 5 for x > 2 is continuous at x = 2.',
     steps: [
       'For continuity at 2, the left and right limits must equal f(2).',
@@ -26,6 +28,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-3', ex: 'Ex 5.3 Q4', level: 2,
+    check: () => { const y=x=>Math.sin(3*x*x+1),d=x=>6*x*Math.cos(3*x*x+1),df=(f,x,h=1e-6)=>(f(x+h)-f(x-h))/(2*h);return Math.abs(df(y,0.7)-d(0.7))<1e-5; },
     q: 'Differentiate y = sin(3x² + 1).',
     steps: [
       'This is a composite: the outside function is sine, the inside is 3x² + 1.',
@@ -38,6 +41,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-4', ex: 'Ex 5.5 Q5', level: 3,
+    check: () => { const solveY=(x)=>{const g=y=>y**3-3*x*y+x**3;let l=1e-6,h=2;for(let i=0;i<100;i++){const m=(l+h)/2;if(g(m)*g(l)<=0)h=m;else l=m;}return (l+h)/2;};const x=0.5,dx=1e-6,num=(solveY(x+dx)-solveY(x-dx))/(2*dx),yy=solveY(x),formula=(yy-x*x)/(yy*yy-x);return Math.abs(num-formula)<1e-4; },
     q: 'Find dy/dx if x³ + y³ = 3xy.',
     steps: [
       'Differentiate every term with respect to x, treating y as a function of x.',
@@ -52,6 +56,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-5', ex: 'Ex 5.7 Q6', level: 3,
+    check: () => { const y=x=>x**x,d=x=>x**x*(1+Math.log(x)),df=(f,x,h=1e-6)=>(f(x+h)-f(x-h))/(2*h);return Math.abs(df(y,2)-d(2))<1e-4; },
     q: 'Differentiate y = xˣ, x > 0.',
     steps: [
       'Take logarithms of both sides: ln y = ln(xˣ) = x ln x.',
@@ -64,6 +69,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-6', ex: 'Ex 5.9 Q2', level: 3,
+    check: () => { const a = 3, x = t => a*Math.cos(t), y = t => a*Math.sin(t); const d = t => (y(t+1e-7) - y(t-1e-7)) / 2e-7 / ((x(t+1e-7) - x(t-1e-7)) / 2e-7); return [0.4, 1.1, 2.3].every(t => Math.abs(d(t) + 1/Math.tan(t)) < 1e-5); },
     q: 'If x = a cos θ and y = a sin θ, find dy/dx.',
     steps: [
       'Parametric differentiation: dy/dx = (dy/dθ) ÷ (dx/dθ).',
@@ -76,6 +82,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-7', ex: 'Ex 5.12 Q4', level: 3,
+    check: () => { const y=x=>Math.asin(3*x-4*x**3),d=x=>3/Math.sqrt(1-x*x),df=(f,x,h=1e-7)=>(f(x+h)-f(x-h))/(2*h);const xs=[];for(let x=-0.49;x<=0.49;x+=0.07)xs.push(+x.toFixed(2));return xs.every(x=>Math.abs(df(y,x)-d(x))<1e-4)&&xs.every(x=>Math.abs(y(x)-3*Math.asin(x))<1e-12); },
     q: 'Differentiate y = sin⁻¹(3x − 4x³) for |x| ≤ 1/2.',
     steps: [
       'Recognise the triple-angle identity: sin 3θ = 3sin θ − 4sin³θ.',
@@ -89,6 +96,7 @@ export const solvedCalculus = [
   },
   {
     id: 's-cd-8', ex: 'Ex 5.13 Q3', level: 4,
+    check: () => { const y=x=>Math.atan(2*x/(1-x*x)),d=x=>2/(1+x*x),df=(f,x,h=1e-6)=>(f(x+h)-f(x-h))/(2*h);return [-0.7,-0.2,0,0.3,0.8].every(x=>Math.abs(df(y,x)-d(x))<1e-4); },
     q: 'Find dy/dx if y = tan⁻¹(2x/(1 − x²)).',
     steps: [
       'Put x = tan θ. Then 2x/(1 − x²) = 2tan θ/(1 − tan²θ) = tan 2θ.',
@@ -104,6 +112,7 @@ export const solvedCalculus = [
 export const solvedAppDeriv = [
   {
     id: 's-ad-1', ex: 'Ex 7.2 Q1', level: 2,
+    check: () => { return 2*3===6; },
     q: 'Find the slope of the tangent to y = x² at x = 3.',
     steps: [
       'The slope of the tangent is dy/dx at that point.',
@@ -115,6 +124,7 @@ export const solvedAppDeriv = [
   },
   {
     id: 's-ad-2', ex: 'Ex 7.3 Q2', level: 3,
+    check: () => { const m=4,x1=2,y1=4;return m*x1-m*x1+y1===4&&Math.abs((m*2-m*2+y1)-4)<1e-12&&4*2-4===4; },
     q: 'Find the equation of the tangent to y = x² at (2, 4).',
     steps: [
       'dy/dx = 2x, so at x = 2 the slope is m = 4.',
@@ -126,6 +136,7 @@ export const solvedAppDeriv = [
   },
   {
     id: 's-ad-3', ex: 'Ex 7.5 Q4', level: 3,
+    check: () => { return 3*4-3===9&&3*4-3>0; },
     q: 'Is f(x) = x³ − 3x increasing or decreasing at x = 2?',
     steps: [
       "f′(x) = 3x² − 3.",
@@ -137,6 +148,7 @@ export const solvedAppDeriv = [
   },
   {
     id: 's-ad-4', ex: 'Ex 7.6 Q5', level: 4,
+    check: () => { const f=x=>3*x*x-3;return f(-2)>0&&f(0)<0&&f(2)>0&&Math.abs(f(-1))<1e-12&&Math.abs(f(1))<1e-12; },
     q: 'Find the intervals on which f(x) = x³ − 3x is increasing and decreasing.',
     steps: [
       "f′(x) = 3x² − 3 = 3(x − 1)(x + 1).",
@@ -149,6 +161,7 @@ export const solvedAppDeriv = [
   },
   {
     id: 's-ad-5', ex: 'Ex 7.8 Q3', level: 4,
+    check: () => { const f=x=>x**3-3*x+2,f2=x=>6*x;return f(1)===0&&f(-1)===4&&f2(1)>0&&f2(-1)<0; },
     q: 'Find the local maximum and minimum of f(x) = x³ − 3x + 2.',
     steps: [
       "f′(x) = 3x² − 3 = 0 gives x = 1 and x = −1.",
@@ -161,6 +174,7 @@ export const solvedAppDeriv = [
   },
   {
     id: 's-ad-6', ex: 'Chapter Test Q7', level: 5,
+    check: () => { const P=x=>2*x+800/x;return Math.abs(P(20)-80)<1e-9&&P(19)>80&&P(21)>80&&P(25)>80&&400/20===20; },
     q: 'A rectangular plot of area 400 m² is to be fenced. Find the dimensions that minimise the perimeter.',
     steps: [
       'Let the sides be x and y, with xy = 400, so y = 400/x.',

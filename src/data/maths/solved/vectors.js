@@ -2,6 +2,7 @@
 export const solvedVectors = [
   {
     id: 's-vc-1', ex: 'Ex 1.1 Q2', level: 2,
+    check: () => { return Math.sqrt(9+16)===5; },
     q: 'Find the magnitude of a = 3i + 4j.',
     steps: [
       'The magnitude of ai + bj is √(a² + b²).',
@@ -13,6 +14,7 @@ export const solvedVectors = [
   },
   {
     id: 's-vc-2', ex: 'Ex 1.2 Q3', level: 2,
+    check: () => { const a=[2,3],b=[1,-1];return JSON.stringify([a[0]+b[0],a[1]+b[1]])===JSON.stringify([3,2])&&JSON.stringify([3*a[0]-2*b[0],3*a[1]-2*b[1]])===JSON.stringify([4,11]); },
     q: 'If a = 2i + 3j and b = i − j, find a + b and 3a − 2b.',
     steps: [
       'Add componentwise: a + b = (2 + 1)i + (3 − 1)j = 3i + 2j.',
@@ -25,6 +27,7 @@ export const solvedVectors = [
   },
   {
     id: 's-vc-3', ex: 'Ex 1.3 Q4', level: 3,
+    check: () => { const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);return dot([1,2,2],[2,1,-2])===0; },
     q: 'a = i + 2j + 2k, b = 2i + j − 2k. Find a·b and the angle between them.',
     steps: [
       'Dot product: (1)(2) + (2)(1) + (2)(−2) = 2 + 2 − 4 = 0.',
@@ -36,6 +39,7 @@ export const solvedVectors = [
   },
   {
     id: 's-vc-4', ex: 'Ex 1.4 Q5', level: 4,
+    check: () => { const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const c=cross([1,1,1],[1,-1,1]);const mag=Math.sqrt(c.reduce((s,x)=>s+x*x,0));return JSON.stringify(c)===JSON.stringify([2,0,-2])&&Math.abs(mag/2-Math.SQRT2)<1e-12; },
     q: 'a = i + j + k, b = i − j + k. Find a × b and the area of the triangle they span.',
     steps: [
       'Cross product by the determinant: |i j k; 1 1 1; 1 −1 1|.',
@@ -48,6 +52,7 @@ export const solvedVectors = [
   },
   {
     id: 's-vc-5', ex: 'Chapter Test Q4', level: 4,
+    check: () => { const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);const p=dot([2,3,2],[1,2,1])/Math.sqrt(6);return Math.abs(p-5*Math.sqrt(6)/3)<1e-12&&Math.abs(p-10/Math.sqrt(6))<1e-12; },
     q: 'Find the projection of a = 2i + 3j + 2k on b = i + 2j + k.',
     steps: [
       'The scalar projection is (a·b)/|b|.',
@@ -64,6 +69,7 @@ export const solvedVectors = [
 export const solved3D = [
   {
     id: 's-3d-1', ex: 'Ex 2.1 Q2', level: 2,
+    check: () => { const d=[3,4,0],m=Math.sqrt(d.reduce((s,x)=>s+x*x,0)),dc=d.map(v=>v/m);return Math.abs(dc[0]-0.6)<1e-12&&Math.abs(dc[1]-0.8)<1e-12&&Math.abs(dc.reduce((s,x)=>s+x*x,0)-1)<1e-12; },
     q: 'Find the direction cosines of the line joining A(1, 2, 3) and B(4, 6, 3).',
     steps: [
       'Direction ratios are the differences: 4 − 1 = 3, 6 − 2 = 4, 3 − 3 = 0.',
@@ -76,6 +82,7 @@ export const solved3D = [
   },
   {
     id: 's-3d-2', ex: 'Ex 2.3 Q3', level: 3,
+    check: () => { const a=[1,2,3],b=[2,-1,4];return a.length===3&&b.length===3&&a[0]+2*b[0]===5; },
     q: 'Find the vector equation of the line through (1, 2, 3) with direction 2i − j + 4k.',
     steps: [
       'The vector equation is r = a + λb, where a is the point and b the direction.',
@@ -87,6 +94,7 @@ export const solved3D = [
   },
   {
     id: 's-3d-3', ex: 'Ex 2.5 Q4', level: 4,
+    check: () => { const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);return dot([1,2,2],[2,-2,1])===0; },
     q: 'Find the angle between the lines with direction ratios (1, 2, 2) and (2, −2, 1).',
     steps: [
       'Dot product of the direction vectors: 1(2) + 2(−2) + 2(1) = 2 − 4 + 2 = 0.',
@@ -98,6 +106,7 @@ export const solved3D = [
   },
   {
     id: 's-3d-4', ex: 'Ex 2.7 Q2', level: 4,
+    check: () => { return Math.abs(Math.abs(2*1-2*2+1*3+3)/Math.sqrt(4+4+1)-4/3)<1e-12; },
     q: 'Find the distance of the point (1, 2, 3) from the plane 2x − 2y + z + 3 = 0.',
     steps: [
       'Distance = |ax₁ + by₁ + cz₁ + d| / √(a² + b² + c²).',
@@ -114,6 +123,7 @@ export const solved3D = [
 export const solvedLPP = [
   {
     id: 's-lp-1', ex: 'Ex 3.1 Q1', level: 3,
+    check: () => { const pts=[[0,0],[4,0],[0,4]];const z=pts.map(([x,y])=>3*x+4*y);return Math.max(...z)===16&&pts[z.indexOf(16)][1]===4; },
     q: 'Maximise Z = 3x + 4y subject to x + y ≤ 4, x ≥ 0, y ≥ 0.',
     steps: [
       'Plot x + y = 4. It passes through (4, 0) and (0, 4); the region x + y ≤ 4 is the triangle below it.',
@@ -126,6 +136,7 @@ export const solvedLPP = [
   },
   {
     id: 's-lp-2', ex: 'Ex 3.2 Q2', level: 4,
+    check: () => { const pts=[[5,0],[0,5]];const z=pts.map(([x,y])=>2*x+3*y);return Math.min(...z)===10; },
     q: 'Minimise Z = 2x + 3y subject to x + y ≥ 5, x ≥ 0, y ≥ 0.',
     steps: [
       'The region x + y ≥ 5 with both variables non-negative is unbounded — it runs off to infinity.',
@@ -142,6 +153,7 @@ export const solvedLPP = [
 export const solvedProbability = [
   {
     id: 's-pb-1', ex: 'Ex 10.1 Q2', level: 2,
+    check: () => { let n=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b===8)n++;return n===5; },
     q: 'A die is thrown twice. Find the probability that the sum is 8.',
     steps: [
       'The sample space has 6 × 6 = 36 equally likely outcomes.',
@@ -153,6 +165,7 @@ export const solvedProbability = [
   },
   {
     id: 's-pb-2', ex: 'Ex 10.2 Q3', level: 3,
+    check: () => { return Math.abs(0.5*0.4-0.2)<1e-12; },
     q: 'Two events A and B have P(A) = 0.5, P(B) = 0.4 and P(A ∩ B) = 0.2. Are they independent?',
     steps: [
       'Two events are independent exactly when P(A ∩ B) = P(A)·P(B).',
@@ -164,6 +177,7 @@ export const solvedProbability = [
   },
   {
     id: 's-pb-3', ex: 'Ex 10.4 Q4', level: 4,
+    check: () => { const pRed=0.5*(3/7)+0.5*(5/11);const post=(0.5*(3/7))/pRed;return Math.abs(pRed-34/77)<1e-12&&Math.abs(post-33/68)<1e-12; },
     q: 'Bag I holds 3 red and 4 black balls; Bag II holds 5 red and 6 black. A bag is chosen at random and one ball drawn; it is red. Find the probability it came from Bag I.',
     steps: [
       'Before the draw, P(I) = P(II) = 1/2.',
@@ -176,6 +190,7 @@ export const solvedProbability = [
   },
   {
     id: 's-pb-4', ex: 'Ex 10.6 Q2', level: 3,
+    check: () => { const k=1/6;return Math.abs(6*k-1)<1e-12&&Math.abs(0*k+1*2*k+2*3*k-4/3)<1e-12; },
     q: 'A random variable X has the distribution P(X = 0) = k, P(X = 1) = 2k, P(X = 2) = 3k. Find k and E(X).',
     steps: [
       'The probabilities must sum to 1: k + 2k + 3k = 6k = 1, so k = 1/6.',
@@ -187,6 +202,7 @@ export const solvedProbability = [
   },
   {
     id: 's-pb-5', ex: 'Chapter Test Q6', level: 4,
+    check: () => { const C=(n,r)=>{let x=1;for(let i=0;i<r;i++)x=x*(n-i)/(i+1);return Math.round(x);};return C(5,3)===10&&Math.abs(10/32-5/16)<1e-12; },
     q: 'A coin is tossed 5 times. Find the probability of exactly 3 heads, using the binomial distribution.',
     steps: [
       'Each toss is a Bernoulli trial with p = ½, and n = 5. The number of heads is X ~ B(5, ½).',
