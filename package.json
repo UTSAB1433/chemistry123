@@ -6,7 +6,7 @@
   "description": "AllChemist \u2014 ISC Class 12 trainer for Chemistry, Physics, Mathematics, English 1 and English 2, built from the AllChemist notes.",
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
-    "test": "node tests/bank.test.mjs && node tests/formulas.test.mjs && node tests/share.test.mjs && node tests/theme-auth.test.mjs && node tests/subjects.test.mjs && node tests/greedy.test.mjs && node tests/generators.test.mjs",
+    "test": "node tests/board.test.mjs && node tests/bank.test.mjs && node tests/formulas.test.mjs && node tests/share.test.mjs && node tests/theme-auth.test.mjs && node tests/subjects.test.mjs && node tests/greedy.test.mjs && node tests/generators.test.mjs",
     "test:dom": "node tests/dom.test.mjs && node tests/dom-perfect.test.mjs",
     "build": "node scripts/build-single.mjs",
     "test:standalone": "node tests/standalone.test.mjs",

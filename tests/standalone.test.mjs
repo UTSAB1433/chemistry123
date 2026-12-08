@@ -26,7 +26,7 @@ const out = [];
 const ck = (c, m) => { out.push((c ? '  ok  ' : '  FAIL ') + m); if (!c) errors.push(m); };
 
 ck(!!$('#view'), 'app booted from file:// with no server');
-ck($$('.navrow [data-nav]').length === 6, 'nav rendered');
+ck($$('.navrow [data-nav]').length === 8, 'nav rendered');
 ck(!!$('.topbar .brand[data-nav]'), 'brand logo links home');
 ck(d.body.textContent.includes('ten chapters') || d.body.textContent.includes('Syllabus mastery'), 'home content rendered');
 ck(!!d.getElementById('wm'), 'AllChemist watermark present offline');

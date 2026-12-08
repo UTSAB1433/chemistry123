@@ -236,7 +236,8 @@ A(!!appRoute, 'app module loads with the generators wired in');
   for (const s of [phySubject, mathSubject]) {
     const html = subjectPractice(s);
     A(/data-p="sub-endless"/.test(html), `${s.name}: practice screen has an endless button`);
-    A(/data-p="sub-paper"/.test(html), `${s.name}: practice screen has an ISC paper button`);
+    A(new RegExp(`data-to="${s.id}-board"`).test(html), `${s.name}: practice screen links to the full board paper`);
+    A(new RegExp(`data-to="${s.id}-path"`).test(html), `${s.name}: practice screen links to Path to 100`);
     A((html.match(/Fresh questions/g) || []).length === s.units.length, `${s.name}: every chapter card offers fresh questions`);
   }
 }
@@ -326,23 +327,21 @@ log('\n--- clicking through: an ISC-style paper ---');
   const nav = [...document.querySelectorAll('.navrow [data-nav]')].find((n) => /practice/.test(n.dataset.nav));
   if (nav) nav.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   await flush();
-  const btn = view().querySelector('[data-p="sub-paper"]');
-  A(!!btn, 'physics practice screen offers an ISC-style paper');
+  const btn = view().querySelector('[data-to="phy-board"]');
+  A(!!btn, 'physics practice screen links to the full board paper');
   if (btn) {
     btn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     await flush();
     const txt = view().textContent || '';
-    A(/Section A/.test(txt) && /Section D/.test(txt), 'paper renders its four sections');
-    A(/70 marks/.test(txt), 'the paper advertises its 70-mark total');
-    const attempts = view().querySelectorAll('[data-p="paper-q"]').length;
-    A(attempts === 33, `33 questions to attempt (${attempts})`);
-    const q1 = view().querySelector('[data-p="paper-q"]');
-    if (q1) {
-      q1.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-      await flush();
-      A(!!view().querySelector('.qtext'), 'attempting a paper question opens it in the drill');
-      A(!!view().querySelector('#quit'), 'the drill can be exited back to the paper');
-    }
+    A(/Section A/.test(txt) && /Section D/.test(txt), 'the board paper screen shows all four sections of the blueprint');
+    A(/70/.test(txt) && /180 minutes|3 hours/i.test(txt), 'the paper advertises its 70-mark total and its three hours');
+    A(view().querySelectorAll('[data-board]').length >= 2, 'it offers a timed sitting and a half paper');
+    const start = view().querySelector('[data-board="untimed"]');
+    start.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    await flush();
+    A(!!view().querySelector('.qtext'), 'starting the paper puts a real question on screen');
+    A(!!view().querySelector('#board-next'), 'with the paper navigator');
+    A(view().querySelectorAll('[data-goto]').length === 33, `all 33 slots are reachable (${view().querySelectorAll('[data-goto]').length})`);
   }
 }
 

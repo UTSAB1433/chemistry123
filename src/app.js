@@ -19,11 +19,26 @@ import { phy, phySubject, phyTools, mountTools } from './views/physics/views.js'
 import { math, mathSubject } from './views/subject/maths.js';
 import { MATH_QUESTIONS } from './data/maths/bank.js';
 import { ENG2_UNIT_BY_ID, ENG2_UNITS } from './data/english/units.js';
-import { ENG2_QUESTIONS } from './data/english/bank.js';
+import { ENG1_QUESTIONS, ENG2_QUESTIONS } from './data/english/bank.js';
 import { eng1, eng2, eng1Subject, eng2Subject, storyLibrary } from './views/subject/english.js';
 import {
   subjectHub, subjectPractice, subjectUnit, subjectFormulas, subjectMistakes, runView, endlessView,
 } from './views/subject/hub.js';
+import {
+  BLUEPRINTS, blueprintTotal, buildExam, scoreExam, gapQuestions,
+} from './engine/exam.js';
+import {
+  examSetupHtml, examRunHtml, examZoneHtml, examResultHtml, createRunner, logSitting, examHistory,
+  currentQuestion,
+} from './views/exam.js';
+import { pathTo100Html } from './views/path.js';
+import { BRAND } from './data/brand.js';
+import { grindViewHtml, grindHudHtml } from './views/grind.js';
+import {
+  awardAnswer, awardSession, awardProven, awardCleanPaper, grindSummary, refreshBadges, resetGrind,
+} from './engine/grind.js';
+import { gradeScience } from './engine/scitext.js';
+import { gradeMath, looksLikeExpr } from './engine/mathexpr.js';
 import './data/physics/gen/index.js';
 import './data/maths/gen/index.js';
 import { drawQuestion, defsFor, buildPaper, paperSections, MARKS, makeRng } from './engine/gen.js';
@@ -34,6 +49,16 @@ import {
 } from './engine/cloud.js';
 
 const app = document.getElementById('app');
+
+// an answer inside a question component awards XP; the scoreboard in the shell
+// follows it immediately. Registered at boot, so the first answer of a session
+// is already live rather than one event behind.
+if (typeof window !== 'undefined') {
+  window.addEventListener('allchemist:xp', () => {
+    const strip = document.querySelector('.grind-strip');
+    if (strip) strip.innerHTML = grindHudHtml();
+  });
+}
 const root = () => document.getElementById('view');
 
 // The AllChemist logo is inlined as a base64 data URI by the build (window.__LOGO__),
@@ -52,34 +77,48 @@ const route = { name: 'home', unit: null, session: null, subject: 'chem' };
 const NAV_CHEM = [
   ['home', 'Home'],
   ['practice', 'Practice'],
+  ['path', '🎯 Path to 100'],
+  ['board', '📝 Board Paper'],
+  ['grind', '⚡ Grind'],
   ['gauntlet', '🔥 Gauntlet'],
   ['mistakes', 'Mistakes'],
   ['formulas', 'Formulas'],
-  ['exam', 'Mock Paper'],
 ];
 const NAV_MATH = [
   ['math', 'Home'],
   ['math-practice', 'Practice'],
+  ['math-path', '🎯 Path to 100'],
+  ['math-board', '📝 Board Paper'],
+  ['math-grind', '⚡ Grind'],
   ['math-formulas', 'Formulas'],
   ['math-mistakes', 'Mistakes'],
 ];
 const NAV_ENG1 = [
   ['eng1', 'Home'],
   ['eng1-practice', 'Practice'],
+  ['eng1-path', '🎯 Path to 100'],
+  ['eng1-board', '📝 Board Paper'],
+  ['eng1-grind', '⚡ Grind'],
   ['eng1-stories', 'Story ideas'],
   ['eng1-mistakes', 'Mistakes'],
 ];
 const NAV_ENG2 = [
   ['eng2', 'Home'],
   ['eng2-practice', 'Practice'],
+  ['eng2-path', '🎯 Path to 100'],
+  ['eng2-board', '📝 Board Paper'],
   ['eng2-macbeth', 'Macbeth'],
   ['eng2-prism', 'Prism'],
+  ['eng2-grind', '⚡ Grind'],
   ['eng2-rhapsody', 'Rhapsody'],
   ['eng2-mistakes', 'Mistakes'],
 ];
 const NAV_PHY = [
   ['phy', 'Home'],
   ['phy-practice', 'Practice'],
+  ['phy-path', '🎯 Path to 100'],
+  ['phy-board', '📝 Board Paper'],
+  ['phy-grind', '⚡ Grind'],
   ['phy-formulas', 'Formulas'],
   ['phy-tools', 'Tools'],
   ['phy-mistakes', 'Mistakes'],
@@ -87,9 +126,15 @@ const NAV_PHY = [
 /** screens that belong to a subject other than chemistry */
 const SUBJECT_ROUTES = {
   phy: 'phy', 'phy-practice': 'phy', 'phy-formulas': 'phy', 'phy-tools': 'phy', 'phy-mistakes': 'phy',
-  math: 'math', 'math-practice': 'math', 'math-formulas': 'math',
-  eng1: 'eng1', 'eng1-practice': 'eng1', 'eng1-writing': 'eng1', 'eng1-stories': 'eng1',
+  'phy-board': 'phy', 'phy-path': 'phy',
+  math: 'math', 'math-practice': 'math', 'math-formulas': 'math', 'math-mistakes': 'math',
+  'math-board': 'math', 'math-path': 'math',
+  eng1: 'eng1', 'eng1-practice': 'eng1', 'eng1-writing': 'eng1', 'eng1-stories': 'eng1', 'eng1-mistakes': 'eng1',
+  'eng1-board': 'eng1', 'eng1-path': 'eng1',
   eng2: 'eng2', 'eng2-practice': 'eng2', 'eng2-macbeth': 'eng2', 'eng2-prism': 'eng2', 'eng2-rhapsody': 'eng2',
+  'eng2-mistakes': 'eng2', 'eng2-board': 'eng2', 'eng2-path': 'eng2',
+  board: 'chem', path: 'chem', grind: 'chem',
+  'phy-grind': 'phy', 'math-grind': 'math', 'eng1-grind': 'eng1', 'eng2-grind': 'eng2',
 };
 const NAV_BY_SUBJECT = { phy: NAV_PHY, math: NAV_MATH, eng1: NAV_ENG1, eng2: NAV_ENG2 };
 const navFor = () => NAV_BY_SUBJECT[route.subject] || NAV_CHEM;
@@ -101,11 +146,11 @@ const sectionLetter = (id) => (SECTIONS.find((x) => x.id === id) || {}).letter |
 function shell(inner) {
   return `
     <header class="topbar">
-      <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 AllChemist \u00b7 Class 12">
+      <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 ${BRAND.name} \u00b7 Class 12">
         ${logoImg(34, '', true)}
         <span>
           <span class="bname">${esc(subjectOf(route.subject).short)}</span>
-          <small>AllChemist \u00b7 Class 12</small>
+          <small>${route.subject === 'chem' ? BRAND.chemLabel : BRAND.name} \u00b7 Class 12</small>
         </span>
       </div>
       <div class="subj-switch" role="tablist" aria-label="Subjects">
@@ -122,11 +167,12 @@ function shell(inner) {
         }).join('')}
       </nav>
     </header>
+    <div class="grind-strip">${grindHudHtml()}</div>
     <main class="shell" id="view">${inner}</main>
     <footer class="foot">
       ${logoImg(38, '', true)}
       <div style="flex:1;min-width:180px">
-        <div style="font-size:13px;font-weight:700;color:var(--txt)">AllChemist — Science Behind Success</div>
+        <div style="font-size:13px;font-weight:700;color:var(--txt)">${BRAND.name} — ${BRAND.tagline}</div>
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>
       </div>
       <div class="row" style="gap:6px">
@@ -209,9 +255,14 @@ function render() {
   else if (route.name === 'math-formulas') html = subjectFormulas(mathSubject);
   else if (route.name === 'math-mistakes') html = subjectMistakes(mathSubject);
   else if (route.name === 'math-unit') html = subjectUnit(mathSubject, route.unit);
+  else if (route.name === 'phy-board' || route.name === 'math-board' || route.name === 'eng1-board' || route.name === 'eng2-board') html = boardView();
+  else if (route.name === 'phy-path' || route.name === 'math-path' || route.name === 'eng1-path' || route.name === 'eng2-path') html = pathView();
   else if (route.name === 'sub-run') html = runView(descriptor(route.session && route.session.subject) || mathSubject, route.session);
   else if (route.name === 'sub-paper') html = subPaperView(descriptor(route.subject) || mathSubject);
   else if (route.name === 'sub-endless') html = endlessView(descriptor(route.subject) || mathSubject, route.session || {});
+  else if (route.name === 'board') html = boardView();
+  else if (route.name === 'grind' || /-grind$/.test(route.name)) html = grindViewHtml({ subjectName: subjectOf(route.subject).name });
+  else if (route.name === 'path') html = pathView();
   else if (route.name === 'eng1') html = subjectHub(eng1Subject);
   else if (route.name === 'eng1-practice') html = subjectPractice(eng1Subject);
   else if (route.name === 'eng1-stories') html = storyLibrary(route.unit || '');
@@ -245,6 +296,11 @@ function render() {
   else if (route.name === 'phy-run') wirePhyRun();
   else if (route.name === 'sub-run') wireSubRun();
   else if (route.name === 'sub-endless') wireEndless();
+  else if (route.name === 'board') wireBoard();
+  else if (route.name === 'grind' || /-grind$/.test(route.name)) wireGrind();
+  else if (route.name === 'path') wirePath();
+  else if (/-board$/.test(route.name)) wireBoard();
+  else if (/-path$/.test(route.name)) wirePath();
   // subject screens, and the generated paper screen, all use the subject wiring
   if (/^(phy|math|eng1|eng2|sub-paper)/.test(route.name)) wireSubjectViews();
   wirePhysics();
@@ -258,12 +314,44 @@ function afterRender() {
   document.querySelectorAll('[data-act="open-unit"]').forEach((el) => {
     el.onclick = () => { route.name = 'practice'; route.unit = el.dataset.unit; render(); window.scrollTo({top:0,behavior:'smooth'}); };
   });
+  // "keep grinding" appears on the grind screen too, so the adaptive drill is
+  // wired centrally — a button that only works on one screen is a dead button
+  repaintGrindHud();
+  const kick = document.querySelector('[data-act="hero-drill"]');
+  if (kick && !kick.onclick) {
+    kick.onclick = () => {
+      if (gauntletActive()) { toast('🔥 Finish the Gauntlet first.', 1800); return; }
+      startAdaptive();
+    };
+  }
   const reset = document.getElementById('reset-all');
   if (reset) reset.onclick = () => {
     if (confirm('Erase all progress, mastery and mistake history? This cannot be undone.')) {
       resetAll(); toast('Progress reset. Fresh start.'); render();
     }
   };
+}
+
+
+// the headline is a measurement, not a slogan: it moves as marks become safe
+function headlineGap() {
+  const papers = [
+    { q: BANK, rec: state.q }, { q: PHY_QUESTIONS, rec: phy.state.q },
+    { q: MATH_QUESTIONS, rec: math.state.q }, { q: ENG1_QUESTIONS, rec: eng1.state.q },
+    { q: ENG2_QUESTIONS, rec: eng2.state.q },
+  ];
+  let total = 0; let secured = 0;
+  for (const p of papers) {
+    total += p.q.length;
+    for (const q of p.q) {
+      const r = p.rec[q.id];
+      if (r && r.right >= 2 && (r.streak || 0) >= 2) secured += 1;
+    }
+  }
+  if (!secured) return 'Five board papers. One measured path to full marks.';
+  const left = total - secured;
+  if (!left) return 'Every question proven twice. Now sit a clean paper, twice.';
+  return `${left} question${left === 1 ? '' : 's'} still standing between you and 100.`;
 }
 
 /* ---------------------------------------------------------------- HOME */
@@ -279,15 +367,18 @@ function viewHome() {
   <section class="hero">
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:20px">
       <div style="flex:1;min-width:260px">
-        <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} Built from your AllChemist notes &amp; papers</span>
-        <h1 style="margin-top:14px">${greet}.<br/><span class="grad">Zero gaps before the board paper.</span></h1>
-        <p style="max-width:580px">Five papers in one place: <b>${BANK.length}</b> chemistry questions, <b>${PHY_QUESTIONS.length}</b> physics, <b>${MATH_QUESTIONS.length}</b> mathematics, plus English 1 language and English 2 literature. Physics and Maths also run <b>endless generators</b> — 123 question families that write a new numerical every time — and a fresh <b>ISC-style paper</b> on the board blueprint. The engine watches every answer and drags your weak points back until a chapter is nailed twice in a row.</p>
+        <span class="chip" style="display:inline-flex;align-items:center;gap:7px">${logoImg(18)} ${BRAND.name} \u00b7 ${BRAND.tagline}</span>
+        <h1 style="margin-top:14px">${greet}.<br/><span class="grad">${headlineGap()}</span></h1>
+        <p style="max-width:580px">Five papers in one place: <b>${BANK.length}</b> chemistry questions, <b>${PHY_QUESTIONS.length}</b> physics, <b>${MATH_QUESTIONS.length}</b> mathematics, plus English 1 language and English 2 literature. Physics and Maths also run <b>endless generators</b> — 123 question families that write a new numerical every time — and a fresh <b>ISC-style paper</b> on the board blueprint. The engine watches every answer and drags your weak points back until a chapter is nailed twice in a row. Every answer also pays <b>XP</b> — ranks, daily streaks, missions, combos and medals, so the grind has something to win.</p>
         <div class="row" style="margin-top:6px">
           <button class="btn primary big" data-act="hero-drill">⚡ Adaptive drill</button>
           <button class="btn big" data-subj="phy">🔬 Physics</button>
           <button class="btn big" data-subj="math">📐 Mathematics</button>
           <button class="btn big" data-subj="eng1">📝 English 1</button>
           <button class="btn big" data-subj="eng2">📚 English 2</button>
+          <button class="btn big" data-nav="grind">⚡ The Grind</button>
+          <button class="btn big" data-p="sub-go" data-to="path">🎯 Path to 100</button>
+          <button class="btn big ghost" data-p="sub-go" data-to="board">📝 Sit a board paper</button>
           <button class="btn ghost big" data-nav="gauntlet">🔥 Enter the Gauntlet</button>
           <button class="btn ghost big" data-act="share">🔗 Share with friends</button>
         </div>
@@ -309,6 +400,10 @@ function viewHome() {
       <div class="stat"><div class="n">${s.clears}</div><div class="l">Gauntlet clears</div></div>
     </div>
   </section>
+
+  <h2 style="margin:26px 0 4px">The five papers — where the 100 stands</h2>
+  <p style="font-size:13.5px">A question counts only when you have answered it right twice in a row and not missed it since. That is the honest distance to a clean hundred.</p>
+  <div class="grid g3">${papersBoardHtml()}</div>
 
   ${miss > 0 ? `
   <div class="card" style="margin:18px 0;border-color:rgba(251,191,36,.32);background:rgba(251,191,36,.07)">
@@ -363,6 +458,40 @@ function viewHome() {
     <button class="btn ghost" id="reset-all" style="font-size:12px;padding:8px 12px">Reset progress</button>
   </div>
   `;
+}
+
+
+/* ---------------- the five-paper board: where the 100 stands, right now ---------------- */
+function papersBoardHtml() {
+  const rows = [
+    { id: 'chem', name: 'Chemistry', accent: '#7c5cff', questions: BANK, records: state.q, to: 'path' },
+    { id: 'phy', name: 'Physics', accent: '#0ea5e9', questions: PHY_QUESTIONS, records: phy.state.q, to: 'phy-path' },
+    { id: 'math', name: 'Mathematics', accent: '#f59e0b', questions: MATH_QUESTIONS, records: math.state.q, to: 'math-path' },
+    { id: 'eng1', name: 'English 1', accent: '#ec4899', questions: ENG1_QUESTIONS, records: eng1.state.q, to: 'eng1-path' },
+    { id: 'eng2', name: 'English 2', accent: '#14b8a6', questions: ENG2_QUESTIONS, records: eng2.state.q, to: 'eng2-path' },
+  ];
+  return rows.map((r) => {
+    // an older build stored percentages as 0–1; both shapes are read correctly
+    const total = r.questions.length || 1;
+    let secured = 0;
+    for (const q of r.questions) {
+      const rec = r.records[q.id];
+      if (rec && rec.right >= 2 && (rec.streak || 0) >= 2) secured += 1;
+    }
+    const pct = Math.round((secured / total) * 100);
+    const sittings = examHistory(r.id);
+    const best = sittings.reduce((a, h) => Math.max(a, h.pct <= 1 ? h.pct * 100 : h.pct), 0);
+    return `<div class="card hoverable" data-p="sub-go" data-to="${r.to}">
+      <div class="row" style="justify-content:space-between">
+        <b style="font-size:13.5px;color:${r.accent}">${esc(r.name)}</b>
+        <span class="chip ${pct === 100 ? 'good' : pct >= 50 ? 'warn' : 'bad'}">${pct}%</span>
+      </div>
+      <div class="bar" style="margin-top:10px"><i style="width:${pct}%;background:linear-gradient(90deg,${r.accent},${r.accent}88)"></i></div>
+      <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:8px">
+        <span>${secured}/${total} proven</span><span>${best ? `best paper ${Math.round(best)}%` : 'no sitting yet'}</span>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function planCard(weak, s) {
@@ -629,7 +758,7 @@ function wirePhyRun() {
   const s = route.session;
   if (!s || route.name !== 'phy-run') return;
   if (s.i >= s.ids.length) {
-    if (!s.logged) { phy.logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; }
+    if (!s.logged) { phy.logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; awardSession({ subject: 'phy' }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => phyBeginRun(s.mistakes, { title: 'Physics · mistake re-drill', unit: s.meta.unit });
     const again = document.getElementById('again');
@@ -775,7 +904,7 @@ function wireSubRun() {
   if (!s || !ses) return;
   const byId = Object.fromEntries(s.questions.map((q) => [q.id, q]));
   if (ses.i >= ses.ids.length) {
-    if (!ses.logged) { s.store.logRun({ title: ses.meta.title, right: ses.right, total: ses.ids.length }); ses.logged = true; }
+    if (!ses.logged) { s.store.logRun({ title: ses.meta.title, right: ses.right, total: ses.ids.length }); ses.logged = true; awardSession({ subject: s.id }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => subBeginRun(s, ses.mistakes, { title: `${s.name} · mistake re-drill`, unit: ses.meta.unit });
     const again = document.getElementById('again');
@@ -1189,7 +1318,7 @@ function wireRun() {
   if (!s || route.name !== 'run') return;
 
   if (s.i >= s.ids.length) {
-    if (!s.logged) { logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; }
+    if (!s.logged) { logRun({ title: s.meta.title, right: s.right, total: s.ids.length }); s.logged = true; awardSession({ subject: 'chem' }); refreshBadges(); }
     const redo = document.getElementById('redo-miss');
     if (redo) redo.onclick = () => beginRun(s.mistakes, { title: 'Mistake re-drill', unit: s.meta.unit });
     const again = document.getElementById('again');
@@ -2309,7 +2438,7 @@ function viewExam() {
   if (route.session?.exam) return viewExamRun(route.session);
   return `
     <h1 style="font-size:34px">Mock paper</h1>
-    <p>A no-feedback sitting modelled on the AllChemist Paper I: one mark per question, mixed chapters, nothing revealed until the end.</p>
+    <p>A no-feedback sitting modelled on the chemistry Paper I: one mark per question, mixed chapters, nothing revealed until the end.</p>
     <div class="grid g3" style="margin-top:22px">
       <div class="card">
         <h3>⚡ Quick paper · 10 Q</h3>
@@ -2515,18 +2644,12 @@ function mountWatermark() {
   const src = (typeof window !== 'undefined' && window.__MARK__) || LOGO_SRC;
   if (!src) return;  // no logo baked in (bare dev page) — nothing to draw
 
-  /* The mark has to erase the QUESTION, not decorate it. A faint logo still
-     leaves every word readable, so the watermark layer also carries the owner's
-     identification text tiled across the middle of the viewport, in the same
-     colour as the question text. Any photo or screenshot of a question shows a
-     legible owner strip over the words — which is exactly why reposting it is
-     pointless — while normal reading is untouched because the strip is offset
-     from the reading path and toggles off. */
-  const owner = 'AllChemist by Arijit Sir · not for redistribution';
-  const strip = `<span class="wm-strip">${owner}</span>`;
+  /* One tiled layer of the AllChemist mark, behind the text. It used to be two
+     layers plus owner strips at 90°, which put a dark band of text straight
+     across the middle of every question — unreadable, and the first thing a
+     student asks to have removed. */
   const tile = `<img src="${src}" alt="" />`;
   const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
-  const strips = (n) => `<div class="wm-strips">${strip.repeat(n)}</div>`;
 
   if (existing) { existing.innerHTML = wmMarkup(); return; }
   const wm = document.createElement('div');
@@ -2535,10 +2658,13 @@ function mountWatermark() {
   wm.innerHTML = wmMarkup();
   document.body.appendChild(wm);
 
+  /* The vertical owner strips across the middle of the screen were the thing
+     that made the app hard to read — a black band of text over the question.
+     They are gone. The mark now identifies the CHEMISTRY material only, and it
+     stays behind the glass where it cannot fight the question for attention.
+     A rule, not a wall: the work is still visibly AllChemist's. */
   function wmMarkup() {
-    return `<div class="wm-layer">${grid(20)}</div>
-      <div class="wm-layer b">${grid(20)}</div>
-      <div class="wm-layer c">${strips(24)}</div>`;
+    return `<div class="wm-layer">${grid(16)}</div>`;
   }
 }
 
@@ -2826,6 +2952,316 @@ function openSignedInModal() {
     toast('Logged out of this device.');
     render();
   };
+}
+
+
+/* ================================================================
+ * Board papers and Path to 100
+ * ================================================================
+ * One engine, five papers. Each paper keeps its own sitting history, its own
+ * timer and its own mark ledger, and the result screen produces the only list
+ * that matters: every mark dropped, with the topic that dropped it.
+ */
+const BOARD_SUBJECT_OF = { board: 'chem', path: 'chem', exam: 'chem' };
+const boardSubjectId = () => BOARD_SUBJECT_OF[route.name] || route.subject || 'chem';
+
+/** the live bank + store + accent for whichever paper we are in */
+function boardContext(id) {
+  if (id === 'chem') {
+    return { id: 'chem', name: 'Chemistry', accent: '#7c5cff', questions: BANK, records: state.q, store: null, units: UNITS };
+  }
+  const s = descriptor(id);
+  if (!s) return null;
+  return { id, name: s.name, accent: s.accent, questions: s.questions, records: s.store.state.q, store: s.store, units: s.units };
+}
+
+const BOARD_RUN = { run: null };
+
+function boardView() {
+  const id = boardSubjectId();
+  const ctx = boardContext(id);
+  if (!ctx) return '<p>Unknown paper.</p>';
+  const run = BOARD_RUN.run;
+  if (run && run.open && run.subject === id) {
+    if (run.submitted) return examResultHtml(run.paper, run.score, { accent: ctx.accent, subject: id });
+    return examRunHtml(run, { accent: ctx.accent });
+  }
+  return examSetupHtml(id, ctx);
+}
+
+function boardStart(mode) {
+  const id = boardSubjectId();
+  const ctx = boardContext(id);
+  if (!ctx) return;
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  let paper = buildExam(id, { seed, bank: ctx.questions, records: ctx.records });
+  if (!paper) { toast('No blueprint for this paper yet'); return; }
+  if (mode === 'half') {
+    // half paper: the first two sections, and half the clock
+    const keep = new Set(paper.sections.slice(0, 2).map((s) => s.key));
+    paper = { ...paper, slots: paper.slots.filter((s) => keep.has(s.section)), sections: paper.sections.slice(0, 2) };
+    paper.total = paper.slots.reduce((a, s) => a + s.marks, 0);
+    paper.minutes = Math.round(paper.minutes / 2);
+    paper.name = `${paper.name} · half paper`;
+  }
+  const run = createRunner();
+  run.subject = id;
+  run.paper = paper;
+  run.timed = mode !== 'untimed';
+  run.endsAt = Date.now() + paper.minutes * 60 * 1000;
+  run.open = true;
+  BOARD_RUN.run = run;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (run.timed) startBoardClock();
+}
+
+function startBoardClock() {
+  if (BOARD_RUN.timer) clearInterval(BOARD_RUN.timer);
+  BOARD_RUN.timer = setInterval(() => {
+    const run = BOARD_RUN.run;
+    if (!run || !run.open || run.submitted) { clearInterval(BOARD_RUN.timer); BOARD_RUN.timer = null; return; }
+    const el = document.getElementById('board-clock');
+    const left = (run.endsAt - Date.now()) / 1000;
+    if (el) {
+      el.textContent = clockText(left);
+      el.classList.toggle('warn', left <= 900 && left > 300);
+      el.classList.toggle('bad', left <= 300);
+    }
+    if (left <= 0) { clearInterval(BOARD_RUN.timer); BOARD_RUN.timer = null; boardSubmit(true); }
+  }, 1000);
+}
+
+function clockText(secs) {
+  const s2 = Math.max(0, Math.round(secs));
+  const p = (n) => String(n).padStart(2, '0');
+  return `${Math.floor(s2 / 3600)}:${p(Math.floor((s2 % 3600) / 60))}:${p(s2 % 60)}`;
+}
+
+function boardPaint() {
+  const run = BOARD_RUN.run;
+  const ctx = boardContext(run.subject);
+  if (!ctx) return;
+  const slot = run.paper.slots[run.i];
+  const zone = document.getElementById('board-zone');
+  if (!zone || !slot) return;
+  const prev = run.answers[slot.n];
+  zone.innerHTML = examZoneHtml({ ...slot, q: currentQuestion(run, slot) }, prev);
+  const inp = zone.querySelector('#board-in');
+  if (inp) {
+    inp.oninput = () => { run.answers[slot.n] = inp.value; };
+    inp.focus();
+  }
+  zone.querySelectorAll('.opt').forEach((b) => {
+    b.onclick = () => {
+      zone.querySelectorAll('.opt').forEach((x) => x.classList.remove('sel'));
+      b.classList.add('sel');
+      run.answers[slot.n] = Number(b.dataset.i);
+    };
+  });
+  // internal choice: switching to the alternative clears the answer, because the
+  // answer belonged to the other question
+  document.querySelectorAll('[data-either]').forEach((b) => {
+    b.onclick = () => {
+      const wantAlt = b.dataset.either === '1';
+      const hasAlt = run.alt.has(slot.n);
+      if (wantAlt === hasAlt) return;
+      if (wantAlt) run.alt.add(slot.n); else run.alt.delete(slot.n);
+      delete run.answers[slot.n];
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+  const flag = document.getElementById('board-flag');
+  if (flag) flag.onclick = () => {
+    if (run.flagged.has(slot.n)) run.flagged.delete(slot.n); else run.flagged.add(slot.n);
+    render();
+  };
+}
+
+function wireBoard() {
+  const run = BOARD_RUN.run;
+  const id = boardSubjectId();
+  // setup screen buttons
+  document.querySelectorAll('[data-board]').forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.board === 'again') { BOARD_RUN.run = null; boardStart('timed'); return; }
+      boardStart(b.dataset.board);
+    };
+  });
+  if (!run || run.subject !== id || !run.open) return;
+  if (run.submitted) {
+    const drill = document.getElementById('board-drill');
+    if (drill) drill.onclick = () => {
+      const ids = (run.score.losses || []).map((l) => l.q.id).filter(Boolean);
+      if (!ids.length) return;
+      if (run.subject === 'chem') { beginRun(ids, { title: 'Board paper · every dropped mark' }); return; }
+      const s = descriptor(run.subject);
+      if (s) subBeginRun(s, ids, { title: `${s.name} · every dropped mark`, unit: null });
+    };
+    return;
+  }
+  boardPaint();
+  const go2 = (idx) => { run.i = idx; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const prev = document.getElementById('board-prev');
+  if (prev) prev.onclick = () => go2(Math.max(0, run.i - 1));
+  const next = document.getElementById('board-next');
+  if (next) next.onclick = () => {
+    if (run.i >= run.paper.slots.length - 1) { boardSubmit(false); return; }
+    go2(run.i + 1);
+  };
+  const sub = document.getElementById('board-submit');
+  if (sub) sub.onclick = () => boardSubmit(false);
+  const quit = document.getElementById('board-quit');
+  if (quit) quit.onclick = () => {
+    if (confirm('Abandon this paper? Nothing is scored.')) {
+      if (BOARD_RUN.timer) clearInterval(BOARD_RUN.timer);
+      BOARD_RUN.timer = null;
+      BOARD_RUN.run = null;
+      render();
+    }
+  };
+  document.querySelectorAll('[data-goto]').forEach((b) => {
+    b.onclick = () => go2(Number(b.dataset.goto));
+  });
+}
+
+function boardSubmit(auto) {
+  const run = BOARD_RUN.run;
+  if (!run || run.submitted) return;
+  if (!auto) {
+    const answered = Object.keys(run.answers).filter((k) => run.answers[k] !== '' && run.answers[k] != null).length;
+    if (answered < run.paper.slots.length && !confirm(`You have answered ${answered} of ${run.paper.slots.length}. Submit anyway?`)) return;
+  }
+  if (BOARD_RUN.timer) clearInterval(BOARD_RUN.timer);
+  BOARD_RUN.timer = null;
+  const ctx = boardContext(run.subject);
+  const review = run.paper.slots.map((slot) => {
+    const value = run.answers[slot.n];
+    const empty = value === undefined || value === '' || value == null;
+    const asked = currentQuestion(run, slot);
+    const res = empty ? { ok: false, partial: false, note: 'left blank' } : gradeFor(asked, value);
+    return { n: slot.n, ok: res.ok, partial: res.partial, note: res.note, value, q: asked };
+  });
+  run.review = review;
+  run.score = scoreExam(run.paper, review);
+  run.submitted = true;
+  // the ledger: a dropped mark is a missed question, recorded against its own id
+  for (const r of review) {
+    const slot = run.paper.slots.find((s) => s.n === r.n);
+    if (!slot) continue;
+    const asked = r.q || slot.q;            // the alternative, if that is what was sat
+    if (run.subject === 'chem') record(asked.id, r.ok, r.partial);
+    else {
+      const s = descriptor(run.subject);
+      if (s) s.store.record(asked.id, r.ok, r.partial);
+    }
+  }
+  // finishing a full paper is the single biggest thing a student can do here
+  if (run.score.perfect) awardCleanPaper(run.subject);
+  awardSession({ subject: run.subject, kind: 'board' });
+  refreshBadges();
+  const weakest = run.score.sections.slice().sort((a, b) => (a.got / (a.max || 1)) - (b.got / (b.max || 1)))[0];
+  logSitting(run.subject, {
+    at: Date.now(),
+    got: Math.round(run.score.got * 2) / 2,
+    max: run.score.max,
+    pct: Math.round(run.score.pct * 100) / 100, // 0–1, the same units as every other percentage here
+    losses: run.score.losses.length,
+    timed: !!run.timed,
+    weakest: weakest ? weakest.title : '',
+    seed: run.paper.seed,
+  });
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** the same graders the practice screens use */
+function gradeFor(q, value) {
+  if (!q) return { ok: false, partial: false };
+  if (q.type === 'mcq') return grade(q, value);
+  if (q.type === 'numeric') return grade(q, value);
+  if (q.subject && q.subject !== 'chem') {
+    const exprQuestion = q.expr || (q.subject === 'math' && !q.sciAnswer && looksLikeExpr(q.a));
+    return exprQuestion ? gradeMath(q, value) : gradeScience(q, value);
+  }
+  return grade(q, value);
+}
+
+/* ---------------- Path to 100 ---------------- */
+function pathView() {
+  const id = boardSubjectId();
+  const ctx = boardContext(id);
+  if (!ctx) return '<p>Unknown paper.</p>';
+  return pathTo100Html(id, {
+    name: ctx.name,
+    accent: ctx.accent,
+    units: ctx.units,
+    questions: ctx.questions,
+    records: ctx.records,
+    store: ctx.store,
+    history: examHistory(id),
+  });
+}
+
+function wirePath() {
+  document.querySelectorAll('[data-board-link]').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.boardLink;
+      route.subject = id;
+      go(id === 'chem' ? 'board' : `${id}-board`);
+    };
+  });
+  document.querySelectorAll('[data-gap]').forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.gap;
+      const ctx = boardContext(id);
+      if (!ctx) return;
+      const unit = b.dataset.unit || null;
+      const pool = unit ? ctx.questions.filter((q) => q.unit === unit) : ctx.questions;
+      const ids = gapQuestions(pool, ctx.records, 12).map((q) => q.id);
+      if (!ids.length) { toast('Nothing left in this gap — every question here is proven.'); return; }
+      if (id === 'chem') { beginRun(ids, { title: 'Path to 100 · the live risks' }); return; }
+      const s = descriptor(id);
+      if (s) subBeginRun(s, ids, { title: `${s.name} · closing the gap`, unit });
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- the grind */
+/** the strip is a live scoreboard: it must move when XP does */
+function repaintGrindHud() {
+  const strip = document.querySelector('.grind-strip');
+  if (!strip) return;
+  strip.innerHTML = grindHudHtml();
+}
+
+
+function wireGrind() {
+  const reset = document.getElementById('grind-reset');
+  if (reset) reset.onclick = () => {
+    if (!confirm('Reset XP, ranks, streaks and medals? Your practice progress and mistakes are kept.')) return;
+    resetGrind();
+    toast('The grind is reset. Progress and mistakes are untouched.');
+    render();
+  };
+}
+
+/** a floating "+12 XP" where the eye already is, plus a rank-up banner */
+function paintGrindPop(payload) {
+  if (!payload) return;
+  const host = document.querySelector('.qwrap') || document.getElementById('view');
+  if (!host) return;
+  const pop = document.createElement('div');
+  pop.className = 'xp-pop';
+  pop.innerHTML = `+${payload.gains} XP${payload.combo > 1 ? `<span class="xp-combo">x${payload.combo}</span>` : ''}`;
+  host.appendChild(pop);
+  setTimeout(() => pop.remove(), 1200);
+  if (payload.rankedUp) {
+    toast(`${payload.rank.emoji} Rank up — ${payload.rank.name}!`, 2600);
+  } else if (payload.mission) {
+    toast(`🎯 Mission complete: ${payload.mission.text} (+${payload.mission.xp} XP)`, 2600);
+  }
 }
 
 /* ---------------------------------------------------------------- global wiring */

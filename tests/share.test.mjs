@@ -30,7 +30,7 @@ const dom = new JSDOM(html, {
 await new Promise((r) => setTimeout(r, 350));
 const d = dom.window.document;
 ok(!!d.querySelector('#view'), 'boots from index.html alone');
-ok(d.querySelectorAll('.navrow [data-nav]').length === 6, 'full nav rendered');
+ok(d.querySelectorAll('.navrow [data-nav]').length === 8, 'full nav rendered');
 ok(d.querySelectorAll('[data-act="open-unit"]').length === 10, 'all ten chapters present');
 ok(!!d.querySelector('[data-act="share"]'), 'share button present');
 

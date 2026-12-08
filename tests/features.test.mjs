@@ -122,7 +122,7 @@ assert(questionOnScreen() === false, 'a detached/hidden question does not arm th
 console.log('\n--- 4. regression: page still boots ---');
 await import('../src/app.js');
 const navs = [...document.querySelectorAll('.navrow [data-nav]')];
-assert(navs.length === 6, 'six nav tabs');
+assert(navs.length === 8, 'eight nav tabs');
 navs.find((b) => b.dataset.nav === 'formulas').click();
 assert(document.body.textContent.includes('formula'), 'formula sheet renders');
 assert(document.querySelectorAll('.fcard').length === FORMULAS.length, 'every formula is on the sheet');
@@ -154,15 +154,14 @@ console.log('\n--- 5. watermark markup ---');
 // file supplies window.__MARK__. Check the markup contract and the CSS z-order.
 const { readFileSync } = await import('node:fs');
 const appSrc = readFileSync('src/app.js', 'utf8');
-assert(/wm-layer">\$\{grid\(20\)\}/.test(appSrc) && /wm-layer b">\$\{grid\(20\)\}/.test(appSrc),
-  'watermark renders two tiled layers of logo marks');
-assert(/wm-layer c">\$\{strips\(24\)\}/.test(appSrc) && /AllChemist by Arijit Sir/.test(appSrc),
-  'an owner strip is tiled over the question so a capture is identifiable');
-assert(appSrc.includes('AllChemist by Arijit Sir'),
-  'the strip names the owner plainly (AllChemist by Arijit Sir)');
+assert(/wm-layer">\$\{grid\(\d+\)\}/.test(appSrc), 'watermark renders a tiled layer of logo marks');
+// The rotated owner strips were removed: a band of black text down the middle
+// of every question. The mark is now the tiled logo layer only.
+assert(!/wm-layer c">/.test(appSrc), 'the rotated owner strip is gone from the watermark');
+assert(!appSrc.includes('wm-strip'), 'no owner-strip markup is generated anywhere');
 const cssText = readFileSync('src/styles.css', 'utf8');
-assert(cssText.includes('html.shield-hit #wm .wm-strip { opacity: 0.5; }'),
-  'the owner strip comes forward while the shield trips');
+assert(!cssText.includes('.wm-strip'), 'and no strip styling is left behind to come back');
+assert(/wm-layer">\$\{grid\(16\)\}/.test(appSrc), 'the tiled mark itself is still drawn');
 assert(/wm\.setAttribute\('aria-hidden', 'true'\)/.test(appSrc), 'watermark is aria-hidden (decorative)');
 const css = readFileSync('src/styles.css', 'utf8');
 const wmBlock = css.slice(css.indexOf('\n#wm {'), css.indexOf('html[data-wm="off"] #wm'));
