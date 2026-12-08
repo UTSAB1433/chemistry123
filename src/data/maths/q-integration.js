@@ -6,7 +6,7 @@ export const qIntegrals = [
     a: 'x^3/3',
     e: '∫xⁿ dx = xⁿ⁺¹/(n + 1) with n = 2, so the answer is x³/3 + C.',
     why: 'The constant of integration is optional in this checker but compulsory in the board paper — write + C.',
-    src: 'NCERT Ch 7',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mt-02', t: 'Substitution', lvl: 2, type: 'text', expr: true, integral: true,
@@ -14,7 +14,6 @@ export const qIntegrals = [
     a: 'sin(x^2)',
     e: 'Put u = x², du = 2x dx. Then the integral is ∫cos u du = sin u + C = sin(x²) + C.',
     why: 'Substitution works when the derivative of the inside is already sitting outside as a factor.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mt-03', t: 'By parts', lvl: 2, type: 'text', expr: true, integral: true,
@@ -30,7 +29,6 @@ export const qIntegrals = [
     a: 'x*ln(x) - x',
     e: 'Take u = ln x and dv = dx: uv − ∫v du = x ln x − ∫x(1/x) dx = x ln x − x + C.',
     why: 'A lone logarithm has no obvious dv, but dv = dx always works — that trick appears every year.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mt-05', t: 'Partial fractions', lvl: 3, type: 'text', expr: true, integral: true,
@@ -46,7 +44,7 @@ export const qIntegrals = [
     a: 0.333, tol: 0.01, unit: '',
     e: '[x³/3] from 0 to 1 = 1/3 ≈ 0.333.',
     why: 'For a definite integral the constant cancels, so never write + C in a definite answer.',
-    src: 'NCERT Ch 7',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mt-07', t: 'Property', lvl: 3, type: 'numeric',
@@ -54,7 +52,6 @@ export const qIntegrals = [
     a: 0.785, tol: 0.01, unit: 'π',
     e: 'Using x → π/2 − x, the integral equals ∫cos x/(cos x + sin x) dx. Adding the two copies gives 2I = ∫1 dx over [0, π/2] = π/2, so I = π/4 ≈ 0.785 in units of π.',
     why: 'The x → a − x substitution is the standard trick for a symmetric pair; adding I + I is the whole solution.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mt-08', t: 'Odd/even', lvl: 2, type: 'numeric',
@@ -70,7 +67,7 @@ export const qIntegrals = [
     a: 2.67, tol: 0.1, unit: 'sq units',
     e: 'A = ∫₀² x² dx = [x³/3]₀² = 8/3 ≈ 2.67 square units.',
     why: 'Area under a curve above the axis is just the definite integral; nothing is subtracted.',
-    src: 'NCERT Ch 8',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mt-10', t: 'Area between curves', lvl: 3, type: 'text',
@@ -90,7 +87,7 @@ export const qDiffEq = [
     a: 2, tol: 0.01, unit: '',
     e: 'The order is the highest derivative present: d²y/dx², so order 2. The degree would be 3, the power of that highest derivative.',
     why: 'Order = highest derivative; degree = its power. Two different questions that look alike.',
-    src: 'NCERT Ch 9',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'me-02', t: 'Variable separable', lvl: 2, type: 'text',
@@ -99,7 +96,6 @@ export const qDiffEq = [
     steps: ['Separate the variables: dy/y = dx/x.', 'Integrate both sides.', 'Combine the constants: ln|y| = ln|x| + c, so y = kx.', 'State the family of solutions.'],
     e: 'Combine the constants into one right at the end — writing c₁ and c₂ separately and leaving them is untidy and loses a mark.',
     why: 'Variable separable is the first thing to try: can everything in y go one side?',
-    src: 'CBSE 2018',
   },
   {
     id: 'me-03', t: 'Integrating factor', lvl: 2, type: 'text',
@@ -116,7 +112,6 @@ export const qDiffEq = [
     a: 6, tol: 0.1, unit: '',
     e: 'y = x² + C. Using y(1) = 3: 3 = 1 + C, so C = 2 and y = x² + 2. At x = 2, y = 6.',
     why: 'Integrate first, then apply the condition to fix C, then substitute. Doing it in any other order gives the wrong constant.',
-    src: 'CBSE 2019',
   },
   {
     id: 'me-05', t: 'Homogeneous', lvl: 3, type: 'text',
@@ -136,7 +131,7 @@ export const qAppIntegrals = [
     q: 'Find the area of the region bounded by y = 2x, the x-axis and the ordinate x = 3.',
     a: '9 sq units',
     e: 'Area = ∫₀³ 2x dx = [x²]₀³ = 9. Geometrically it is a right triangle of base 3 and height 6, so ½ × 3 × 6 = 9.',
-    src: 'M.L. AGARWAL · APPLICATION OF INTEGRALS',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'isc-ai-2', t: 'Area between a parabola and a line', lvl: 2,
@@ -144,21 +139,21 @@ export const qAppIntegrals = [
     a: '4/3 sq units',
     e: 'They meet where x² = 2x, i.e. x = 0 and x = 2. Area = ∫₀²(2x − x²)dx = [x² − x³/3]₀² = 4 − 8/3 = 4/3.',
     why: 'Subtract the lower curve from the upper one; the intersection points are the limits.',
-    src: 'S.N. DEY · AREA UNDER CURVES',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'isc-ai-3', t: 'Area of a circle by integration', lvl: 3,
     q: 'Using integration, find the area of the circle x² + y² = 25 in the first quadrant, and hence the whole area.',
     a: 'The first-quadrant part is 25π/4 and the whole circle is 25π sq units.',
     e: 'Area = ∫₀⁵ √(25 − x²)dx = [x√(25 − x²)/2 + (25/2)sin⁻¹(x/5)]₀⁵ = (25/2)(π/2) = 25π/4. Multiplying by four gives 25π.',
-    src: 'M.L. AGARWAL · APPLICATION OF INTEGRALS',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'isc-ai-4', t: 'Area between two parabolas', lvl: 3,
     q: 'Find the area common to the parabolas y² = 4x and x² = 4y.',
     a: '16/3 sq units',
     e: 'They meet at (0,0) and (4,4). On 0 ≤ x ≤ 4 the curve y² = 4x is the upper one (y = 2√x) and x² = 4y is the lower (y = x²/4). Area = ∫₀⁴(2√x − x²/4)dx = [4x^(3/2)/3 − x³/12]₀⁴ = 32/3 − 64/12 = 32/3 − 16/3 = 16/3.',
-    src: 'S.N. DEY · AREA UNDER CURVES',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'isc-ai-5', t: 'Area with the y-axis', lvl: 2,
@@ -166,6 +161,6 @@ export const qAppIntegrals = [
     a: '8/3 sq units',
     e: 'Integrating along y: area = ∫₀² x dy = ∫₀² y² dy = [y³/3]₀² = 8/3.',
     why: 'When the curve is given as x = f(y), integrate with respect to y and the limits are y-values.',
-    src: 'M.L. AGARWAL · APPLICATION OF INTEGRALS',
+    src: 'M.L. Aggarwal · ISC',
   },
 ];

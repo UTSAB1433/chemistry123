@@ -113,6 +113,31 @@ for (const id of ['math', 'eng2']) {
   ok(`${id}: all ${cards.length} chapters open`);
 }
 
+log('\n--- maths follows the M.L. Aggarwal contents page ---');
+const tick = () => new Promise((r) => setTimeout(r, 30));
+$('[data-subj="math"]').click();
+await tick();
+$$('.navrow [data-nav]').find((n) => /practice/.test(n.dataset.nav)).click();
+for (let i = 0; i < 20 && !$$('.unit-group-head').length; i++) await tick();
+const heads = $$('.unit-group-head').map((h) => h.textContent.replace(/\s+/g, ' ').trim());
+const iscUnits = ['Relations and Functions', 'Algebra', 'Calculus', 'Vector Algebra',
+  'Three Dimensional Geometry', 'Linear Programming', 'Probability'];
+A(heads.length === iscUnits.length, `math: ${heads.length} unit headings, one per ISC unit`);
+iscUnits.forEach((name, i) => A(heads[i].startsWith(`Unit ${i + 1} ${name}`), `math: "Unit ${i + 1} ${name}"`));
+const { MATH_UNITS, MATH_UNIT_GROUPS } = await import('../src/data/maths/units.js');
+A(MATH_UNITS.length === 13, `math: ${MATH_UNITS.length} chapters, the book's own 13`);
+A(MATH_UNITS.map((u) => u.no).join(',') === Array.from({ length: 13 }, (_, i) => i + 1).join(','),
+  'math: chapters numbered 1..13 straight through, the way the book numbers them');
+const names = ['Relations and Functions', 'Inverse Trigonometric Functions', 'Matrices', 'Determinants',
+  'Continuity and Differentiability', 'Applications of Derivatives', 'Integrals',
+  'Applications of Integrals', 'Differential Equations', 'Vector Algebra',
+  'Three Dimensional Geometry', 'Linear Programming', 'Probability'];
+A(MATH_UNITS.map((u) => u.name).join('|') === names.join('|'), 'math: chapter names are M.L. Aggarwal\'s exactly');
+A(MATH_UNIT_GROUPS.reduce((a, g) => a + g.marks, 0) === 80, 'math: ISC units add up to the 80-mark paper');
+const hubText = $('#view').textContent;
+A($$('.unit-group-head').length === MATH_UNIT_GROUPS.length, 'math: every unit heading is drawn on the hub');
+A(!/NCERT|Nootan|CBSE/i.test(hubText), 'math: no other textbook is referenced on the hub');
+
 log('\n--- physics tools actually redraw ---');
 $('[data-subj="phy"]').click();
 $$('.navrow [data-nav]').find((n) => n.dataset.nav === 'phy-tools').click();

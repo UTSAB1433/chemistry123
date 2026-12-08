@@ -6,7 +6,7 @@ export const qVectors = [
     a: -1, tol: 0.01, unit: '',
     e: 'a·b = (2)(1) + (3)(−1) = 2 − 3 = −1.',
     why: 'Multiply matching components and add. A negative dot product means the angle is obtuse.',
-    src: 'NCERT Ch 10',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mv-02', t: 'Perpendicular', lvl: 2, type: 'numeric',
@@ -14,7 +14,6 @@ export const qVectors = [
     a: 2.5, tol: 0.1, unit: '',
     e: 'Perpendicular means the dot product is zero: 2(1) + λ(−2) + 1(3) = 0 ⇒ 5 − 2λ = 0 ⇒ λ = 2.5.',
     why: 'Perpendicular ⇔ dot product zero; parallel ⇔ cross product zero. Those two tests cover the chapter.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mv-03', t: 'Cross product', lvl: 2, type: 'numeric',
@@ -30,7 +29,7 @@ export const qVectors = [
     a: '(3*i + 4*j)/5',
     e: '|3i + 4j| = √(9 + 16) = 5, so the unit vector is (3i + 4j)/5 = 0.6i + 0.8j.',
     why: 'Divide the vector by its own magnitude. The magnitude is a number, computed first.',
-    src: 'NCERT Ch 10',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mv-05', t: 'Angle', lvl: 2, type: 'text',
@@ -39,7 +38,6 @@ export const qVectors = [
     steps: ['Dot product: 1.', 'Magnitudes: both √2.', 'cos θ = 1/(√2·√2) = 1/2.', 'θ = 60° or π/3.'],
     e: 'State the cosine form first, then substitute — the examiner looks for the formula before the arithmetic.',
     why: 'The angle between vectors always comes from the cosine formula, never from the cross product alone.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mv-06', t: 'Triple product', lvl: 3, type: 'numeric',
@@ -59,7 +57,7 @@ export const q3D = [
     c: 1,
     e: 'Direction cosines are the components of a unit vector, so their squares sum to 1. Direction ratios do not have this property.',
     why: 'This single identity is why normalising a direction vector produces direction cosines.',
-    src: 'NCERT Ch 11',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'm3-02', t: 'Line equation', lvl: 2, type: 'text',
@@ -68,7 +66,6 @@ export const q3D = [
     steps: ['Use the symmetric form (x − x₁)/a = (y − y₁)/b = (z − z₁)/c.', 'Substitute the point and the direction ratios.', 'Or write the vector form r = a + λb.'],
     e: 'Either form is accepted; write one cleanly rather than both half-finished.',
     why: 'A line needs a point and a direction — those two facts are the two halves of the equation.',
-    src: 'CBSE 2019',
   },
   {
     id: 'm3-03', t: 'Plane', lvl: 2, type: 'text',
@@ -85,7 +82,7 @@ export const q3D = [
     a: 3, tol: 0.05, unit: '',
     e: 'd = |2(1) + 3(2) + 6(3) − 5|/√(4 + 9 + 36) = |2 + 6 + 18 − 5|/7 = 21/7 = 3 units.',
     why: 'The denominator is the magnitude of the normal, and the numerator is the plane expression evaluated at the point, minus the constant.',
-    src: 'NCERT Ch 11',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'm3-05', t: 'Angle', lvl: 3, type: 'text',
@@ -106,7 +103,7 @@ export const qLPP = [
     c: 1,
     e: 'The region is bounded by the axes and the line x + y = 10, with corners (0,0), (10,0), (0,10) — a triangle.',
     why: 'Sketch the lines and shade the side that satisfies each inequality; the corners are where the boundary lines meet.',
-    src: 'NCERT Ch 12',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'ml-02', t: 'Corner test', lvl: 2, type: 'numeric',
@@ -114,7 +111,6 @@ export const qLPP = [
     a: 12, tol: 0.1, unit: '',
     e: 'Corners: (0,0) → 0, (4,0) → 12, (0,4) → 8. The maximum is 12 at (4, 0).',
     why: 'Evaluate Z at EVERY corner and compare — never stop at the first one that looks good.',
-    src: 'CBSE 2019',
   },
   {
     id: 'ml-03', t: 'Bounded region', lvl: 3, type: 'text',
@@ -134,7 +130,7 @@ export const qProbability = [
     a: 0.5, tol: 0.01, unit: '',
     e: 'P(A|B) = P(A ∩ B)/P(B) = 0.2/0.4 = 0.5.',
     why: 'The conditioning event goes in the denominator. Dividing the other way gives P(B|A), a different number.',
-    src: 'NCERT Ch 13',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mp-02', t: 'Independence', lvl: 2, type: 'mcq',
@@ -143,7 +139,6 @@ export const qProbability = [
     c: 1,
     e: 'Independence means the occurrence of one does not change the probability of the other, which is exactly P(A ∩ B) = P(A)P(B). P(A ∩ B) = 0 is mutual exclusivity, a different thing.',
     why: 'Mutually exclusive and independent are opposites for events with non-zero probability — an examined trap.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mp-03', t: 'Total probability', lvl: 2, type: 'numeric',
@@ -159,7 +154,6 @@ export const qProbability = [
     a: 0.375, tol: 0.01, unit: '',
     e: '⁴C₂(1/2)²(1/2)² = 6/16 = 0.375.',
     why: 'The binomial coefficient counts the arrangements; the powers give the probability of one arrangement. Both parts are needed.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mp-05', t: 'Mean and variance', lvl: 2, type: 'numeric',
@@ -176,6 +170,5 @@ export const qProbability = [
     steps: ['Sum the probabilities to 1 to find k = 1/6.', 'Write E(X) = Σ x P(x).', 'Substitute: 0 + 2/6 + 6/6 = 8/6 = 4/3.'],
     e: 'The sum-to-one condition always fixes the constant; only then compute the expectation.',
     why: 'A probability distribution is only valid when its probabilities add to 1 — that is what makes k findable.',
-    src: 'CBSE 2019',
   },
 ];

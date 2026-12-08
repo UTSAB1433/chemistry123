@@ -16,7 +16,7 @@ export const MATH_FORMULAS = [
     says: 'Each inverse function is the cofunction of its partner, so an angle and its complement add to π/2. The tangent sum formula mirrors the ordinary tangent addition formula, with the addition sign flipped.',
     why: 'sin θ = cos(π/2 − θ) for every θ, so if sin⁻¹x = θ then cos⁻¹x = π/2 − θ. The tangent identity comes from expanding tan(A + B) and solving for A + B.',
     trap: 'Using the tan⁻¹ sum formula when xy > 1. The answer then jumps by π (or −π) and the examiner wants the plus-π case handled explicitly.',
-    exam: 'ISC and CBSE both ask “evaluate tan⁻¹1 + tan⁻¹2 + tan⁻¹3” precisely to test the xy > 1 branch.',
+    exam: 'ISC asks “evaluate tan⁻¹1 + tan⁻¹2 + tan⁻¹3” precisely to test the xy > 1 branch.',
   },
   {
     id: 'm-matrix-inverse', unit: 'm-determinants', group: 'alg',
@@ -254,7 +254,7 @@ export const MATH_FORMULAS = [
     exam: 'The 6-mark LPP word problem always wants the constraints written, the graph drawn, the corners listed in a table, and Z evaluated at each.',
   },
   {
-    id: 'm-regression', unit: 'm-regression', group: 'isc',
+    id: 'm-regression', unit: 'm-probability', group: 'opt',
     t: 'Regression lines and regression coefficients',
     eq: 'b_yx = r·σy/σx = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²   ·   y − ȳ = b_yx(x − x̄)   ·   b_yx·b_xy = r²',
     sym: {
@@ -266,10 +266,10 @@ export const MATH_FORMULAS = [
     says: 'There are two best-fit lines, not one. y on x minimises the vertical distances and predicts y; x on y minimises the horizontal distances and predicts x.',
     why: 'Minimising Σ(y − a − bx)² gives b_yx; minimising Σ(x − c − dy)² gives b_xy. They differ unless the correlation is perfect.',
     trap: 'Using the y-on-x line to estimate x. The two slopes are not reciprocals of each other; only their product is r².',
-    exam: 'ISC Section C: “fit the two lines of regression and estimate y when x = …” — the mark scheme wants both lines and the mean point checked.',
+    exam: 'Off the current ISC list, but the correlation work inside Probability still leans on r and the mean point (x̄, ȳ).',
   },
   {
-    id: 'm-marginal', unit: 'm-commerce', group: 'isc',
+    id: 'm-marginal', unit: 'm-appintegrals', group: 'integ',
     t: 'Marginal cost, revenue and profit',
     eq: 'MC = dC/dx   ·   MR = dR/dx   ·   AC = C(x)/x   ·   profit is maximum where MR = MC',
     sym: {
@@ -281,7 +281,7 @@ export const MATH_FORMULAS = [
     says: 'Every “marginal” in commercial mathematics is a derivative, and every “average” is a division. Profit peaks exactly where marginal revenue catches marginal cost.',
     why: 'Producing one more unit adds MR to revenue and MC to cost; while MR > MC profit rises, and it stops rising at MR = MC.',
     trap: 'Differentiating the price p instead of the revenue R = px, which drops the term that makes marginal revenue fall twice as fast as price.',
-    exam: 'ISC Section C: “find the output for maximum profit and the maximum profit” — 5–6 marks, and the second derivative must be checked.',
+    exam: 'The optimisation habit carries into Applications of Derivatives: “find the output for maximum profit” and check the second derivative.',
   },
 ];
 

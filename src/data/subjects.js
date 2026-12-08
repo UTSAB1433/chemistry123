@@ -36,8 +36,8 @@ export const SUBJECTS = [
     short: 'MATH 100',
     emoji: '\u{1F4D0}',
     accent: '#f59e0b',
-    board: 'ISC Class 12 · NCERT + ML Aggarwal',
-    blurb: 'Calculus, algebra, vectors, probability — with method steps',
+    board: 'ISC Class 12 · M.L. Aggarwal',
+    blurb: 'The book’s own 13 chapters, in ISC unit order',
     home: 'math',
   },
   {

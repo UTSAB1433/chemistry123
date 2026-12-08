@@ -234,7 +234,7 @@ defineMath({
 
 /* ---------------- Linear Regression (ISC, Section C) ---------------- */
 defineMath({
-  id: 'g-reg-line-yonx', unit: 'm-regression', marks: 6, kind: 'numeric', topic: 'Regression line of y on x',
+  id: 'g-reg-line-yonx', unit: 'm-probability', marks: 6, kind: 'numeric', topic: 'Regression line of y on x',
   build: (rnd, t) => {
     const n = 5;
     const xs = [1, 2, 3, 4, 5];
@@ -257,7 +257,7 @@ defineMath({
 });
 
 defineMath({
-  id: 'g-reg-coeff', unit: 'm-regression', marks: 5, kind: 'numeric', topic: 'Regression coefficients and correlation',
+  id: 'g-reg-coeff', unit: 'm-probability', marks: 5, kind: 'numeric', topic: 'Regression coefficients and correlation',
   build: (rnd, t) => {
     const sdx = t.pick([2, 3, 4, 5]);
     const sdy = t.pick([3, 4, 6, 8]);
@@ -274,7 +274,7 @@ defineMath({
 });
 
 defineMath({
-  id: 'g-reg-xony', unit: 'm-regression', marks: 5, kind: 'numeric', topic: 'Regression line of x on y',
+  id: 'g-reg-xony', unit: 'm-probability', marks: 5, kind: 'numeric', topic: 'Regression line of x on y',
   build: (rnd, t) => {
     const mx = t.pick([4, 5, 6]), my = t.pick([8, 10, 12]);
     const bxy = t.pick([0.5, 0.8, 1.2, 1.5]);

@@ -7,7 +7,7 @@ export const qRelations = [
     c: 3,
     e: 'Reflexive: (1,1), (2,2), (3,3) are all in R. Symmetric: the only non-diagonal pair is (1,2) and its reverse (2,1) is also present. Transitive: the only chain that needs checking is (1,2) then (2,1), which requires (1,1) — and it is there. All three hold, so R is an equivalence relation. Its classes are {1, 2} and {3}.',
     why: 'Transitivity is checked on pairs that chain, not on the diagonal. Writing the one product out is faster and safer than judging the shape of the set.',
-    src: 'NCERT Ch 1',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mr-02', t: 'Equivalence classes', lvl: 2, type: 'numeric',
@@ -15,7 +15,6 @@ export const qRelations = [
     a: 2, tol: 0.1, unit: 'classes',
     e: 'Odd numbers form one class and even numbers another: a − b even means a and b have the same parity. So there are exactly 2 classes, {1,3,5} and {2,4,6}.',
     why: 'A partition defines the classes: the classes are the blocks. Count the blocks, not the elements.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mr-03', t: 'One-one, onto', lvl: 2, type: 'mcq',
@@ -24,7 +23,6 @@ export const qRelations = [
     c: 2,
     e: 'f(2) = f(−2) = 4, so it is not one-one. The range is [0, ∞), not all of R, so it is not onto either.',
     why: 'Both failures come from the same thing: squaring loses the sign and never produces a negative number.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mr-04', t: 'Composition', lvl: 2, type: 'text',
@@ -42,7 +40,6 @@ export const qRelations = [
     steps: ['One-one: equate f(x₁) = f(x₂) and clear fractions.', 'Onto: solve y = (3x + 4)/5 for x; the solution is real for every y.', 'Swap x and y: f⁻¹(x) = (5x − 4)/3.'],
     e: 'Both halves are needed — a linear function with a non-zero coefficient is always bijective on R, and saying so in two lines is enough.',
     why: 'For a linear f the proof takes two lines, but the examiner wants the two lines, not the assertion.',
-    src: 'CBSE 2020',
   },
   {
     id: 'mr-06', t: 'Binary operation', lvl: 3, type: 'mcq',
@@ -62,7 +59,7 @@ export const qInverseTrig = [
     a: 0.167, tol: 0.01, unit: 'π',
     e: 'sin⁻¹(1/2) = π/6, so the answer is 1/6 ≈ 0.167 in units of π.',
     why: 'The principal range of sin⁻¹ is [−π/2, π/2]; π/6 is inside it. 5π/6 would be the other angle with sine 1/2, but it is outside the branch.',
-    src: 'NCERT Ch 2',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mi-02', t: 'Complement', lvl: 2, type: 'mcq',
@@ -71,7 +68,6 @@ export const qInverseTrig = [
     c: 2,
     e: 'For −1 ≤ x ≤ 1, the two angles are complementary, so their sum is π/2 for every x.',
     why: 'This identity is the most examined single fact in the chapter; it holds on the whole domain, not just at special points.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mi-03', t: 'Evaluation', lvl: 2, type: 'numeric',
@@ -88,7 +84,6 @@ export const qInverseTrig = [
     steps: ['Write −1 ≤ 2x − 1 ≤ 1.', 'Add 1 throughout: 0 ≤ 2x ≤ 2.', 'Divide by 2: x ∈ [0, 1].'],
     e: 'The domain is the set of arguments, not the range of the function. Solve the double inequality and state it in interval form.',
     why: 'sin⁻¹ only accepts numbers between −1 and 1, so the inner expression is what must be constrained.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mi-05', t: 'Simplification', lvl: 3, type: 'text',
@@ -109,7 +104,7 @@ export const qMatrices = [
     c: 1,
     e: 'AB is defined because the inner dimensions (3 and 3) agree, and the result has the outer dimensions: 2×4.',
     why: 'Inner dimensions must match to multiply; the answer takes the outer pair.',
-    src: 'NCERT Ch 3',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mm-02', t: 'Non-commutativity', lvl: 2, type: 'mcq',
@@ -118,7 +113,6 @@ export const qMatrices = [
     c: 3,
     e: 'The transpose reverses the order: (AB)′ = B′A′. AB = BA fails in general, and (AB)′ = A′B′ is the classic wrong option.',
     why: 'The reversal rule is the one fact about transposes the paper always tests.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mm-03', t: 'Symmetric', lvl: 2, type: 'mcq',
@@ -135,7 +129,7 @@ export const qMatrices = [
     a: -2, tol: 0.01, unit: '',
     e: '|A| = 1×4 − 2×3 = 4 − 6 = −2.',
     why: 'Do not confuse |A| here with absolute value — a determinant can be negative, and the sign matters in the inverse.',
-    src: 'NCERT Ch 3',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mm-05', t: 'Symmetric split', lvl: 3, type: 'text',
@@ -144,7 +138,6 @@ export const qMatrices = [
     steps: ['Find A′ by swapping rows and columns.', 'Symmetric part = ½(A + A′).', 'Skew part = ½(A − A′).', 'Check by adding them back to get A.'],
     e: 'Write both halves explicitly and then add them to prove the split — the check is worth a mark.',
     why: 'The formula is short; the marks are in the arithmetic and the verification.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mm-06', t: 'Elementary operations', lvl: 3, type: 'text',

@@ -52,22 +52,64 @@ export function subjectHub(s) {
         </div>`).join('')}
     </div>
 
+    ${s.unitGroups ? s.unitGroups.map((g) => {
+      const mine = s.units.filter((u) => g.of(u) === g.id);
+      if (!mine.length) return '';
+      const weight = mine.reduce((a, u) => a + u.weight, 0);
+      return `
+        <div class="unit-group-head">
+          <span class="ug-no">Unit ${g.no}</span>
+          <h2>${esc(g.name)}</h2>
+          ${g.marks ? `<span class="chip">${g.marks} marks in the board paper</span>` : ''}
+          <span class="ug-line"></span>
+          <span class="tiny">${mine.length} ${mine.length === 1 ? 'chapter' : 'chapters'}</span>
+        </div>
+        <div class="grid g3">
+          ${mine.map((u) => unitCardHtml(s, u, acc, weight)).join('')}
+        </div>`;
+    }).join('') : `
     <h2 style="margin-top:28px">All ${s.units.length} chapters</h2>
     <div class="grid g3">
-      ${s.units.map((u) => {
-        const m = s.store.unitMastery(u.id);
-        const n = s.questions.filter((q) => q.unit === u.id).length;
-        return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
-          <div class="unit-head">
-            <div class="unit-no" style="color:${u.accent || acc};border-color:${(u.accent || acc)}44;background:${(u.accent || acc)}14">${u.no}</div>
-            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-              <div class="tiny" style="margin-top:3px">${esc(u.book || '')}</div></div>
-          </div>
-          <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || acc},${(u.accent || acc)}88)"></i></div>
-          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} Qs</span><span>${pct(m)}%</span></div>
-        </div>`;
-      }).join('')}
-    </div>`;
+      ${s.units.map((u) => unitCardHtml(s, u, acc)).join('')}
+    </div>`}`;
+}
+
+/** on the chapter page there is no unit heading above it, so name the unit */
+function unitPageLabel(s, u) {
+  if (!u.book || !s.unitGroups) return unitSubtitle(u);
+  const g = s.unitGroups.find((x) => x.of(u) === x.id);
+  return g ? `Unit ${g.no} · ${g.name}` : u.book;
+}
+
+/** one chapter card — the same shape whether or not chapters are grouped */
+function unitCardHtml(s, u, acc, weight) {
+  const m = s.store.unitMastery(u.id);
+  const n = s.questions.filter((q) => q.unit === u.id).length;
+  const chapterNo = weight ? String(u.no).padStart(2, '0') : u.no;
+  return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+    <div class="unit-head">
+      <div class="unit-no" style="color:${u.accent || acc};border-color:${(u.accent || acc)}44;background:${(u.accent || acc)}14">${chapterNo}</div>
+      <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+        <div class="tiny" style="margin-top:3px">${esc(unitSubtitle(u))}</div></div>
+    </div>
+    <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || acc},${(u.accent || acc)}88)"></i></div>
+    <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${n} Qs</span><span>${pct(m)}%</span></div>
+  </div>`;
+}
+
+/**
+ * The book reference under a chapter name. For mathematics the units are drawn
+ * as real headings, so repeating "Unit 3 · Calculus ·" on every card is noise —
+ * only the chapter number is worth showing.
+ */
+function unitSubtitle(u) {
+  if (!u.book) return '';
+  const chapter = /Chapter (\d+)/.exec(u.book);
+  if (!chapter) return u.book;
+  // inside a drawn unit heading the unit name is already on screen, so the
+  // chapter number is the only thing left worth saying
+  const pathNo = /^Unit \d+ · /.test(u.book);
+  return pathNo ? `Ch ${chapter[1]}` : u.book;
 }
 
 export function subjectPractice(s) {
@@ -90,25 +132,47 @@ export function subjectPractice(s) {
       ${s.mistakes !== false ? `<button class="btn big ghost" data-p="sub-go" data-to="${s.id}-mistakes">Mistakes</button>` : ''}
       <span class="chip">${st.attempted}/${st.total} attempted · ${pct(st.accuracy)}% accuracy</span>
     </div>
-    <div class="grid g3">
-      ${s.units.map((u) => {
-        const m = s.store.unitMastery(u.id);
-        const n = s.questions.filter((q) => q.unit === u.id).length;
-        return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
-          <div class="unit-head">
-            <div class="unit-no" style="color:${u.accent || s.accent};border-color:${(u.accent || s.accent)}44;background:${(u.accent || s.accent)}14">${u.no}</div>
-            <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-            <div class="tiny" style="margin-top:3px">${n} questions</div></div>
-          </div>
-          <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || s.accent},${(u.accent || s.accent)}88)"></i></div>
-          <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${pct(m)}% mastery</span><span>weight ${u.weight || 1}</span></div>
-          ${s.endless ? `<div class="row" style="margin-top:10px;gap:8px">
-            <span class="chip">∞ ${genCount(s, u.id)} generators</span>
-            <span style="flex:1"></span>
-            <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" data-p="sub-endless" data-subject="${s.id}" data-unit="${u.id}" data-count="10" data-title="${esc(u.name)} · endless">Fresh questions ∞</button>
-          </div>` : ''}
-        </div>`;
-      }).join('')}
+    ${chapterBlocksHtml(s)}`;
+}
+
+/** the chapter grid on the practice hub — grouped under real unit headings for maths */
+function chapterBlocksHtml(s) {
+  if (!s.unitGroups) {
+    return `<div class="grid g3">
+      ${s.units.map((u) => practiceCard(s, u)).join('')}
+    </div>`;
+  }
+  return s.unitGroups.map((g) => {
+    const mine = s.units.filter((u) => g.of(u) === g.id);
+    if (!mine.length) return '';
+    return `
+      <div class="unit-group-head">
+        <span class="ug-no">Unit ${g.no}</span>
+        <h2>${esc(g.name)}</h2>
+        ${g.marks ? `<span class="chip">${g.marks} marks in the board paper</span>` : ''}
+        <span class="ug-line"></span>
+        <span class="tiny">${mine.length} ${mine.length === 1 ? 'chapter' : 'chapters'}</span>
+      </div>
+      <div class="grid g3">${mine.map((u) => practiceCard(s, u)).join('')}</div>`;
+  }).join('');
+}
+
+function practiceCard(s, u) {
+    const m = s.store.unitMastery(u.id);
+    const n = s.questions.filter((q) => q.unit === u.id).length;
+    return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+      <div class="unit-head">
+        <div class="unit-no" style="color:${u.accent || s.accent};border-color:${(u.accent || s.accent)}44;background:${(u.accent || s.accent)}14">${u.no}</div>
+        <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+        <div class="tiny" style="margin-top:3px">${n} questions</div></div>
+      </div>
+      <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || s.accent},${(u.accent || s.accent)}88)"></i></div>
+      <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${pct(m)}% mastery</span><span>weight ${u.weight || 1}</span></div>
+      ${s.endless ? `<div class="row" style="margin-top:10px;gap:8px">
+        <span class="chip">∞ ${genCount(s, u.id)} generators</span>
+        <span style="flex:1"></span>
+        <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" data-p="sub-endless" data-subject="${s.id}" data-unit="${u.id}" data-count="10" data-title="${esc(u.name)} · endless">Fresh questions ∞</button>
+      </div>` : ''}
     </div>`;
 }
 
@@ -123,7 +187,7 @@ export function subjectUnit(s, id) {
     <button class="btn ghost" data-p="sub-go" data-to="${s.id}-practice" style="margin-bottom:16px">← All chapters</button>
     <div class="row" style="gap:14px;align-items:center">
       <div class="unit-no" style="width:52px;height:52px;font-size:20px;color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
-      <div><div class="tiny" style="margin-bottom:4px">${esc(u.book || '')}</div>
+      <div><div class="tiny" style="margin-bottom:4px">${esc(unitPageLabel(s, u))}</div>
         <h1 style="font-size:30px;margin:0">${esc(u.name)}</h1>
         <div class="tiny" style="margin-top:6px">${qs.length} questions · ${formulas.length} formulas · ${pct(m)}% mastery</div></div>
     </div>
