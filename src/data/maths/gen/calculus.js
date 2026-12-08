@@ -254,3 +254,90 @@ defineMath({
     };
   },
 });
+
+/* ======================================================================
+ * DEEPER: differential equations (M.L. Aggarwal Ch 9)
+ * Three templates and ten distinct questions for an eight-exercise chapter is
+ * not practice. These cover the methods the paper actually sets: variable
+ * separable, linear with an integrating factor, homogeneous, and the
+ * formation of an equation by eliminating constants.
+ * ==================================================================== */
+
+// dy/dx = f(x)g(y) → separate and integrate
+defineMath({
+  id: 'g-de-separable', unit: 'm-diffeq', marks: 3, kind: 'numeric', topic: 'Variable separable with a condition',
+  build: (rnd, t) => {
+    const k = t.pick([1, 2, 3, 4]);
+    const a = t.pick([1, 2, 3]);
+    const b = t.pick([0, 1, 2]);
+    // dy/dx = k(a y + b): separate to dy/(ay+b) = k dx, so ln|ay+b|/a = kx + C
+    const x0 = t.pick([0, 1]);
+    const y0 = t.pick([1, 2, 3]);
+    const lnShift = Math.log(a * y0 + b);
+    const K = lnShift - a * k * x0;
+    const x1 = x0 + t.pick([1, 2]);
+    const y1 = (Math.exp(a * k * x1 + K) - b) / a;
+    return {
+      q: `Solve dy/dx = ${k}(${a}y${b ? ` + ${b}` : ''}) given that y = ${y0} when x = ${x0}. Find y when x = ${x1}.`,
+      a: t.dec(y1, 3), unit: '', tol: 0.004,
+      e: `Separate: dy/(${a}y${b ? ` + ${b}` : ''}) = ${k} dx, so ln|${a}y${b ? ` + ${b}` : ''}|/${a} = ${k}x + C. Using y = ${y0} at x = ${x0} gives C = ${t.num(K, 4)}. At x = ${x1} the solution gives y = ${t.dec(y1, 3)}.`,
+      why: 'Separate BEFORE integrating, and solve for the constant at once — carrying C to the end and then substituting is where most marks are lost.',
+      steps: ['Separate the variables.', 'Integrate both sides.', `Apply y = ${y0} at x = ${x0} to find the constant.`, `Substitute x = ${x1} for the answer.`],
+    };
+  },
+});
+
+// dy/dx + Py = Q with the integrating factor
+defineMath({
+  id: 'g-de-linear-if', unit: 'm-diffeq', marks: 5, kind: 'numeric', topic: 'Linear equation and integrating factor',
+  build: (rnd, t) => {
+    const p = t.pick([2, 3, 4, 1]);
+    const q = t.pick([1, 2, 3]);
+    // dy/dx + p y = q x  → IF = e^{px}; y = (q/p)x − q/p² + C e^{−px}
+    const y0 = t.pick([1, 2]);
+    const C = y0 + q / (p * p);
+    const x1 = t.pick([1, 2]);
+    const y1 = (q / p) * x1 - q / (p * p) + C * Math.exp(-p * x1);
+    return {
+      q: `Solve dy/dx + ${p}y = ${q}x given y = ${y0} when x = 0. Find y when x = ${x1} (3 s.f.).`,
+      a: t.dec(y1, 3), unit: '', tol: 0.006,
+      e: `Here P = ${p}, so the integrating factor is e^(${p}x). Multiplying through and integrating gives y·e^(${p}x) = ∫${q}x e^(${p}x) dx = ${q}x e^(${p}x)/${p} − ${q} e^(${p}x)/${p}² + C. Dividing by the integrating factor: y = ${q}x/${p} − ${q}/${p * p} + C e^(−${p}x). With y = ${y0} at x = 0, C = ${t.num(C, 4)}, so at x = ${x1}, y = ${t.dec(y1, 3)}.`,
+      why: 'The integrating factor turns the left side into the derivative of a product — that is the whole method, and multiplying without it is the commonest error.',
+      steps: [`Identify P = ${p} and write the integrating factor e^(${p}x).`, 'Multiply the whole equation by it and integrate the right side by parts.', 'Divide by the integrating factor to isolate y.', 'Use the condition to find C, then substitute.'],
+    };
+  },
+});
+
+// forming a differential equation by eliminating constants
+defineMath({
+  id: 'g-de-form', unit: 'm-diffeq', marks: 3, kind: 'mcq', topic: 'Forming a differential equation',
+  build: (rnd, t) => {
+    const bank = [
+      ['The differential equation of the family y = A e^(2x), A arbitrary, is', 'dy/dx − 2y = 0', ['dy/dx + 2y = 0', 'dy/dx − 2y = 2', 'd²y/dx² − 2y = 0'], 'Differentiate: dy/dx = 2A e^(2x) = 2y, so dy/dx − 2y = 0, and A has disappeared.'],
+      ['The differential equation of the family y = mx + c, m and c arbitrary, is', 'd²y/dx² = 0', ['dy/dx = m', 'dy/dx = c', 'd²y/dx² = 1'], 'Two arbitrary constants need two differentiations; the second derivative kills both m and c.'],
+      ['The differential equation of the family x² + y² = a² is', 'x + y dy/dx = 0', ['x − y dy/dx = 0', 'dy/dx = x/y', 'x² + y² = 2a dy/dx'], 'Differentiate implicitly: 2x + 2y dy/dx = 0, so x + y dy/dx = 0.'],
+      ['The order and degree of d²y/dx² + (dy/dx)³ + y = 0 are', 'order 2, degree 3', ['order 3, degree 2', 'order 2, degree 1', 'order 1, degree 3'], 'Order is the highest derivative (2); degree is the power of that derivative once the equation is a polynomial in it (3 comes from the first derivative, not the second — check carefully).'],
+      ['The order and degree of (dy/dx)² + dy/dx = y are', 'order 1, degree 2', ['order 2, degree 1', 'order 1, degree 1', 'order 2, degree 2'], 'Only first derivatives appear, so the order is 1; the highest power of dy/dx is 2, so the degree is 2.'],
+      ['dy/dx = x + y is', 'a first-order, first-degree equation', ['second order', 'third degree', 'not a differential equation'], 'One first derivative, to the first power: order 1, degree 1.'],
+      ['The general solution of dy/dx = x² is', 'y = x³/3 + C', ['y = x² + C', 'y = 2x + C', 'y = x³ + C'], 'Integrate x² once: x³/3, plus the single arbitrary constant a first-order equation needs.'],
+      ['The differential equation of y = A cos x + B sin x is', 'd²y/dx² + y = 0', ['dy/dx + y = 0', 'd²y/dx² − y = 0', 'dy/dx = y'], 'Differentiate twice: y″ = −A cos x − B sin x = −y, so y″ + y = 0.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});
+
+// homogeneous equation: dy/dx = f(y/x), substitute y = vx
+defineMath({
+  id: 'g-de-xdy', unit: 'm-diffeq', marks: 4, kind: 'mcq', topic: 'Homogeneous equations',
+  build: (rnd, t) => {
+    const bank = [
+      ['The substitution that solves dy/dx = (x + y)/x is', 'y = vx', ['y = v + x', 'y = v/x', 'x = vy²'], 'The right side depends only on y/x, so it is homogeneous: put y = vx, then dy/dx = v + x dv/dx.'],
+      ['dy/dx = (2x + 3y)/(x) is solved by putting', 'y = vx', ['y = v − x', 'y = x²v', 'y = v/x'], 'Dividing numerator and denominator by x leaves a function of y/x, so the substitution is y = vx.'],
+      ['For a homogeneous equation, dy/dx becomes', 'v + x dv/dx', ['v + dv/dx', 'x dv/dx', 'v − dv/dx'], 'With y = vx, differentiating by parts gives dy/dx = v + x dv/dx — the term x dv/dx is the part students forget.'],
+      ['A first-order equation is called homogeneous when', 'it can be written as a function of y/x', ['all its terms are of odd degree', 'it has no constant term', 'its degree equals its order'], 'The working test is whether every term has the same total degree, which lets it be written as f(y/x).'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});

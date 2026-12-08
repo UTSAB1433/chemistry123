@@ -8,11 +8,38 @@
  *     blurb, kicker, extraTabs }
  */
 import { esc, ring } from '../components.js';
-import { defsFor } from '../../engine/gen.js';
+import { defsFor, drawQuestion } from '../../engine/gen.js';
 
 const pct = (x) => Math.round(x * 100);
 // how many generators back one chapter — shown so the card is honest about its size
 const genCount = (s, unit) => defsFor(s.id, unit).length;
+
+/**
+ * How deep a chapter really is. A card that says "20 questions" reads as a
+ * finished chapter, when the generators behind it can serve hundreds. This
+ * measures it: how many DIFFERENT question texts the templates for this
+ * chapter produce in a fixed number of draws, rounded down to the nearest
+ * ten so the number is never an over-claim.
+ */
+const depthCache = new Map();
+const genDepth = (s, unit) => {
+  const key = `${s.id}|${unit}`;
+  if (depthCache.has(key)) return depthCache.get(key);
+  const defs = defsFor(s.id, unit);
+  let n = 0;
+  if (defs.length) {
+    const seen = new Set();
+    for (let i = 0; i < 60; i += 1) {
+      for (const d of defs) {
+        const q = drawQuestion(d);
+        if (q) seen.add(q.q);
+      }
+    }
+    n = Math.floor(seen.size / 10) * 10;
+  }
+  depthCache.set(key, n);
+  return n;
+};
 
 export const subjectKicker = (s) => s.kicker || `${s.name} · ISC & CBSE Class 12`;
 
@@ -160,11 +187,14 @@ function chapterBlocksHtml(s) {
 function practiceCard(s, u) {
     const m = s.store.unitMastery(u.id);
     const n = s.questions.filter((q) => q.unit === u.id).length;
+    // with generators behind it, the honest figure is the generated depth, not
+    // the size of the written bank
+    const depth = defsFor(s.id, u.id).length ? genDepth(s, u.id) : 0;
     return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
       <div class="unit-head">
         <div class="unit-no" style="color:${u.accent || s.accent};border-color:${(u.accent || s.accent)}44;background:${(u.accent || s.accent)}14">${u.no}</div>
         <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-        <div class="tiny" style="margin-top:3px">${n} questions</div></div>
+        <div class="tiny" style="margin-top:3px">${depth ? `∞ ${depth}+ questions` : `${n} questions`}${depth ? ` · ${n} written` : ''}</div></div>
       </div>
       <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || s.accent},${(u.accent || s.accent)}88)"></i></div>
       <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${pct(m)}% mastery</span><span>weight ${u.weight || 1}</span></div>
@@ -183,13 +213,14 @@ export function subjectUnit(s, id) {
   const m = s.store.unitMastery(id);
   const acc = u.accent || s.accent;
   const formulas = s.formulas.filter((f) => f.unit === id);
+  const depth = defsFor(s.id, id).length ? genDepth(s, id) : 0;
   return `
     <button class="btn ghost" data-p="sub-go" data-to="${s.id}-practice" style="margin-bottom:16px">← All chapters</button>
     <div class="row" style="gap:14px;align-items:center">
       <div class="unit-no" style="width:52px;height:52px;font-size:20px;color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
       <div><div class="tiny" style="margin-bottom:4px">${esc(unitPageLabel(s, u))}</div>
         <h1 style="font-size:30px;margin:0">${esc(u.name)}</h1>
-        <div class="tiny" style="margin-top:6px">${qs.length} questions · ${formulas.length} formulas · ${pct(m)}% mastery</div></div>
+        <div class="tiny" style="margin-top:6px">${depth ? `∞ ${depth}+ questions` : `${qs.length} questions`}${depth ? ` (${qs.length} written)` : ''} · ${formulas.length} formulas · ${pct(m)}% mastery</div></div>
     </div>
     <p style="margin-top:14px;max-width:720px;font-size:13.5px;line-height:1.7">${esc(u.tag || '')}</p>
     <div class="row" style="margin-top:14px">

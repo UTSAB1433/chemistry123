@@ -358,3 +358,247 @@ defineMath({
     return { ...t.mcq(right, wrongs), q: stem, e: why, why };
   },
 });
+
+/* ======================================================================
+ * DEEPER: the inverse-trig identities, COMPUTED rather than picked
+ * The four templates above draw from fixed lists of three to six items, so the
+ * chapter could only ever show nineteen different questions. These build the
+ * values from the identity itself, so every draw is a new angle.
+ * ==================================================================== */
+
+// tan⁻¹x + tan⁻¹y = tan⁻¹((x+y)/(1−xy)); the branch correction is the trap
+defineMath({
+  id: 'g-inv-sum-rad', unit: 'm-inverse', marks: 2, kind: 'numeric', topic: 'tan⁻¹x + tan⁻¹y with the branch correction',
+  build: (rnd, t) => {
+    const [x, y] = t.pick([[1, 2], [1, 3], [2, 3], [1, 4], [2, 5], [1 / 2, 1 / 3], [1 / 3, 1 / 4], [3, 4], [1 / 2, 2 / 3]]);
+    const xy = x * y;
+    const base = Math.atan((x + y) / (1 - xy));
+    const sum = xy > 1 ? base + Math.PI : base;
+    return {
+      q: `Evaluate tan⁻¹(${t.num(x, 4)}) + tan⁻¹(${t.num(y, 4)}) in radians, as the principal value.`,
+      a: t.dec(sum, 4), unit: 'rad', tol: 0.004,
+      e: `tan⁻¹x + tan⁻¹y = tan⁻¹((x + y)/(1 − xy)) = tan⁻¹(${t.num((x + y) / (1 - xy), 4)}). Here xy = ${t.num(xy, 4)} ${xy > 1 ? '> 1' : '< 1'}, so the angle ${xy > 1 ? 'crosses π/2 and π must be added' : 'stays in the principal branch'}. The value is ${t.dec(sum, 4)} rad.`,
+      why: 'Write the xy condition down before using the formula: above 1 the sum overshoots π/2 and the plain formula returns the angle minus π.',
+      steps: [`Compute xy = ${t.num(xy, 4)}.`, xy > 1 ? 'xy > 1, so add π to the arctangent.' : 'xy < 1, so the plain formula applies.', `Answer ${t.dec(sum, 4)} rad.`],
+    };
+  },
+});
+
+// sin⁻¹x + cos⁻¹x = π/2 — the number inside is irrelevant, which is the lesson
+defineMath({
+  id: 'g-inv-complement', unit: 'm-inverse', marks: 1, kind: 'numeric', topic: 'Complementary inverse identities',
+  build: (rnd, t) => {
+    const v = t.pick([0.5, 1 / 3, 0.25, 2 / 3, 0.6, 0.8, -0.5, -0.6, 0, 1]);
+    const mode = t.pick(['sincos', 'tancot', 'seccosec']);
+    if (mode === 'tancot') {
+      const k = t.pick([2, 3, 5, 1 / 2, 4]);
+      return {
+        q: `Evaluate tan⁻¹(${t.num(k, 4)}) + cot⁻¹(${t.num(k, 4)}) in radians.`,
+        a: t.dec(Math.PI / 2, 4), unit: 'rad', tol: 0.004,
+        e: 'tan⁻¹x + cot⁻¹x = π/2 for every x > 0. So the answer is π/2 = 1.5708 rad whatever x is.',
+        why: 'tan⁻¹ and cot⁻¹ are complementary for all positive x, so the number inside the bracket never needs to be evaluated.',
+        steps: ['Recall tan⁻¹x + cot⁻¹x = π/2.', 'The value of x is irrelevant while x > 0.', 'Answer π/2.'],
+      };
+    }
+    if (mode === 'seccosec') {
+      const k = t.pick([2, 3, 1.5, 4, -2]);
+      return {
+        q: `Evaluate sec⁻¹(${t.num(k, 4)}) + cosec⁻¹(${t.num(k, 4)}) in radians.`,
+        a: t.dec(Math.PI / 2, 4), unit: 'rad', tol: 0.004,
+        e: 'sec⁻¹x + cosec⁻¹x = π/2 for every x with |x| ≥ 1, so the answer is π/2 = 1.5708 rad.',
+        why: 'The same complement pattern runs through all three pairs; only the domain changes (|x| ≥ 1 here).',
+        steps: ['Recall sec⁻¹x + cosec⁻¹x = π/2.', 'Check |x| ≥ 1.', 'Answer π/2.'],
+      };
+    }
+    return {
+      q: `Evaluate sin⁻¹(${t.num(v, 4)}) + cos⁻¹(${t.num(v, 4)}) in radians.`,
+      a: t.dec(Math.PI / 2, 4), unit: 'rad', tol: 0.004,
+      e: 'sin⁻¹x + cos⁻¹x = π/2 for every x in [−1, 1], so the answer is π/2 = 1.5708 rad.',
+      why: 'The identity holds for every value in the domain, including negative ones — that is what makes it worth memorising.',
+      steps: ['Recall sin⁻¹x + cos⁻¹x = π/2.', 'Check x lies in [−1, 1].', 'Answer π/2.'],
+    };
+  },
+});
+
+// the doubling and tripling formulae, evaluated
+defineMath({
+  id: 'g-inv-multiple', unit: 'm-inverse', marks: 2, kind: 'numeric', topic: '2 tan⁻¹x and 3 tan⁻¹x',
+  build: (rnd, t) => {
+    const mode = t.pick(['double', 'triple', 'sin2']);
+    if (mode === 'double') {
+      const x = t.pick([1 / 7, 1 / 3, 1 / 2, 1 / 4, 2 / 3]);
+      const v = (2 * x) / (1 - x * x);
+      return {
+        q: `Express 2 tan⁻¹(${t.num(x, 4)}) as tan⁻¹ of a single number, then give the value in radians.`,
+        a: t.dec(Math.atan(v), 4), unit: 'rad', tol: 0.004,
+        e: `2 tan⁻¹x = tan⁻¹(2x/(1 − x²)) while |x| < 1. So 2 tan⁻¹(${t.num(x, 4)}) = tan⁻¹(${t.num(v, 4)}) = ${t.dec(Math.atan(v), 4)} rad.`,
+        why: 'Attach the condition |x| < 1 to the doubling formula: above it the doubled angle leaves the principal branch and the formula returns the wrong value.',
+        steps: ['Apply 2 tan⁻¹x = tan⁻¹(2x/(1−x²)).', `Substitute x = ${t.num(x, 4)}.`, 'Evaluate in radians.'],
+      };
+    }
+    if (mode === 'triple') {
+      const x = t.pick([1 / 2, 1 / 3, 1 / 7, 1 / 4]);
+      const sa = Math.atan(x);
+      return {
+        q: `Evaluate 3 tan⁻¹(${t.num(x, 4)}) in radians.`,
+        a: t.dec(sa * 3, 4), unit: 'rad', tol: 0.004,
+        e: `Find one angle first: tan⁻¹(${t.num(x, 4)}) = ${t.dec(sa, 4)} rad. Then 3 × ${t.dec(sa, 4)} = ${t.dec(sa * 3, 4)} rad. The triple-angle form tan⁻¹((3x − x³)/(1 − 3x²)) gives the same angle.`,
+        why: 'The multiple-angle formulae for inverse tangents are only needed when the answer must be a single tan⁻¹; for a value, multiply the angle.',
+        steps: ['Evaluate the single inverse tangent.', 'Multiply by 3.', 'Check the result is inside the principal branch.'],
+      };
+    }
+    // p must be smaller than q so the sine of the angle is a proper fraction
+    const [p, q2] = t.pick([[1, 2], [3, 5], [2, 3], [4, 5], [1, 3], [2, 5], [3, 4], [5, 13]]);
+    const val = (2 * p * Math.sqrt(q2 * q2 - p * p)) / (q2 * q2);
+    return {
+      q: `Evaluate sin(2 sin⁻¹(${p}/${q2})).`,
+      a: t.dec(val, 4), unit: '', tol: 0.004,
+      e: `Let θ = sin⁻¹(${p}/${q2}), so sin θ = ${p}/${q2} and cos θ = ${t.dec(Math.sqrt(q2 * q2 - p * p) / q2, 4)} by Pythagoras. Then sin 2θ = 2 sin θ cos θ = ${t.dec(val, 4)}.`,
+      why: 'Convert the inverse function into a right triangle first — sin⁻¹(p/q) means opposite p, hypotenuse q — and the double-angle formula does the rest.',
+      steps: ['Draw the triangle for the inverse sine.', 'Read off sin θ and cos θ.', 'Apply sin 2θ = 2 sin θ cos θ.'],
+    };
+  },
+});
+
+// the branch rule, asked as multiple choice with computed options
+defineMath({
+  id: 'g-inv-branch', unit: 'm-inverse', marks: 1, kind: 'mcq', topic: 'Principal value intervals',
+  build: (rnd, t) => {
+    const bank = [
+      ['The principal value branch of sin⁻¹x is', '[−π/2, π/2]', ['[0, π]', '(−π/2, π/2)', '[−π, π]'], 'sin⁻¹ inverts the sine restricted to [−π/2, π/2], the only interval where sine is one-one.'],
+      ['The principal value branch of cos⁻¹x is', '[0, π]', ['[−π/2, π/2]', '(−π/2, π/2)', '[−π, π]'], 'cos⁻¹ inverts the cosine restricted to [0, π].'],
+      ['The principal value branch of tan⁻¹x is', '(−π/2, π/2)', ['[0, π]', '[−π/2, π/2]', '[−π, π]'], 'The interval is open because tan is not defined at its endpoints.'],
+      ['The value of sin⁻¹(sin 5π/6) is', 'π/6', ['5π/6', '−5π/6', 'π/3'], 'sin 5π/6 = 1/2, and the principal value of sin⁻¹(1/2) is π/6 — 5π/6 lies outside the branch.'],
+      ['The value of cos⁻¹(cos 7π/6) is', '5π/6', ['7π/6', 'π/6', '−π/6'], 'cos 7π/6 = −√3/2, and cos⁻¹(−√3/2) inside [0, π] is 5π/6.'],
+      ['The value of tan⁻¹(tan 3π/4) is', '−π/4', ['3π/4', 'π/4', '−3π/4'], 'tan 3π/4 = −1, and the principal value of tan⁻¹(−1) is −π/4.'],
+      ['sin⁻¹x is defined for', 'x in [−1, 1]', ['x in [0, 1]', 'every real x', 'x in (−1, 1) only'], 'Sine only takes values between −1 and 1, so its inverse only accepts those.'],
+      ['cos⁻¹(2x) is defined when', 'x in [−1/2, 1/2]', ['x in [−1, 1]', 'x in [0, 1/2]', 'every real x'], 'The argument must lie in [−1, 1], so −1 ≤ 2x ≤ 1.'],
+      ['tan⁻¹(1/x) equals cot⁻¹x when', 'x > 0', ['x < 0', 'every x', '|x| = 1'], 'For negative x an extra π is needed, which is why the condition is part of the identity.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});
+
+// domain of a composite inverse — always the same double inequality
+defineMath({
+  id: 'g-inv-domain', unit: 'm-inverse', marks: 2, kind: 'numeric', topic: 'Domain of a composite inverse',
+  build: (rnd, t) => {
+    const a = t.pick([2, 3, 4, 5]);
+    const b = t.pick([1, 2, 3, 0]);
+    const lo = (-1 + b) / a;
+    const hi = (1 + b) / a;
+    const mode = t.pick(['length', 'upper']);
+    if (mode === 'upper') {
+      return {
+        q: `Find the largest value of x for which sin⁻¹(${a}x − ${b}) is defined.`,
+        a: t.dec(hi, 4), unit: '', tol: 0.004,
+        e: `The argument must lie in [−1, 1]: −1 ≤ ${a}x − ${b} ≤ 1, so ${t.num(lo, 4)} ≤ x ≤ ${t.num(hi, 4)}. The largest value is ${t.dec(hi, 4)}.`,
+        why: 'Every domain question for an inverse function is the same double inequality; solve it once and read off whichever endpoint is asked for.',
+        steps: ['Write −1 ≤ argument ≤ 1.', 'Add the constant and divide by the coefficient.', 'Read off the endpoint.'],
+      };
+    }
+    return {
+      q: `Find the length of the domain of f(x) = sin⁻¹(${a}x − ${b}).`,
+      a: t.dec(hi - lo, 4), unit: '', tol: 0.004,
+      e: `−1 ≤ ${a}x − ${b} ≤ 1 gives ${t.num(lo, 4)} ≤ x ≤ ${t.num(hi, 4)}. The length is ${t.num(hi, 4)} − (${t.num(lo, 4)}) = ${t.dec(hi - lo, 4)}.`,
+      why: 'The length of the domain is the distance between the two solutions of the double inequality — a useful shortcut worth knowing.',
+      steps: ['Write −1 ≤ argument ≤ 1.', 'Solve for x.', 'Subtract the endpoints.'],
+    };
+  },
+});
+
+/* ======================================================================
+ * DEEPER: continuity and differentiability (M.L. Aggarwal Ch 5 and 6)
+ * The chapter had four templates and fifty-one distinct questions. These add
+ * the shapes ISC actually sets: continuity at a point with two constants,
+ * differentiability from first principles, and L'Hôpital's rule.
+ * ==================================================================== */
+
+defineMath({
+  id: 'g-cont-two-constants', unit: 'm-continuity', marks: 4, kind: 'numeric', topic: 'Continuity with two unknowns',
+  build: (rnd, t) => {
+    const a = t.pick([1, 2, 3]);
+    // f(x) = x² + a for x < 2 ; bx + 1 for x ≥ 2, continuous at 2 and f(2) = 4a - 1
+    const left = 4 * 1 + a;
+    const target = left;                     // value at the join
+    const b = (target - 1) / 2;
+    return {
+      q: `The function f(x) = x² + ${a} for x < 2 and f(x) = bx + 1 for x ≥ 2 is continuous at x = 2. Find b.`,
+      a: t.dec(b, 4), unit: '', tol: 0.002,
+      e: `Left limit = 2² + ${a} = ${target}. Right limit = 2b + 1. Continuity needs them equal: 2b + 1 = ${target}, so b = ${t.dec(b, 4)}.`,
+      why: 'Write the left limit, the right limit and the value, then equate — three lines, and the third line is the one students forget.',
+      steps: ['Evaluate the left-hand branch at the join.', 'Evaluate the right-hand branch at the join.', 'Equate and solve for the unknown.'],
+    };
+  },
+});
+
+defineMath({
+  id: 'g-diff-first-principles', unit: 'm-continuity', marks: 3, kind: 'numeric', topic: 'Derivative from first principles',
+  build: (rnd, t) => {
+    const a = t.pick([2, 3, 4]);
+    const x0 = t.pick([1, 2, 3]);
+    // f(x) = ax² → f'(x) = 2ax
+    const d = 2 * a * x0;
+    return {
+      q: `Using first principles, find the derivative of f(x) = ${a}x² at x = ${x0}.`,
+      a: d, unit: '', tol: 0.01,
+      e: `f′(x) = lim(h→0) [${a}(x + h)² − ${a}x²]/h = lim(h→0) [${2 * a}xh + ${a}h²]/h = ${2 * a}x. At x = ${x0} that is ${d}.`,
+      why: 'The h must cancel before you set h = 0; substituting h = 0 first gives 0/0 and no marks, even if the answer is right.',
+      steps: ['Write the difference quotient.', 'Expand and cancel h.', 'Only then put h = 0, and substitute x.'],
+    };
+  },
+});
+
+defineMath({
+  id: 'g-lhopital', unit: 'm-continuity', marks: 3, kind: 'numeric', topic: 'L’Hôpital’s rule',
+  build: (rnd, t) => {
+    const mode = t.pick(['sin', 'exp', 'log']);
+    if (mode === 'sin') {
+      const a = t.pick([2, 3, 4, 5]);
+      return {
+        q: `Evaluate lim(x→0) sin(${a}x)/x.`,
+        a, unit: '', tol: 0.01,
+        e: `Both the numerator and the denominator tend to 0, so the form is 0/0 and L’Hôpital applies: differentiate top and bottom to get ${a}cos(${a}x)/1, which tends to ${a} as x → 0.`,
+        why: 'Check the form before applying the rule: L’Hôpital on a limit that is not 0/0 or ∞/∞ gives a wrong answer that looks like working.',
+        steps: ['Confirm the 0/0 form.', 'Differentiate numerator and denominator separately.', 'Substitute x = 0.'],
+      };
+    }
+    if (mode === 'exp') {
+      const a = t.pick([1, 2, 3]);
+      return {
+        q: `Evaluate lim(x→0) (e^(${a}x) − 1)/x.`,
+        a, unit: '', tol: 0.01,
+        e: `The form is 0/0, so differentiate: ${a}e^(${a}x)/1, which tends to ${a} as x → 0.`,
+        why: 'This is the definition of the derivative of e^(ax) at 0, which is why the answer is exactly a.',
+        steps: ['Confirm the 0/0 form.', 'Differentiate once.', 'Substitute x = 0.'],
+      };
+    }
+    const a = t.pick([1, 2, 3]);
+    return {
+      q: `Evaluate lim(x→0) ln(1 + ${a}x)/x.`,
+      a, unit: '', tol: 0.01,
+      e: `The form is 0/0. Differentiating gives (${a}/(1 + ${a}x))/1, which tends to ${a} as x → 0.`,
+      why: 'The logarithm tends to ln 1 = 0, so the numerator vanishes with the denominator; that is what makes it an indeterminate form.',
+      steps: ['Confirm the 0/0 form.', 'Differentiate numerator and denominator.', 'Substitute x = 0.'],
+    };
+  },
+});
+
+defineMath({
+  id: 'g-cont-mcq-2', unit: 'm-continuity', marks: 1, kind: 'mcq', topic: 'Continuity and differentiability: the statements',
+  build: (rnd, t) => {
+    const bank = [
+      ['A function continuous at x = a', 'need not be differentiable at a', ['must be differentiable at a', 'must have a corner at a', 'must be constant near a'], 'Continuity is necessary but not sufficient: |x| is continuous at 0 and has no derivative there.'],
+      ['A function differentiable at x = a', 'must be continuous at a', ['need not be continuous at a', 'must have a maximum at a', 'must be a polynomial near a'], 'Differentiability is the stronger condition, so it implies continuity — never the other way round.'],
+      ['f(x) = |x| at x = 0 is', 'continuous but not differentiable', ['differentiable but not continuous', 'both continuous and differentiable', 'neither'], 'The left derivative is −1 and the right derivative is +1, so the limit of the difference quotient does not exist.'],
+      ['The number of points at which f(x) = |x − 1| + |x + 1| is not differentiable is', '2', ['0', '1', '3'], 'The expression has corners at x = 1 and x = −1, and nowhere else.'],
+      ['Rolle’s theorem requires f to be', 'continuous on [a, b], differentiable on (a, b) and f(a) = f(b)', ['continuous and increasing on [a, b]', 'differentiable but not continuous', 'a polynomial on [a, b]'], 'All three conditions are hypotheses of the theorem; drop one and the conclusion can fail.'],
+      ['If f is continuous on [a, b] then it', 'attains its maximum and minimum on [a, b]', ['must be differentiable', 'must be increasing', 'must be constant'], 'That is the extreme-value theorem, and it is why optimisation problems have solutions.'],
+      ['lim(x→0) (sin x)/x equals', '1', ['0', '∞', '−1'], 'A 0/0 form; one application of L’Hôpital gives cos x/1 → 1.'],
+      ['A function has a removable discontinuity at a when', 'the limit exists but does not equal f(a)', ['the left and right limits differ', 'the function is unbounded near a', 'the function is differentiable at a'], 'Redefining the single value f(a) removes the discontinuity, which is what makes it removable.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});

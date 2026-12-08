@@ -6,7 +6,7 @@ import { MATH_UNITS } from '../../data/maths/units.js';
 import { MATH_FORMULAS } from '../../data/maths/formulas.js';
 import { MATH_GROUPS, MATH_UNIT_GROUPS, mathUnitOf } from '../../data/maths/units.js';
 import { drawMath } from '../../data/maths/recipes.js';
-import { exercisesForUnit, snDeyForUnit } from '../../data/maths/exercises.js';
+import { exercisesForUnit, snDeyForUnit, caseStudiesForUnit } from '../../data/maths/exercises.js';
 import { solvedForUnit } from '../../data/maths/solved/index.js';
 import { esc } from '../components.js';
 
@@ -25,6 +25,7 @@ export const mathSheet = makeSheet('math100.formulas.v1');
 function exerciseIndexHtml(unitId) {
   const ml = exercisesForUnit(unitId);
   const sn = snDeyForUnit(unitId);
+  const cases = caseStudiesForUnit(unitId);
   if (!ml.length && !sn.length) return '';
 
   const mlTotal = ml.reduce((a, e) => a + e.count, 0);
@@ -41,6 +42,13 @@ function exerciseIndexHtml(unitId) {
         </div>
       </div>`;
   }).join('');
+
+  const caseRows = cases.length ? `
+    <div class="tiny" style="margin:18px 0 8px"><b>Case-study questions</b> — the book's applied sets over this material</div>
+    <div class="row" style="gap:7px;flex-wrap:wrap">
+      ${cases.map((c) => `<a class="btn ghost" style="padding:5px 11px;font-size:11.5px;text-decoration:none"
+         href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.key)}</a>`).join('')}
+    </div>` : '';
 
   const snRows = sn.length ? `
     <div class="tiny" style="margin:18px 0 8px">
@@ -59,7 +67,7 @@ function exerciseIndexHtml(unitId) {
       <div class="tiny" style="margin-bottom:14px">
         ${mlTotal} exercise${mlTotal === 1 ? '' : 's'} in M.L. Aggarwal${sn.length ? ` · ${sn.length} S.N. Dey chapter${sn.length === 1 ? '' : 's'}` : ''}
       </div>
-      ${rows}${snRows}
+      ${rows}${caseRows}${snRows}
     </div>`;
 }
 

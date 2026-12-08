@@ -529,3 +529,265 @@ definePhy({
     return { ...m, q: stem, e: right, why: 'Transformer cores want a narrow loop (little loss); permanent magnets want a wide one (high retentivity and coercivity).' };
   },
 });
+
+/* ======================================================================
+ * DEEPER: Electromagnetic Waves (ISC Unit 8) and Atoms (Unit 9)
+ * These two chapters had two templates each and could produce eight and nine
+ * distinct questions — a student would meet the same question twice in one
+ * sitting. What follows covers the rest of each syllabus unit.
+ * ==================================================================== */
+
+/* ------------------------------- electromagnetic waves ------------------------------- */
+definePhy({
+  id: 'g-em-pressure', unit: 'p-emwaves', marks: 3, topic: 'Radiation pressure and intensity',
+  build: (rnd, t) => {
+    const I = t.pick([1, 2, 3, 5]) * 1e3;
+    const absorbed = t.pick([true, false]);
+    // P = I/c for total absorption, 2I/c for perfect reflection
+    const P = (absorbed ? 1 : 2) * I / C0;
+    return {
+      q: `A parallel beam of light of intensity ${t.sci(I, 2)} W m⁻² falls normally on a surface that ${absorbed ? 'absorbs it completely' : 'reflects it completely'}. Find the radiation pressure on the surface.`,
+      a: () => t.sci(P, 3), unit: 'N m⁻²', tol: Math.abs(P) * 0.03,
+      e: `Radiation pressure = I/c for complete absorption and 2I/c for complete reflection, because the momentum change is twice as large. Here p = ${absorbed ? '1 ×' : '2 ×'} ${t.sci(I, 2)}/(3 × 10⁸) = ${t.sci(P, 3)} N m⁻².`,
+      why: 'The factor of two is the whole question: a reflected photon reverses its momentum, so it delivers twice the momentum an absorbed one does.',
+      steps: ['Radiation pressure = (momentum delivered per second)/area.', `Use I/c for absorption, 2I/c for reflection.`, `p = ${t.sci(P, 3)} N m⁻².`],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-em-frequency', unit: 'p-emwaves', marks: 2, topic: 'Frequency and wavelength of an EM wave',
+  build: (rnd, t) => {
+    const lam = t.pick([0.1, 0.3, 1, 3, 30, 300]) * t.pick([1e-2, 1e-3]);
+    const f = C0 / lam;
+    return {
+      q: `An electromagnetic wave has a wavelength of ${t.sci(lam, 2)} m. Find its frequency, and name the region of the spectrum.`,
+      a: () => t.sci(f, 3), unit: 'Hz', tol: Math.abs(f) * 0.03,
+      e: `c = fλ, so f = c/λ = 3 × 10⁸/${t.sci(lam, 2)} = ${t.sci(f, 3)} Hz. That frequency lies in the ${f < 3e9 ? 'radio' : f < 3e11 ? 'microwave' : f < 4.3e14 ? 'infrared' : f < 7.5e14 ? 'visible' : 'ultraviolet'} region.`,
+      why: 'Learn the approximate band edges once — a "name the region" mark is free, and losing it on a 2-mark question hurts more than the arithmetic.',
+      steps: ['Use c = fλ.', 'Divide 3 × 10⁸ by the wavelength.', 'Compare with the band edges to name the region.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-em-energy-density', unit: 'p-emwaves', marks: 3, topic: 'Energy density of an EM wave',
+  build: (rnd, t) => {
+    const E = t.pick([30, 60, 90, 120, 300]);
+    const u = 0.5 * 8.85e-12 * E * E;
+    return {
+      q: `The amplitude of the electric field of an electromagnetic wave in vacuum is ${E} V m⁻¹. Find the average energy density of the wave.`,
+      a: () => t.sci(u, 3), unit: 'J m⁻³', tol: Math.abs(u) * 0.03,
+      e: `Average energy density u = ½ε₀E₀² = ½ × 8.85 × 10⁻¹² × ${E}² = ${t.sci(u, 3)} J m⁻³. The magnetic field contributes an equal share, so the total is twice this if the question asks for the whole wave.`,
+      why: 'Electric and magnetic contributions are equal in an EM wave — the ½ applies to the total only if you have already doubled.',
+      steps: ['Use u = ½ε₀E₀².', 'Substitute ε₀ = 8.85 × 10⁻¹² F m⁻¹.', 'State that the magnetic field adds an equal amount.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-em-travel', unit: 'p-emwaves', marks: 2, topic: 'EM waves in a medium',
+  build: (rnd, t) => {
+    const n = t.pick([1.5, 2, 1.33, 1.6]);
+    const v = C0 / n;
+    const lamRatio = 1 / n;
+    return {
+      q: `An electromagnetic wave of frequency ${t.pick([5, 6, 4])} × 10¹⁴ Hz enters a medium of refractive index ${n}. Find its speed and the ratio of its wavelength in the medium to its wavelength in vacuum.`,
+      a: t.dec(v, 0), unit: 'm s⁻¹', tol: Math.abs(v) * 0.01,
+      e: `v = c/n = 3 × 10⁸/${n} = ${t.sci(v, 3)} m s⁻¹. The frequency does not change when the wave enters a medium, so λ ∝ v: λ_medium/λ_vacuum = 1/n = ${t.num(lamRatio, 4)}.`,
+      why: 'Frequency is fixed by the source and cannot change at a boundary; only speed and wavelength change, and they change in the same ratio.',
+      steps: ['v = c/n.', 'Frequency stays the same across the boundary.', 'Therefore λ scales with v, giving the ratio 1/n.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-em-displacement', unit: 'p-emwaves', marks: 2, kind: 'mcq', topic: 'Displacement current',
+  build: (rnd, t) => {
+    const bank = [
+      ['Displacement current is produced by', 'a changing electric field', ['a steady electric field', 'a steady magnetic field', 'a moving charge only'], 'Maxwell introduced it to make Ampère’s law consistent: a changing electric flux acts as a current.'],
+      ['Displacement current is maximum', 'inside a capacitor while it is charging', ['in a wire carrying steady current', 'outside a capacitor at rest', 'where the electric field is constant'], 'The field between the plates changes fastest during charging, so dΦ/dt is largest there.'],
+      ['The speed of electromagnetic waves in vacuum is given by', '1/√(μ₀ε₀)', ['μ₀ε₀', '√(μ₀/ε₀)', '1/(μ₀ε₀)'], 'c = 1/√(μ₀ε₀) = 3 × 10⁸ m s⁻¹ — Maxwell’s own conclusion that light is an EM wave.'],
+      ['In an electromagnetic wave, E and B are', 'perpendicular to each other and to the direction of travel', ['parallel to each other', 'parallel to the direction of travel', 'at 45° to each other'], 'E, B and the direction of propagation form a right-handed set: E × B points along the travel direction.'],
+      ['Electromagnetic waves carry', 'both energy and momentum', ['energy but not momentum', 'momentum but not energy', 'neither'], 'Radiation pressure is the experimental proof that they carry momentum.'],
+      ['Which of these is NOT an electromagnetic wave?', 'sound waves', ['radio waves', 'X-rays', 'infrared rays'], 'Sound is a mechanical vibration and needs a medium; every EM wave travels through vacuum.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});
+
+/* -------------------------------------- atoms -------------------------------------- */
+definePhy({
+  id: 'g-bohr-series', unit: 'p-atoms', marks: 3, topic: 'Spectral series of hydrogen',
+  build: (rnd, t) => {
+    const series = t.pick([
+      { name: 'Lyman', n1: 1 }, { name: 'Balmer', n1: 2 }, { name: 'Paschen', n1: 3 },
+    ]);
+    const n2 = series.n1 + t.pick([1, 2, 3]);
+    const E = 13.6 * (1 / (series.n1 ** 2) - 1 / (n2 ** 2));
+    const lam = 1240 / E;   // nm
+    return {
+      q: `Find the energy and the wavelength of the photon emitted when a hydrogen atom falls from n = ${n2} to n = ${series.n1}. This line belongs to which series?`,
+      a: t.dec(E, 3), unit: 'eV', tol: Math.abs(E) * 0.03,
+      e: `ΔE = 13.6(1/n₁² − 1/n₂²) = 13.6(1/${series.n1}² − 1/${n2}²) = ${t.dec(E, 3)} eV. Then λ = 1240/ΔE = ${t.dec(lam, 1)} nm. Falling to n = ${series.n1} makes this a member of the ${series.name} series.`,
+      why: 'The series is named by the LOWER level, not the upper one — Balmer always ends on n = 2, which is why it is the only series partly in the visible.',
+      steps: ['Use ΔE = 13.6(1/n₁² − 1/n₂²) for hydrogen.', 'Convert to wavelength with λ(nm) = 1240/ΔE(eV).', 'Name the series from the lower level n₁.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-bohr-ionisation', unit: 'p-atoms', marks: 3, topic: 'Ionisation energy and the ground state',
+  build: (rnd, t) => {
+    const Z = t.pick([1, 2, 3]);
+    const E = 13.6 * Z * Z;
+    const v = 2.18e6 * Z;
+    return {
+      q: `Find the ionisation energy of a hydrogen-like atom of atomic number ${Z} in its ground state, and the speed of the electron in that orbit.`,
+      a: t.dec(E, 2), unit: 'eV', tol: Math.abs(E) * 0.02,
+      e: `For a hydrogen-like ion every energy scales as Z²: E₁ = −13.6Z² = −${t.dec(E, 2)} eV, so the ionisation energy is ${t.dec(E, 2)} eV. The orbital speed is v = 2.18 × 10⁶ × Z m s⁻¹ = ${t.sci(v, 3)} m s⁻¹.`,
+      why: 'A hydrogen-like ion has one electron and nuclear charge Ze, so both the energy (Z²) and the speed (Z) scale with Z — remembering the scaling saves the whole derivation.',
+      steps: ['E₁ = −13.6 Z² eV; the ionisation energy is its magnitude.', 'v = 2.18 × 10⁶ Z m s⁻¹.', 'State both with units.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-bohr-radius-z', unit: 'p-atoms', marks: 2, topic: 'Orbital radius in a hydrogen-like ion',
+  build: (rnd, t) => {
+    const Z = t.pick([1, 2, 3]);
+    const n = t.pick([1, 2, 3]);
+    const r = (0.529 * n * n) / Z;
+    return {
+      q: `Calculate the radius of the n = ${n} orbit in a hydrogen-like ion of atomic number ${Z}.`,
+      a: t.dec(r, 4), unit: 'Å', tol: Math.abs(r) * 0.02,
+      e: `r = 0.529 n²/Z Å = 0.529 × ${n}²/${Z} = ${t.dec(r, 4)} Å.`,
+      why: 'The radius grows as n² but shrinks as 1/Z, because a larger nuclear charge pulls the electron into a tighter orbit.',
+      steps: ['Use r = 0.529 n²/Z Å.', 'Square n first.', 'Divide by Z.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-bohr-momentum', unit: 'p-atoms', marks: 2, topic: 'Angular momentum quantisation',
+  build: (rnd, t) => {
+    const n = t.pick([1, 2, 3, 4, 5]);
+    const L = (n * 6.63e-34) / (2 * Math.PI);
+    return {
+      q: `According to Bohr’s second postulate, what is the angular momentum of an electron in the n = ${n} orbit of hydrogen?`,
+      a: () => t.sci(L, 3), unit: 'J s', tol: Math.abs(L) * 0.02,
+      e: `Bohr’s postulate is L = nh/2π, so L = ${n} × 6.63 × 10⁻³⁴/(2π) = ${t.sci(L, 3)} J s.`,
+      why: 'The quantisation condition is on ANGULAR MOMENTUM, not on energy — that is the postulate that forces the energy levels to be discrete.',
+      steps: ['L = nh/2π.', 'Use h = 6.63 × 10⁻³⁴ J s.', 'Substitute n.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-bohr-atom-mcq', unit: 'p-atoms', marks: 1, kind: 'mcq', topic: 'Bohr model: the statements',
+  build: (rnd, t) => {
+    const bank = [
+      ['Bohr’s second postulate quantises', 'angular momentum', ['energy', 'linear momentum', 'electric charge'], 'L = nh/2π. Discrete energies follow from it; they are not assumed.'],
+      ['In the Bohr model, an electron in a stationary orbit', 'does not radiate energy', ['radiates continuously', 'gains energy steadily', 'loses energy gradually'], 'Radiation occurs only during a jump between orbits, which is what keeps the atom stable.'],
+      ['The radius of the nth Bohr orbit of hydrogen is proportional to', 'n²', ['n', '1/n', '1/n²'], 'r = 0.529 n² Å; the n² is why the atom is mostly empty space at high n.'],
+      ['The energy of the nth Bohr orbit of hydrogen is proportional to', '−1/n²', ['−n²', '1/n', '−n'], 'E = −13.6/n² eV: negative because the electron is bound, and approaching zero as n grows.'],
+      ['The shortest wavelength in the Lyman series corresponds to a transition from', 'n = ∞ to n = 1', ['n = 2 to n = 1', 'n = 3 to n = 1', 'n = ∞ to n = 2'], 'The largest energy gap gives the shortest wavelength, and the gap is largest from infinity down to the ground state.'],
+      ['The Balmer series lies mostly in the', 'visible region', ['ultraviolet region', 'infrared region', 'X-ray region'], 'Balmer ends on n = 2, and those photon energies fall in and near the visible band.'],
+      ['Which series of hydrogen is entirely in the ultraviolet?', 'Lyman', ['Balmer', 'Paschen', 'Brackett'], 'Lyman ends on the ground state, so every transition in it has more than 10.2 eV — well into the ultraviolet.'],
+      ['The ground-state energy of hydrogen is −13.6 eV. Its ionisation energy is', '13.6 eV', ['−13.6 eV', '0 eV', '27.2 eV'], 'Ionisation means going from −13.6 eV to 0, so the energy needed is +13.6 eV — the sign matters.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});
+
+/* ------------------------- dual nature of radiation and matter ------------------------- */
+definePhy({
+  id: 'g-photoelectric-current', unit: 'p-dual', marks: 3, topic: 'Photoelectric effect: intensity and frequency',
+  build: (rnd, t) => {
+    // every combination here emits: the photon energy must beat the work function,
+    // and a generator that returns null leaves a student with a blank card
+    const [phi, lam] = t.pick([
+      [2, 200], [2, 250], [2, 300], [2, 400], [2.5, 200], [2.5, 250],
+      [2.5, 300], [2.5, 400], [3, 200], [3, 250], [3, 300], [3, 400],
+      [4.5, 200], [4.5, 250],
+    ]);
+    const E = 1240 / lam;                        // eV
+    const Kmax = E - phi;
+    return {
+      q: `Light of wavelength ${lam} nm falls on a metal of work function ${phi} eV. Find the maximum kinetic energy of the emitted electrons and the stopping potential.`,
+      a: t.dec(Kmax, 3), unit: 'eV', tol: Math.abs(Kmax) * 0.04,
+      e: `Photon energy E = 1240/λ(nm) = 1240/${lam} = ${t.dec(E, 3)} eV. Then K_max = E − φ = ${t.dec(E, 3)} − ${phi} = ${t.dec(Kmax, 3)} eV, so the stopping potential is ${t.dec(Kmax, 3)} V.`,
+      why: 'The stopping potential in volts is numerically the maximum kinetic energy in electron-volts — that shortcut saves a division by e in every question of this kind.',
+      steps: ['E = 1240/λ(nm) eV.', 'K_max = E − φ.', 'The stopping potential equals K_max in volts.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-photoelectric-threshold', unit: 'p-dual', marks: 2, topic: 'Threshold wavelength',
+  build: (rnd, t) => {
+    const phi = t.pick([1.5, 2, 2.5, 3, 4.5]);
+    const lam0 = 1240 / phi;
+    return {
+      q: `The work function of a metal is ${phi} eV. Calculate its threshold wavelength and the minimum frequency of light that can cause emission.`,
+      a: () => t.sci(C0 / (lam0 * 1e-9), 3), unit: 'Hz', tol: 0.03,
+      e: `λ₀ = 1240/φ(nm) = 1240/${phi} = ${t.dec(lam0, 1)} nm. The threshold frequency is f₀ = c/λ₀ = 3 × 10⁸/${t.sci(lam0 * 1e-9, 3)} = ${t.sci(C0 / (lam0 * 1e-9), 3)} Hz.`,
+      why: 'Threshold means "just enough": the photon energy equals the work function exactly, so K_max = 0 there and there is nothing left over.',
+      steps: ['λ₀(nm) = 1240/φ(eV).', 'f₀ = c/λ₀.', 'State that below f₀ no emission happens at all, however intense the light.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-debroglie-accelerated', unit: 'p-dual', marks: 2, topic: 'de Broglie wavelength of an accelerated electron',
+  build: (rnd, t) => {
+    const V = t.pick([50, 100, 150, 200, 400]);
+    const lam = 12.27 / Math.sqrt(V);   // Å
+    return {
+      q: `An electron is accelerated through a potential difference of ${V} V. Find its de Broglie wavelength.`,
+      a: t.dec(lam, 4), unit: 'Å', tol: Math.abs(lam) * 0.03,
+      e: `For an electron accelerated through V volts, λ = 12.27/√V Å = 12.27/√${V} = ${t.dec(lam, 4)} Å. (This is why an electron microscope resolves far better than a light microscope.)`,
+      why: 'The 12.27/√V form is worth memorising for electrons: it comes from λ = h/√(2meV) with the constants already collected.',
+      steps: ['Use λ = 12.27/√V Å for an electron.', 'Substitute the accelerating voltage.', 'Quote the answer in Å or nm.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-photon-number', unit: 'p-dual', marks: 3, topic: 'Number of photons per second',
+  build: (rnd, t) => {
+    const P = t.pick([1, 2, 5, 10]) * 1e-3;
+    const lam = t.pick([400, 500, 600, 700]);   // nm
+    const E = (1240 / lam) * 1.6e-19;           // J per photon
+    const n = P / E;
+    return {
+      q: `A source emits light of wavelength ${lam} nm at a power of ${t.sci(P, 2)} W. How many photons does it emit per second?`,
+      a: () => t.sci(n, 3), unit: 's⁻¹', tol: Math.abs(n) * 0.03,
+      e: `Energy of one photon = hc/λ = 1240/${lam} eV = ${t.dec(1240 / lam, 3)} eV = ${t.sci(E, 3)} J. Number per second = power/photon energy = ${t.sci(P, 2)}/${t.sci(E, 3)} = ${t.sci(n, 3)} s⁻¹.`,
+      why: 'Divide power by the energy of ONE photon — the commonest error is dividing by the wavelength, which leaves the answer dimensionally wrong.',
+      steps: ['Find the energy of a single photon in joules.', 'Divide the total power by that energy.', 'The result is photons per second.'],
+    };
+  },
+});
+
+definePhy({
+  id: 'g-dual-mcq', unit: 'p-dual', marks: 1, kind: 'mcq', topic: 'Dual nature: the statements',
+  build: (rnd, t) => {
+    const bank = [
+      ['Increasing the intensity of light in a photoelectric experiment increases', 'the number of photoelectrons only', ['the maximum kinetic energy only', 'both the number and the maximum kinetic energy', 'neither'], 'Intensity means more photons, so more electrons — but each photon still carries the same energy, so K_max does not change.'],
+      ['Increasing the frequency of light increases', 'the maximum kinetic energy of the photoelectrons', ['only the number of photoelectrons', 'nothing at all', 'the work function of the metal'], 'K_max = hf − φ, so it rises linearly with frequency; the work function is a property of the metal.'],
+      ['The photoelectric effect establishes that light', 'behaves as a particle', ['behaves only as a wave', 'has no momentum', 'cannot be polarised'], 'The existence of a threshold frequency cannot be explained by a wave model, however intense the light.'],
+      ['The de Broglie wavelength of a particle is inversely proportional to', 'its momentum', ['its energy', 'its charge', 'its mass alone'], 'λ = h/p; for an accelerated electron this becomes 12.27/√V Å.'],
+      ['Which has the shortest de Broglie wavelength for the same speed?', 'a proton', ['an electron', 'a photon', 'a neutron at rest'], 'λ = h/mv, so the heaviest particle has the shortest wavelength at equal speed.'],
+      ['The stopping potential depends on', 'the frequency of the incident light', ['only the intensity', 'only the metal’s colour', 'the area of the cathode'], 'eV₀ = hf − φ, so it tracks frequency (and the metal), never intensity.'],
+      ['A photon has zero', 'rest mass', ['energy', 'momentum', 'speed in vacuum'], 'It has no rest mass but does carry momentum p = E/c, which is what radiation pressure measures.'],
+      ['Work function is the', 'minimum energy needed to remove an electron from the metal surface', ['maximum energy an electron can have', 'energy of the incident photon', 'energy lost in the circuit'], 'It is a property of the metal, measured in eV, and it sets the threshold frequency.'],
+      ['Davisson and Germer’s experiment demonstrated', 'the wave nature of electrons', ['the particle nature of light', 'the existence of the nucleus', 'the quantisation of charge'], 'Electron diffraction from a nickel crystal was the first direct evidence for matter waves.'],
+      ['In the photoelectric effect, emission is instantaneous because', 'a single photon transfers all its energy to one electron', ['electrons accumulate energy slowly', 'the metal heats up quickly', 'the light is coherent'], 'The one-photon-one-electron picture explains the absence of any measurable delay.'],
+    ];
+    const [q, right, wrongs, why] = t.pick(bank);
+    return { q, ...t.mcq(right, wrongs.slice(0, 3)), e: why, why };
+  },
+});
