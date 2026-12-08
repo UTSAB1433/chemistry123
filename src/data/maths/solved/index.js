@@ -8,15 +8,16 @@ import { solvedVectors, solved3D, solvedLPP, solvedProbability } from './vectors
 import { solvedRelations2, solvedInverseTrig2, solvedMatrices2, solvedDeterminants2 } from './algebra2.js';
 import { solvedCalculus2, solvedAppDeriv2, solvedIntegrals2, solvedAppIntegrals2 } from './calculus2.js';
 import { solvedVectors2, solved3D2, solvedLPP2, solvedProbability2, solvedDiffEq2 } from './vectors2.js';
+import { solvedRelations3, solvedInverseTrig3, solvedMatrices3, solvedDeterminants3, solvedCalculus3, solvedIntegrals3 } from './mixed3.js';
 
 export const SOLVED_BY_UNIT = {
-  'm-relations': [...solvedRelations, ...solvedRelations2],
-  'm-inverse': [...solvedInverseTrig, ...solvedInverseTrig2],
-  'm-matrices': [...solvedMatrices.filter((s) => /^Ex 3\./.test(s.ex)), ...solvedMatrices2],
-  'm-determinants': [...solvedMatrices.filter((s) => /^Ex 4\.|Chapter Test/.test(s.ex)), ...solvedDeterminants2],
-  'm-continuity': [...solvedCalculus, ...solvedCalculus2],
+  'm-relations': [...solvedRelations, ...solvedRelations2, ...solvedRelations3],
+  'm-inverse': [...solvedInverseTrig, ...solvedInverseTrig2, ...solvedInverseTrig3],
+  'm-matrices': [...solvedMatrices.filter((s) => /^Ex 3\./.test(s.ex)), ...solvedMatrices2, ...solvedMatrices3],
+  'm-determinants': [...solvedMatrices.filter((s) => /^Ex 4\.|Chapter Test/.test(s.ex)), ...solvedDeterminants2, ...solvedDeterminants3],
+  'm-continuity': [...solvedCalculus, ...solvedCalculus2, ...solvedCalculus3],
   'm-appderiv': [...solvedAppDeriv, ...solvedAppDeriv2],
-  'm-integrals': [...solvedIntegrals, ...solvedIntegrals2],
+  'm-integrals': [...solvedIntegrals, ...solvedIntegrals2, ...solvedIntegrals3],
   'm-appintegrals': [...solvedAppIntegrals, ...solvedAppIntegrals2],
   'm-diffeq': [...solvedDiffEq, ...solvedDiffEq2],
   'm-vectors': [...solvedVectors, ...solvedVectors2],

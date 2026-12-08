@@ -158,7 +158,7 @@ for (const u of MATH_UNITS) {
     `solved: every ${u.name} solution has a question, 3+ steps, an answer and a reason`);
   A(list.every((s2) => !/[\u0980-\u09FF]/.test(s2.q + s2.ans + s2.steps.join(' '))), `solved: ${u.name} is in English only`);
 }
-A(SOLVED_TOTAL >= 119, `solved: ${SOLVED_TOTAL} questions worked out so far`);
+A(SOLVED_TOTAL >= 134, `solved: ${SOLVED_TOTAL} questions worked out so far`);
 A(MATH_UNITS.every((u) => solvedForUnit(u.id).length > 0), 'solved: every one of the 13 chapters has worked solutions');
 const allSolved = MATH_UNITS.flatMap((u) => solvedForUnit(u.id));
 A(new Set(allSolved.map((s2) => s2.id)).size === allSolved.length, 'solved: no solution is listed twice');
