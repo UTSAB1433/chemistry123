@@ -138,6 +138,36 @@ const hubText = $('#view').textContent;
 A($$('.unit-group-head').length === MATH_UNIT_GROUPS.length, 'math: every unit heading is drawn on the hub');
 A(!/NCERT|Nootan|CBSE/i.test(hubText), 'math: no other textbook is referenced on the hub');
 
+log('\n--- maths exercises and worked solutions ---');
+const { MATH_EXERCISES, SN_DEY_CHAPTERS } = await import('../src/data/maths/exercises.js');
+const { solvedForUnit, SOLVED_TOTAL } = await import('../src/data/maths/solved/index.js');
+const unitIds = new Set(MATH_UNITS.map((u) => u.id));
+A(MATH_EXERCISES.every((e) => unitIds.has(e.unit)), 'exercises: every exercise belongs to a live chapter');
+A(SN_DEY_CHAPTERS.every((c) => unitIds.has(c.unit)), 'S.N. Dey: every chapter belongs to a live chapter');
+A(MATH_EXERCISES.every((e) => e.exercises.every((x) => /^https:\/\/icsesolutions\.com\//.test(x.url))),
+  'exercises: every M.L. Aggarwal link points at the solution site');
+A(SN_DEY_CHAPTERS.every((c) => !c.url || /^https:\/\/anushilan\.com\//.test(c.url)),
+  'S.N. Dey: every link points at the solution site');
+A(SN_DEY_CHAPTERS.every((c) => !/[\u0980-\u09FF]/.test(c.title)), 'S.N. Dey: every title is in English, not Bengali');
+const mlTotal = MATH_EXERCISES.reduce((a, e) => a + e.count, 0);
+A(mlTotal === 130, `exercises: ${mlTotal} exercise pages indexed from M.L. Aggarwal`);
+for (const u of MATH_UNITS) {
+  const list = solvedForUnit(u.id);
+  if (!list.length) continue;
+  A(list.every((s2) => s2.q && s2.steps.length >= 3 && s2.ans && s2.why),
+    `solved: every ${u.name} solution has a question, 3+ steps, an answer and a reason`);
+  A(list.every((s2) => !/[\u0980-\u09FF]/.test(s2.q + s2.ans + s2.steps.join(' '))), `solved: ${u.name} is in English only`);
+}
+A(SOLVED_TOTAL >= 20, `solved: ${SOLVED_TOTAL} questions worked out so far`);
+$('[data-subj="math"]').click();
+await tick();
+$$('.navrow [data-nav]').find((n) => /practice/.test(n.dataset.nav)).click();
+for (let i = 0; i < 20 && !$$('.unit-card').length; i++) await tick();
+$$('.unit-card').find((c) => c.dataset.unit === 'm-relations').click();
+await tick(); await tick();
+A($$('#view details').length >= 8, 'chapter page: worked solutions are rendered');
+A($$('#view a[href*="icsesolutions.com"]').length >= 8, 'chapter page: the exercise index is rendered');
+
 log('\n--- physics tools actually redraw ---');
 $('[data-subj="phy"]').click();
 $$('.navrow [data-nav]').find((n) => n.dataset.nav === 'phy-tools').click();
