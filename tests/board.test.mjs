@@ -29,6 +29,9 @@ const A = (c, m) => (c ? ok(m) : fail(m));
 
 await import('../src/data/physics/gen/index.js');
 await import('../src/data/maths/gen/index.js');
+// English 2's Section A is served by generators (the MCQ block and the one-mark
+// reasons), so the blueprints cannot be assembled without them registered.
+await import('../src/data/english/gen/index.js');
 const E = await import('../src/engine/exam.js');
 const { BANK } = await import('../src/data/bank.js');
 const { PHY_QUESTIONS } = await import('../src/data/physics/bank.js');

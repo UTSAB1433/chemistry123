@@ -120,8 +120,8 @@ export const BLUEPRINTS = {
     total: 80,
     note: 'Section A is fully compulsory. In Section B the two 5-mark answers are compulsory and only the 10-mark answer carries a choice.',
     sections: [
-      { key: 'A1', title: 'Question 1 · 10 MCQs · 10 marks', note: 'One mark each, across the drama, the prose and the poems.', topics: 'all', pairs: [[1, 10]], choose: 0 },
-      { key: 'A2', title: 'Question 2 · Ten short reasons · 10 marks', note: 'Complete the sentence and give the reason — one mark each.', topics: 'all', pairs: [[1, 10]], choose: 0 },
+      { key: 'A1', title: 'Question 1 · 10 MCQs · 10 marks', note: 'One mark each, across the drama, the prose and the poems. Only one option may be written.', topics: 'all', want: 'mcq', pairs: [[1, 10]], choose: 0 },
+      { key: 'A2', title: 'Question 2 · Ten short reasons · 10 marks', note: 'Complete the sentence and give the reason in brief — one mark each. The reason is the mark.', topics: 'all', want: 'reason', pairs: [[1, 10]], choose: 0 },
       { key: 'B1', title: 'Question 3 · Macbeth · 20 marks', note: 'Two paragraph answers of 100–150 words (5 each) and one long answer of 200–250 words (10, with a choice).', topics: ['e2-macbeth-3', 'e2-macbeth-4', 'e2-macbeth-5'], pairs: [[5, 2], [10, 1]], choose: 0 },
       { key: 'B2', title: 'Question 4 · Prism · 20 marks', note: 'Same pattern: two paragraphs and one long answer.', topics: ['e2-prism-1', 'e2-prism-2', 'e2-prism-3', 'e2-prism-4', 'e2-prism-5'], pairs: [[5, 2], [10, 1]], choose: 0 },
       { key: 'B3', title: 'Question 5 · Rhapsody · 20 marks', note: 'Same pattern: two paragraphs and one long answer.', topics: ['e2-rhapsody-1', 'e2-rhapsody-2', 'e2-rhapsody-3', 'e2-rhapsody-4', 'e2-rhapsody-5'], pairs: [[5, 2], [10, 1]], choose: 0 },
@@ -132,7 +132,26 @@ export const BLUEPRINTS = {
 export const blueprintTotal = (bp) =>
   bp.sections.reduce((sum, s) => sum + s.pairs.reduce((a, [marks, count]) => a + marks * count, 0), 0);
 
-const needsGenerator = (subject) => subject === 'phy' || subject === 'math';
+const needsGenerator = (subject) => subject === 'phy' || subject === 'math' || subject === 'eng2';
+
+/** Physics and Maths are generated throughout. English 2 keeps its curated
+ *  long-answer bank for Section B, and reaches into the generators only where a
+ *  section asks for a shape the bank cannot supply — the MCQ block and the
+ *  one-mark reasons, which are now thousands of questions deep. */
+const useGeneratorFor = (subject, sec) =>
+  subject === 'phy' || subject === 'math' || (subject === 'eng2' && !!sec.want);
+
+/** A section may want a particular SHAPE of question, not only a mark value.
+ *  English 2's Section A is exactly this: ten MCQs, then ten one-mark sentences
+ *  to finish with a reason. Both are worth one mark, so marks alone cannot tell
+ *  them apart — `want` does. */
+const matchesWant = (def, want) => {
+  if (!want) return true;
+  if (want === 'mcq') return def.kind === 'mcq';
+  if (want === 'reason') return !!def.reason;
+  if (want === 'text') return def.kind === 'text' && !def.reason;
+  return true;
+};
 
 /**
  * Assemble one paper for a subject.
@@ -152,13 +171,13 @@ export function buildExam(subject, { seed = Math.floor(Math.random() * 2 ** 31),
 
   const poolFor = (sec, marks) => {
     let pool;
-    if (needsGenerator(subject)) {
+    if (useGeneratorFor(subject, sec)) {
       pool = defsFor(subject, null);
       if (Array.isArray(sec.topics)) {
         const narrowed = pool.filter((d) => sec.topics.includes(d.unit) && (d.marks || 2) === marks);
         pool = narrowed.length ? narrowed : pool.filter((d) => sec.topics.includes(d.unit));
       }
-      pool = pool.filter((d) => (d.marks || 2) === marks);
+      pool = pool.filter((d) => (d.marks || 2) === marks && matchesWant(d, sec.want));
     } else {
       pool = bank.filter((q) => {
         if (Array.isArray(sec.topics) && !sec.topics.includes(q.unit)) return false;
@@ -169,7 +188,7 @@ export function buildExam(subject, { seed = Math.floor(Math.random() * 2 ** 31),
   };
 
   const drawOne = (sec, marks) => {
-    if (needsGenerator(subject)) {
+    if (useGeneratorFor(subject, sec)) {
       let pool = poolFor(sec, marks).filter((d) => !used.has(d.id));
       if (!pool.length) pool = defsFor(subject, null).filter((d) => !used.has(d.id));
       if (!pool.length) pool = defsFor(subject, null);

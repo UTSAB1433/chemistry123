@@ -508,9 +508,42 @@ export function nextGrindQuestion(s, unit, opts = {}) {
   // back in the queue for later, not for the very next card
   const pending = list.filter((p) => !ledger.proved(p.key) && p.key !== exclude);
   if (!pending.length) return null;
-  // rank a slice rather than the whole list: drawing thousands of questions to
-  // pick one would make the button slow, and the first forty are enough to sort
-  const window = pending.slice(0, 60);
+  // Rank a SAMPLE, not the whole list: drawing thousands of questions to pick
+  // one would make the button slow. The sample is built round-robin by
+  // GENERATOR, not taken from the head of the list. Formats are grouped by
+  // generator, and one generator can hold hundreds of them, so a window taken
+  // from the head would drill a single topic — one story, one device — for a
+  // whole session and never reach the rest of the chapter. Taking a few from
+  // each generator keeps every text and every difficulty in view, so the
+  // "easiest first" ranking below still means something.
+  const SAMPLE = 60;
+  const byGen = new Map();
+  for (const p of pending) {
+    if (!byGen.has(p.def.id)) byGen.set(p.def.id, []);
+    byGen.get(p.def.id).push(p);
+  }
+  const queues = [...byGen.values()];
+  const window = [];
+  // depth = how many formats we take from each generator, so the sample is
+  // 'DEEP-AND-NARROWED' across topics: one from every topic, then two, then
+  // three. Taking the FIRST format of every topic would keep offering the same
+  // card, because a topic's first format is always its first format.
+  for (let depth = 0; window.length < SAMPLE && depth < 8; depth += 1) {
+    for (const q of queues) {
+      if (q[depth]) window.push(q[depth]);
+      if (window.length >= SAMPLE) break;
+    }
+    if (queues.every((q) => q.length <= depth + 1)) break;
+  }
+  // sort the sample so the card served does not depend on generator order:
+  // a stable hash of the pattern key spreads topics, so consecutive draws from
+  // one topic are never neighbours in the window
+  const rank = (p) => {
+    let h = 0;
+    for (let i = 0; i < p.key.length; i += 1) h = (h * 31 + p.key.charCodeAt(i)) % 100003;
+    return h;
+  };
+  window.sort((a, b) => rank(a) - rank(b));
   const drawn = [];
   for (const p of window) {
     const q = drawChoice(p.def, p.pins, 1 + p.k * 7919);
@@ -525,7 +558,14 @@ export function nextGrindQuestion(s, unit, opts = {}) {
     }
     return null;
   }
-  drawn.sort((a, b) => a.d - b.d || a.k - b.k);
+  // A format not yet attempted always comes before one already met, otherwise
+  // the grind answers the same two cards forever: 'proved' needs two right
+  // answers on two days, and in between a format is neither proved nor new, so
+  // a rule that only looks at difficulty keeps handing back what it just gave.
+  // Then easiest first, so mastery climbs; then the hashed key, so two topics
+  // of equal difficulty alternate instead of one of them owning the session.
+  const seen = (p) => (ledger.get(p.key).seen || 0) > 0;
+  drawn.sort((a, b) => Number(seen(a)) - Number(seen(b)) || a.d - b.d || rank(a) - rank(b));
   return drawn[0];
 }
 

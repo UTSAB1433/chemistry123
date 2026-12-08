@@ -68,7 +68,16 @@ const FLOOR = 40;
  * be asked about a moment that exists in the text, so the ceiling is set by the
  * material itself — but it is still a real, measured ceiling, not an excuse.
  */
-const FORMAT_FLOOR = { phy: 100, math: 100, eng1: 100, eng2: 40 };
+const FORMAT_FLOOR = { phy: 100, math: 100, eng1: 100, eng2: 150 };
+
+/**
+ * English 2 has its own floor plus a per-shape one. The paper's Section A is ten
+ * MCQs and ten sentences to finish with a reason, so a prescribed text that
+ * cannot supply both is not examinable however many long answers it holds.
+ * These numbers are measured, not aspirational: every chapter here clears them
+ * by a wide margin.
+ */
+const ENG2_SHAPE_FLOOR = { mcq: 3000, twoMark: 800, reason: 600 };
 
 const problems = [];
 console.log('\n--- every chapter, measured ---');
@@ -88,6 +97,7 @@ console.log('\n--- the practice screen reports PROGRESS, not a question count --
   const { mathSubject } = await import('../src/views/subject/maths.js');
   const eng = await import('../src/views/subject/english.js');
   const G = await import('../src/engine/grind.js');
+  const formatsModule = await import('../src/engine/patterns.js');
 
   for (const s of [phySubject, mathSubject, eng.eng1Subject, eng.eng2Subject]) {
     const html = subjectPractice(s);
@@ -119,6 +129,34 @@ console.log('\n--- the practice screen reports PROGRESS, not a question count --
     }
     const total = units.reduce((a, u) => a + (defsFor(subject, u.id).length ? G.grindProgress(subject, u.id).total : 0), 0);
     console.log(`  ✓ ${subject}: ${total} distinct formats across ${units.filter((u) => defsFor(subject, u.id).length).length} chapters`);
+
+    // English 2 is also measured by SHAPE, because the paper asks for three
+    // different kinds of question and a total can hide an empty one
+    if (subject === 'eng2') {
+      const count = (pred) => {
+        const P = formatsModule;
+        let n = 0;
+        for (const u of units) {
+          for (const d of defsFor('eng2', u.id)) {
+            if (!pred(d)) continue;
+            const sp = P.patternsOfGenerator(d);
+            n += sp ? sp.patterns.length : 0;
+          }
+        }
+        return n;
+      };
+      const shapes = {
+        mcq: count((d) => d.kind === 'mcq'),
+        twoMark: count((d) => d.kind === 'text' && !d.reason && d.marks === 2),
+        reason: count((d) => !!d.reason),
+      };
+      for (const [shape, n] of Object.entries(shapes)) {
+        assert.ok(n >= ENG2_SHAPE_FLOOR[shape],
+          `eng2: only ${n} ${shape} formats (floor ${ENG2_SHAPE_FLOOR[shape]})`);
+      }
+      assert.ok(total >= 4000, `eng2: only ${total} formats in total (floor 4000)`);
+      console.log(`  ✓ eng2 by shape: ${shapes.mcq} MCQ · ${shapes.twoMark} two-mark · ${shapes.reason} reason · ${total} total`);
+    }
   }
 
   console.log('\n--- every chapter has formats to prove, and the grind serves them ---');
