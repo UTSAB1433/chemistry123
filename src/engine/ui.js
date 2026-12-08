@@ -135,9 +135,14 @@ export function wireScreenshotGuard() {
     if (note) return;
     note = document.createElement('div');
     note.className = 'shield-note';
-    note.innerHTML = '<div><span style="font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.75">AllChemist</span>'
-      + '<div style="margin-top:8px">The question is hidden while AllChemist is in the background</div>'
-      + '<div style="margin-top:8px;font-size:12.5px;letter-spacing:.06em;opacity:.75">Come back to the page and it returns</div></div>';
+    note.innerHTML = '<div><span style="font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.75">PaperChase</span>'
+      + '<div style="margin-top:8px">The question is hidden while the app is in the background</div>'
+      + '<div style="margin-top:8px;font-size:12.5px;letter-spacing:.06em;opacity:.75">Come back to the page and it returns</div>'
+      + '<button type="button" id="shield-clear" style="margin-top:14px;background:rgba(255,255,255,.14);border:0;color:inherit;font:inherit;font-size:12.5px;padding:8px 16px;border-radius:8px;cursor:pointer">Show the question</button></div>';
+    // an explicit way out: if any browser quirk leaves the shield up, one tap
+    // brings the question back instead of stranding the student
+    const btn = note.querySelector('#shield-clear');
+    if (btn) btn.onclick = (e) => { e.stopPropagation(); release(0); };
     document.body.appendChild(note);
   };
   const clearNote = () => { if (note) { note.remove(); note = null; } };
@@ -176,24 +181,48 @@ export function wireScreenshotGuard() {
   };
   ui.flash = flash;
 
+  /* The shield is a convenience, never a lock. Every hold is capped: if the
+     browser never tells us the page came back (iOS/Android app switchers drop
+     pageshow and visibilitychange surprisingly often), the question must still
+     come back on its own, or the student is stuck on a blurred question with a
+     dead Check button. */
+  let heldAt = 0;
+  const MAX_HOLD = 12000;     // absolute ceiling on a hidden hold
+
+  const unshield = () => {
+    document.documentElement.classList.remove('shield-hit');
+    document.documentElement.classList.remove('shield-hidden');
+    clearNote();
+  };
+
   const hold = () => {
     if (!ui.shield || !questionOnScreen()) return;
+    heldAt = Date.now();
     document.documentElement.classList.add('shield-hidden');
     document.documentElement.classList.add('shield-hit');
     ensureNote();
     clearTimeout(trip._t);
+    // a hold trims itself down to the soft flash if no release ever arrives
+    clearTimeout(hold._t);
+    hold._t = setTimeout(() => {
+      document.documentElement.classList.remove('shield-hidden');
+      release(600);
+    }, MAX_HOLD);
   };
-  const release = (ms = 2500) => {
+
+  const release = (ms = 1200) => {
+    clearTimeout(hold._t);
+    void heldAt;
     document.documentElement.classList.remove('shield-hidden');
-    if (!ui.shield || !questionOnScreen()) { document.documentElement.classList.remove('shield-hit'); clearNote(); return; }
-    // keep the question blurred for a beat after coming back, so the frame the
-    // OS captures on the way back is blurred too
+    if (!ui.shield || !questionOnScreen()) { unshield(); return; }
+    // Coming back from the background used to stay blurred for 2.5s, which is
+    // longer than it takes to want to answer. Keep the beat short and make the
+    // note dismissable, so nothing can trap the student behind a blur.
+    document.documentElement.classList.remove('shield-hit');
+    clearNote();
+    if (ms <= 0) return;
     ensureNote();
-    clearTimeout(trip._t);
-    trip._t = setTimeout(() => {
-      document.documentElement.classList.remove('shield-hit');
-      clearNote();
-    }, ms);
+    trip._t = setTimeout(() => { if (!document.hidden) unshield(); }, ms);
   };
   ui.holdShield = hold;
   ui.releaseShield = release;
@@ -218,7 +247,7 @@ export function wireScreenshotGuard() {
   // mobile + desktop: the instant the page is hidden (app switcher, snipping
   // overlay, screen-recording picker) black the question out.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hold(); else release(2200);
+    if (document.hidden) hold(); else release(700);
   });
   /* A window blur happens when a tab strip, a permission sheet or the phone's
      own toolbar takes over — blurring the question for those is what made it
@@ -227,8 +256,10 @@ export function wireScreenshotGuard() {
   window.addEventListener('blur', () => { if (document.hidden) hold(); });
   // the mobile app switcher fires pagehide first on some Androids
   window.addEventListener('pagehide', () => hold());
+  // last line of defence: a fresh interaction always clears the shield
+  window.addEventListener('focus', () => release(400));
   // coming back from the background: never reveal a question in the same frame
-  window.addEventListener('pageshow', (e) => { if (!e.persisted) release(2200); });
+  window.addEventListener('pageshow', (e) => { if (!e.persisted) release(700); });
   window.addEventListener('beforeprint', (e) => { if (questionOnScreen()) { e.preventDefault(); flash(1400); } });
 
   // right-click / long-press copy on the question text

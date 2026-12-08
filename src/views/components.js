@@ -199,6 +199,25 @@ export function clearKeys() {
   if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
 }
 
+
+/**
+ * "to 2 s.f." means "write the answer rounded to two significant figures" -
+ * two digits that carry meaning, counting from the first non-zero digit.
+ * The phrase lives in the question, so it needs decoding right under the box.
+ */
+function precisionHintHtml(q) {
+  const text = String(q.q || '');
+  const sf = /to (\d) s\.?f\.?/i.exec(text);
+  const dp = /to (\d) d\.?p\.?/i.exec(text);
+  if (!sf && !dp) return '';
+  if (sf) {
+    return `<div class="prec-hint"><b>${sf[1]} s.f.</b> = ${sf[1]} significant figures — the first ${sf[1]} digits that carry meaning, counted from the first non-zero one.
+      Type e.g. <b>7.2</b> not 7.200; <b>0.80</b> not 0.8, because the 0 after the 8 is the second figure.
+      Anything within the tolerance is accepted, so an exact value never costs you.</div>`;
+  }
+  return `<div class="prec-hint"><b>${dp[1]} d.p.</b> = ${dp[1]} decimal places after the point. Type e.g. <b>7.25</b>.</div>`;
+}
+
 /**
  * Renders one question into `host` and handles answering.
  * onDone(ok, partial) called after the learner confirms & sees feedback.
@@ -270,6 +289,7 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
       </div>
       <div class="readback" id="num-read"></div>
       ${numericPadHtml()}
+      ${precisionHintHtml(q)}
       <p class="tiny" style="margin-top:8px">
         All of these are accepted: <b>4.6e-6</b> · <b>4.6×10⁻⁶</b> · <b>4.6 x 10^-6</b> · <b>0.0000046</b> · <b>1/6</b> · <b>5%</b>.
         Units are optional; sign matters.
