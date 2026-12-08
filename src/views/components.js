@@ -68,28 +68,100 @@ export const LETTERS = ['A', 'B', 'C', 'D'];
 /** Full model answer for any question type: correct option, working, key points. */
 const LETTER = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-/* Last-resort reasons, so no option is ever left without a specific line.
-   These describe the most common ways a wrong option fails in that unit. */
-const FALLBACK = {
-  solutions: 'contradicts the colligative relationship the question is testing',
-  electro: 'gets the electrode, sign or Nernst term wrong',
-  kinetics: 'misreads the rate law or the order',
-  dfblock: 'misstates the configuration or oxidation state',
-  coord: 'gets the coordination number, field strength or hybridisation wrong',
-  halo: 'gets the mechanism, its stereochemistry or the reagent wrong',
-  alcohol: 'gets the reagent, the product or the order of reactivity wrong',
-  aldehydes: 'gets the product, the reagent or the oxidation level wrong',
-  amines: 'gets the class of amine, the reagent or the basicity order wrong',
-  bio: 'gets the biomolecule, its linkage or its property wrong',
-};
+/* A wrong option is explained by its SHAPE, not by a subject-wide label. The
+   old text said “does not fit the chemistry in the question” for every subject
+   and every option — which is not an explanation, it is a shrug. These read the
+   option itself and name what is wrong with it. */
 
-function optionNotes(q) {
+const STOPS = new Set('the a an of and or is are was were be to in on at for with by from that this it its as if then than so such into their there any all both each more most not no nor but do does did have has had will would can could should may might must which who whom what when where why how use used given answer therefore hence thus means because since while we you they he she'.split(/\s+/));
+
+const contentWords = (x) => String(x).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/)
+  .filter((w) => w.length > 3 && !STOPS.has(w));
+
+/** the number a string denotes, understanding 2.5 × 10⁻⁷ as well as 2.5e-7 */
+function valueOf(x) {
+  const raw = String(x).replace(/\s/g, '');
+  const sci = raw.match(/^(-?\d+(?:\.\d+)?)×10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/);
+  if (sci) {
+    const exp = Number(sci[2].replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (d) => (d === '⁻' ? '-' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)))));
+    return Number(sci[1]) * 10 ** exp;
+  }
+  const plain = raw.match(/^-?\d+(?:\.\d+)?(?:e-?\d+)?$/i);
+  return plain ? Number(raw) : null;
+}
+
+const sup = (n) => String(n).replace(/-/g, '⁻').replace(/[0-9]/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]);
+
+/**
+ * Why this option is wrong, said in terms of the option itself. The rules run
+ * from the most specific evidence to the least: a number that is off by a
+ * power of ten says something different from a sentence in the wrong word
+ * order, and neither should be answered with a generic shrug.
+ */
+function distanceNote(q, text, right) {
+  const t = String(text).trim();
+  const r = String(right).trim();
+
+  /* ---- 1. numbers: the answer is a value, so the error is in the value ---- */
+  const a = valueOf(t);
+  const b = valueOf(r);
+  if (a != null && b != null && a !== b) {
+    const ratio = Math.abs(a / b);
+    if (a === -b) return 'has the right size and the wrong sign — check which direction the quantity points';
+    const log = b !== 0 && ratio > 0 ? Math.log10(ratio) : null;
+    if (log != null && Math.abs(log - Math.round(log)) < 0.02 && Math.round(log) !== 0) {
+      return `is ${Math.round(log) > 0 ? 'too large' : 'too small'} by a factor of 10${sup(Math.abs(Math.round(log)))} — a units or power-of-ten slip rather than an arithmetic one`;
+    }
+    if (Math.abs(a - b) < Math.abs(b) * 0.12) return 'is too close to be a different method: one factor was doubled, or a single term was dropped';
+    if (ratio < 1) return 'is too small, which is what happens when a quantity is divided that should have been multiplied';
+    return 'is too large, which is what happens when a factor is used twice or a denominator is inverted';
+  }
+
+  /* ---- 2. wordy options: same words in the wrong order, or the wrong link ---- */
+  const tw = contentWords(t);
+  const rw = contentWords(r);
+  const sortedSame = tw.length >= 3 && tw.slice().sort().join(' ') === rw.slice().sort().join(' ');
+  if (sortedSame) {
+    return 'uses the same words as the right option in a different order — this question is testing word order, and only one order is grammatical';
+  }
+  if (/\bthan\b/i.test(r) && !/\bthan\b/i.test(t) && tw.length >= 3) {
+    return 'pairs the opening with the wrong link word; this construction takes “than”, not “when”, “then” or “that”';
+  }
+  if (/no sooner|hardly|scarcely|not only|little|never|seldom/i.test(r) && tw.length >= 3) {
+    const opening = t.split(/\s+/).slice(0, 3).join(' ');
+    if (!/\b(had|did|does|do|is|was|were|are|has|have)\b/i.test(opening)) {
+      return 'keeps the ordinary statement order; this construction reverses subject and auxiliary, and without that reversal the sentence is ungrammatical';
+    }
+    if (/\b(rang|sang|began|went|came|took|wrote|spoke)\b/i.test(t)) {
+      return 'uses the simple past after the auxiliary, but the tense that goes with this construction is the past perfect (“had rung”)';
+    }
+  }
+
+  /* ---- 3. theory options: a claim made too strong, or a definition reversed ---- */
+  if (/\bonly\b/i.test(t) && !/\bonly\b/i.test(r)) return 'adds “only”, which shrinks a general rule into a special case and makes the statement false as written';
+  if (/\b(always|every|all|never|none|impossible|cannot)\b/i.test(t) && !/\b(always|every|all|never|none|impossible|cannot)\b/i.test(r)) {
+    const word = t.match(/\b(always|every|all|never|none|impossible|cannot)\b/i)[0].toLowerCase();
+    return `states an absolute (“${word}”) where the truth has conditions — the right option keeps the condition in`;
+  }
+  if (/\bnot\b/i.test(t) && !/\bnot\b/i.test(r)) return 'negates a statement that should be affirmative, which reverses its meaning';
+  if (!/\bnot\b/i.test(t) && /\bnot\b/i.test(r)) return 'drops the negation the right option relies on, so it says the opposite thing';
+
+  /* ---- 4. last resort: name the idea this option leaves out ---- */
+  const missing = rw.filter((w) => !tw.includes(w)).slice(0, 2);
+  if (missing.length) {
+    return `leaves out ${missing.map((w) => `“${w}”`).join(' and ')}, which is the part of the answer this question is actually marking`;
+  }
+  return 'is a restatement rather than an answer — it repeats the question instead of resolving it';
+}
+
+export function optionNotes(q) {
   const stored = OPTION_NOTES[q.id];
+  const right = q.o[q.c];
   return q.o.map((text, i) => {
     if (i === q.c) return null;
     if (stored && stored[i]) return stored[i];
-    const why = FALLBACK[q.unit] || 'does not fit the chemistry in the question';
-    return `“${text}” ${why}.`;
+    const note = distanceNote(q, text, right);
+    return note.endsWith('.') ? note.charAt(0).toUpperCase() + note.slice(1) : `It ${note}.`;
   });
 }
 
@@ -168,8 +240,8 @@ export function modelAnswerHtml(q) {
       return `<li class="ma-opt ${ok ? 'ok' : 'no'}">
         <span class="ma-k">${LETTER[i]}</span>
         <span class="ma-ot">${esc(text)}</span>
-        <span class="ma-verdict">${ok ? '\u2713 correct' : '\u2717 wrong'}</span>
-        <span class="ma-reason">${ok ? 'This is the answer — see the reasoning above.' : esc(notes[i])}</span>
+        <span class="ma-verdict">${ok ? 'correct' : 'wrong'}</span>
+        <span class="ma-reason">${ok ? 'the right answer — the reasoning is above' : esc(notes[i])}</span>
       </li>`;
     }).join('');
     return `

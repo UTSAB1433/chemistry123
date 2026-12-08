@@ -61,6 +61,10 @@ for (const def of [...PHYS_DEFS, ...MATH_DEFS]) {
       }
     } else if (def.kind === 'expr') {
       if (typeof q.a !== 'string' || !q.a.trim()) { badNumeric += 1; log(`    expr: ${def.id}`); }
+    } else if (def.kind === 'text') {
+      // a prose answer is marked by ideas, not by value: it needs a model answer
+      // of a few claims and nothing else
+      if (typeof q.a !== 'string' || q.a.trim().length < 12) { badNumeric += 1; log(`    text: ${def.id}`); }
     } else if (typeof q.a === 'number') {
       if (!Number.isFinite(q.a)) { badNumeric += 1; log(`    non-finite: ${def.id}`); }
       if (!(q.tol > 0 && q.tol <= 0.08) || !Number.isFinite(q.tol)) { badTol += 1; log(`    tolerance: ${def.id} ${q.tol}`); }
@@ -238,7 +242,10 @@ A(!!appRoute, 'app module loads with the generators wired in');
     A(/data-p="sub-endless"/.test(html), `${s.name}: practice screen has an endless button`);
     A(new RegExp(`data-to="${s.id}-board"`).test(html), `${s.name}: practice screen links to the full board paper`);
     A(new RegExp(`data-to="${s.id}-path"`).test(html), `${s.name}: practice screen links to Path to 100`);
-    A((html.match(/Fresh questions/g) || []).length === s.units.length, `${s.name}: every chapter card offers fresh questions`);
+    // the card no longer advertises question counts: it leads with the format
+    // ledger and offers the NEXT FORMAT rather than "fresh questions"
+    A((html.match(/Next format/g) || []).length === s.units.length, `${s.name}: every chapter card offers the next format`);
+    A(!/∞ \d+\+ questions/.test(html), `${s.name}: the practice screen shows progress, not a question count`);
   }
 }
 

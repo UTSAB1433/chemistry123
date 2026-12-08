@@ -207,6 +207,8 @@ const STORY_DETAIL = {
       ['the ending, where Bubber returns anyway', 'compulsion: he knows the cost and comes back, which is what makes it a horror story rather than a fairy tale'],
       ["Bubber's mother letting him go each afternoon", "the ordinary permission that makes the visits possible, and the adults' failure to ask what they cost"],
       ['the house described from the outside', 'cosiness used to cover the transaction happening inside it'],
+      ['the moment Bubber refuses to go back', 'refusal as the only freedom the story allows him'],
+      ['the adult who never intervenes', 'the silence of the adults around a child being drained'],
     ],
     argument: 'Dick writes about dependency and the price of youth: Mrs Drew’s vitality is drawn from Bubber, and the ordinary courtesy of the visits is what makes the extraction invisible.',
     quotes: [
@@ -223,6 +225,8 @@ const STORY_DETAIL = {
       ['the fire and the house’s death', 'technology failing in the same way the people already had'],
       ['the dog entering the house', "the one living thing left, and its death, which tells us the family's fate"],
       ['the automatic cleaning and the fire', 'machinery carrying on with its duties while everything it served has gone'],
+      ['the poem read inside the house', 'literature surviving the civilisation that produced it'],
+      ['the kitchen preparing food for nobody', 'routine as a form of haunting'],
     ],
     argument: 'Bradbury’s subject is technology without people: the house performs every duty perfectly and means nothing, and nature carries on with no interest in whether we do.',
     quotes: [
@@ -239,6 +243,8 @@ const STORY_DETAIL = {
       ['the villagers opening their own schools', 'the real victory — self-reliance, which cannot be withdrawn by an order'],
       ["the peasants' fear of the planters", 'the intimidation that the law is supposed to prevent and instead enables'],
       ['the negotiations over the tinkathia refunds', 'how a settlement is reached without either side admitting what it was'],
+      ["Gandhi refusing the planters' money", 'how a moral position is kept separate from a settlement'],
+      ['the crowd outside the courthouse', 'numbers turning a private protest into a public fact'],
     ],
     argument: 'Fischer argues that Champaran’s importance was not the indigo settlement but the demonstration that ordinary people could act for themselves.',
     quotes: [
@@ -255,6 +261,8 @@ const STORY_DETAIL = {
       ['Martin wearing the bag at the end', 'acceptance as an action rather than a feeling'],
       ["Martin's friends seeing the grandfather", 'the social pressure that makes the inheritance costly to accept'],
       ["the grandfather's storytelling in the yard", 'the oral tradition that the bag is meant to keep alive'],
+      ['the moment the bag is opened', 'an inheritance explained only by being handled'],
+      ["Martin's silence on the way home", 'the beginning of acceptance, shown as absence of speech'],
     ],
     argument: 'Sneve writes about inheritance as a role you take on: the bag is worthless until Martin agrees to carry what it stands for.',
     quotes: [
@@ -278,6 +286,10 @@ const DETAIL_TASKS = [
     focus: (d, m, meaning) => `${meaning} Say which feeling the writer is producing and how the language produces it.` },
   { id: 'ending', q: (d, m) => `How does the moment in ${d.name} when ${m} prepare for the story’s ending`,
     focus: (d, m, meaning) => `${meaning} Then connect it to the last page.` },
+  { id: 'contrast', q: (d, m) => `Contrast the moment in ${d.name} when ${m} with one other scene`,
+    focus: (d, m, meaning) => `${meaning} Name the other scene and say what the contrast establishes.` },
+  { id: 'reader2', q: (d, m) => `What would be lost from ${d.name} if the moment when ${m} were cut`,
+    focus: (d, m, meaning) => `${meaning} Then say which later scene would stop working.` },
 ];
 
 for (const [unit, d] of Object.entries(STORY_DETAIL)) {

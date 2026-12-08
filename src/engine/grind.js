@@ -409,3 +409,129 @@ export function resetGrind() {
   Object.assign(grind, blank());
   saveGrind();
 }
+
+
+/* ---------------------------------------------------------------------------
+ * THE PATTERN CURRICULUM
+ *
+ * The grind above is the game layer: XP, ranks, missions. This is the teaching
+ * layer underneath it. A chapter's generators do not produce an unlimited
+ * supply of DIFFERENT questions — they produce a finite, enumerable set of
+ * FORMATS, each of which comes with different numbers. Practising randomly
+ * shows a student the same three formats and never the awkward ones.
+ *
+ * So the practice screen serves the next unproved format, in order, and the
+ * number on the card is formats proved out of formats that exist — a real
+ * denominator, which is the only honest way to say "you are ready".
+ * ------------------------------------------------------------------------- */
+import { defsFor, drawChoice, drawQuestion } from './gen.js';
+import { patternsOfGenerator, patternKey, difficultyOf, makePatternLedger } from './patterns.js';
+
+const LEDGERS = new Map();
+const memoryStore = (() => {
+  const mem = new Map();
+  return {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => { mem.set(k, v); },
+  };
+})();
+
+/** the one ledger for a subject, backed by localStorage when there is one */
+export function patternLedgerFor(subject) {
+  if (LEDGERS.has(subject)) return LEDGERS.get(subject);
+  let store = memoryStore;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const probe = '__ac_probe__';
+      localStorage.setItem(probe, '1');
+      localStorage.removeItem(probe);
+      store = localStorage;
+    }
+  } catch { /* private mode: keep it in memory, progress still works for the session */ }
+  const ledger = makePatternLedger(subject, store);
+  LEDGERS.set(subject, ledger);
+  return ledger;
+}
+
+/** a cached, ordered list of every pattern in a chapter (or a whole subject) */
+const LIST_CACHE = new Map();
+function patternList(subject, unit) {
+  const key = `${subject}|${unit || '*'}`;
+  if (LIST_CACHE.has(key)) return LIST_CACHE.get(key);
+  const defs = defsFor(subject, unit || undefined);
+  const list = [];
+  for (const def of defs) {
+    const pack = patternsOfGenerator(def);
+    if (!pack) {
+      // a generator with no axes is one format, and it still has to be proved
+      list.push({ def, k: 0, pins: [], key: `${def.id}#0` });
+      continue;
+    }
+    for (const p of pack.patterns) {
+      list.push({ def, k: p.k, pins: p.pins, key: patternKey(def, p.k) });
+    }
+  }
+  LIST_CACHE.set(key, list);
+  return list;
+}
+
+/** formats proved / formats that exist, for a chapter or a whole subject */
+export function grindProgress(subject, unit) {
+  const ledger = patternLedgerFor(subject);
+  const list = patternList(subject, unit);
+  let done = 0;
+  for (const p of list) if (ledger.proved(p.key)) done += 1;
+  return { done, total: list.length, pct: list.length ? done / list.length : 0 };
+}
+
+/** per-generator breakdown, for the chapter page */
+export function grindBreakdown(subject, unit) {
+  const ledger = patternLedgerFor(subject);
+  const defs = defsFor(subject, unit || undefined);
+  return defs.map((def) => {
+    const list = patternList(subject, unit).filter((p) => p.def.id === def.id);
+    const done = list.filter((p) => ledger.proved(p.key)).length;
+    return { id: def.id, topic: def.topic || def.id, done, total: list.length };
+  }).sort((a, b) => (a.done / Math.max(1, a.total)) - (b.done / Math.max(1, b.total)));
+}
+
+/**
+ * The next question to serve: the first unproved format, ranked by how hard the
+ * drawn question is so the easy ones come first. If everything in the chapter is
+ * proved, it returns null and the caller offers the board paper instead.
+ */
+export function nextGrindQuestion(s, unit, opts = {}) {
+  const ledger = patternLedgerFor(s.id);
+  const list = patternList(s.id, unit);
+  const { exclude = null } = opts;
+  // the pattern just served is not served twice in a row: missing it puts it
+  // back in the queue for later, not for the very next card
+  const pending = list.filter((p) => !ledger.proved(p.key) && p.key !== exclude);
+  if (!pending.length) return null;
+  // rank a slice rather than the whole list: drawing thousands of questions to
+  // pick one would make the button slow, and the first forty are enough to sort
+  const window = pending.slice(0, 60);
+  const drawn = [];
+  for (const p of window) {
+    const q = drawChoice(p.def, p.pins, 1 + p.k * 7919);
+    if (q) drawn.push({ ...p, q, d: difficultyOf(q) });
+  }
+  if (!drawn.length) {
+    // every pattern in the window is degenerate; fall back to a plain draw
+    const defs = defsFor(s.id, unit || undefined);
+    for (const def of defs) {
+      const q = drawQuestion(def);
+      if (q) return { q, key: `${def.id}#0` };
+    }
+    return null;
+  }
+  drawn.sort((a, b) => a.d - b.d || a.k - b.k);
+  return drawn[0];
+}
+
+/** every pattern of a chapter, for the "what is left" list on the unit page */
+export function remainingFormats(subject, unit, limit = 12) {
+  const ledger = patternLedgerFor(subject);
+  const list = patternList(subject, unit).filter((p) => !ledger.proved(p.key));
+  return list.slice(0, limit).map((p) => ({ id: p.def.id, topic: p.def.topic || p.def.id }));
+}

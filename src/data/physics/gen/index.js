@@ -3,6 +3,7 @@
 import './electrostatics.js';
 import './magnetism.js';
 import './optics.js';
+import './deep.js';
 import { PHYS_DEFS, defsFor } from '../../../engine/gen.js';
 
 export const phyGenCount = PHYS_DEFS.length;

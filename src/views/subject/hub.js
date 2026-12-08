@@ -9,6 +9,7 @@
  */
 import { esc, ring } from '../components.js';
 import { defsFor, drawQuestion } from '../../engine/gen.js';
+import { grindProgress, remainingFormats } from '../../engine/grind.js';
 
 const pct = (x) => Math.round(x * 100);
 // how many generators back one chapter — shown so the card is honest about its size
@@ -185,25 +186,31 @@ function chapterBlocksHtml(s) {
 }
 
 function practiceCard(s, u) {
-    const m = s.store.unitMastery(u.id);
-    const n = s.questions.filter((q) => q.unit === u.id).length;
-    // with generators behind it, the honest figure is the generated depth, not
-    // the size of the written bank
-    const depth = defsFor(s.id, u.id).length ? genDepth(s, u.id) : 0;
-    return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
-      <div class="unit-head">
-        <div class="unit-no" style="color:${u.accent || s.accent};border-color:${(u.accent || s.accent)}44;background:${(u.accent || s.accent)}14">${u.no}</div>
-        <div style="flex:1;min-width:0"><h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-        <div class="tiny" style="margin-top:3px">${depth ? `∞ ${depth}+ questions` : `${n} questions`}${depth ? ` · ${n} written` : ''}</div></div>
+  const m = s.store.unitMastery(u.id);
+  const prog = grindProgress(s.id, u.id);
+  const acc = u.accent || s.accent;
+  const done = prog.total ? prog.pct : m;
+  // the card leads with how far through the FORMATS you are, because that is
+  // the number that decides a board mark — not how many questions exist
+  return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
+    <div class="unit-head">
+      <div class="unit-no" style="color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
+        <div class="tiny" style="margin-top:3px">${prog.done} of ${prog.total} formats proved</div>
       </div>
-      <div class="bar"><i style="width:${pct(m)}%;background:linear-gradient(90deg,${u.accent || s.accent},${(u.accent || s.accent)}88)"></i></div>
-      <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim)"><span>${pct(m)}% mastery</span><span>weight ${u.weight || 1}</span></div>
-      ${s.endless ? `<div class="row" style="margin-top:10px;gap:8px">
-        <span class="chip">∞ ${genCount(s, u.id)} generators</span>
-        <span style="flex:1"></span>
-        <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" data-p="sub-endless" data-subject="${s.id}" data-unit="${u.id}" data-count="10" data-title="${esc(u.name)} · endless">Fresh questions ∞</button>
-      </div>` : ''}
-    </div>`;
+      <span class="pctbadge" style="color:${acc};border-color:${acc}33;background:${acc}10">${Math.round(done * 100)}%</span>
+    </div>
+    <div class="bar"><i style="width:${Math.round(done * 100)}%;background:linear-gradient(90deg,${acc},${acc}88)"></i></div>
+    <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:6px">
+      <span>${prog.total - prog.done === 0 ? 'complete — every format proved' : `${prog.total - prog.done} to go`}</span>
+      <span>weight ${u.weight || 1}</span>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <span style="flex:1"></span>
+      <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" data-p="sub-endless" data-subject="${s.id}" data-unit="${u.id}" data-count="10" data-title="${esc(u.name)} · grind">Next format →</button>
+    </div>
+  </div>`;
 }
 
 export function subjectUnit(s, id) {
@@ -213,19 +220,27 @@ export function subjectUnit(s, id) {
   const m = s.store.unitMastery(id);
   const acc = u.accent || s.accent;
   const formulas = s.formulas.filter((f) => f.unit === id);
-  const depth = defsFor(s.id, id).length ? genDepth(s, id) : 0;
+  const prog = grindProgress(s.id, id);
   return `
     <button class="btn ghost" data-p="sub-go" data-to="${s.id}-practice" style="margin-bottom:16px">← All chapters</button>
     <div class="row" style="gap:14px;align-items:center">
       <div class="unit-no" style="width:52px;height:52px;font-size:20px;color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
       <div><div class="tiny" style="margin-bottom:4px">${esc(unitPageLabel(s, u))}</div>
         <h1 style="font-size:30px;margin:0">${esc(u.name)}</h1>
-        <div class="tiny" style="margin-top:6px">${depth ? `∞ ${depth}+ questions` : `${qs.length} questions`}${depth ? ` (${qs.length} written)` : ''} · ${formulas.length} formulas · ${pct(m)}% mastery</div></div>
+        <div class="tiny" style="margin-top:6px">${prog.done} of ${prog.total} formats proved · ${formulas.length} formulas</div></div>
     </div>
     <p style="margin-top:14px;max-width:720px;font-size:13.5px;line-height:1.7">${esc(u.tag || '')}</p>
+    <div class="fmtbox">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <b style="font-size:13px">Formats proved</b>
+        <span class="tiny">${prog.done} / ${prog.total} · ${Math.round(prog.pct * 100)}%</span>
+      </div>
+      <div class="bar" style="margin:8px 0 0"><i style="width:${Math.round(prog.pct * 100)}%;background:linear-gradient(90deg,${acc},${acc}88)"></i></div>
+      <p class="tiny" style="margin:10px 0 0">A format counts as proved when you get it right twice, on two different days. The grind serves the next unproved format, easiest first, so nothing repeats and nothing is skipped.</p>
+    </div>
     <div class="row" style="margin-top:14px">
-      <button class="btn primary big" data-p="sub-drill" data-subject="${s.id}" data-unit="${id}">10-question drill</button>
-      <button class="btn big" data-p="sub-deck" data-subject="${s.id}" data-unit="${id}">Study all ${qs.length} in order</button>
+      <button class="btn primary big" data-p="sub-endless" data-subject="${s.id}" data-unit="${id}" data-count="10" data-title="${esc(u.name)} · grind">Grind the next format →</button>
+      <button class="btn big" data-p="sub-drill" data-subject="${s.id}" data-unit="${id}">10-question drill</button>
     </div>
     ${s.unitExtra ? s.unitExtra(id) : ''}
     ${formulas.length ? `<h2 style="margin-top:26px">Formulas in this chapter</h2>

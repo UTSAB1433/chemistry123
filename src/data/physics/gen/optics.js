@@ -620,18 +620,31 @@ definePhy({
 /* -------------------------------------- atoms -------------------------------------- */
 definePhy({
   id: 'g-bohr-series', unit: 'p-atoms', marks: 3, topic: 'Spectral series of hydrogen',
+  // every line of the hydrogen spectrum, not a sample of four of them
+  vary: [
+    ['series', [
+      { name: 'Lyman', n1: 1 }, { name: 'Balmer', n1: 2 },
+      { name: 'Paschen', n1: 3 }, { name: 'Brackett', n1: 4 }, { name: 'Pfund', n1: 5 },
+    ], 'series'],
+    ['upper', [2, 3, 4, 5, 6, 7, 8], 'upper level'],
+  ],
+  // a line only exists if it falls DOWN: upper must be above the series limit
+  valid: ({ series, upper }) => upper > series.n1,
   build: (rnd, t) => {
-    const series = t.pick([
-      { name: 'Lyman', n1: 1 }, { name: 'Balmer', n1: 2 }, { name: 'Paschen', n1: 3 },
+    const series = t.choose('series', [
+      { name: 'Lyman', n1: 1 }, { name: 'Balmer', n1: 2 },
+      { name: 'Paschen', n1: 3 }, { name: 'Brackett', n1: 4 }, { name: 'Pfund', n1: 5 },
     ]);
-    const n2 = series.n1 + t.pick([1, 2, 3]);
+    const candidates = [2, 3, 4, 5, 6, 7, 8].filter((n) => n > series.n1);
+    const n2 = t.choose('upper', candidates);
     const E = 13.6 * (1 / (series.n1 ** 2) - 1 / (n2 ** 2));
     const lam = 1240 / E;   // nm
+    const band = lam > 700 ? 'infrared' : lam < 380 ? 'ultraviolet' : 'visible';
     return {
-      q: `Find the energy and the wavelength of the photon emitted when a hydrogen atom falls from n = ${n2} to n = ${series.n1}. This line belongs to which series?`,
+      q: `Find the energy of the photon emitted when a hydrogen atom falls from n = ${n2} to n = ${series.n1}, and name the series it belongs to.`,
       a: t.dec(E, 3), unit: 'eV', tol: Math.abs(E) * 0.03,
-      e: `ΔE = 13.6(1/n₁² − 1/n₂²) = 13.6(1/${series.n1}² − 1/${n2}²) = ${t.dec(E, 3)} eV. Then λ = 1240/ΔE = ${t.dec(lam, 1)} nm. Falling to n = ${series.n1} makes this a member of the ${series.name} series.`,
-      why: 'The series is named by the LOWER level, not the upper one — Balmer always ends on n = 2, which is why it is the only series partly in the visible.',
+      e: `ΔE = 13.6(1/n₁² − 1/n₂²) = 13.6(1/${series.n1}² − 1/${n2}²) = ${t.dec(E, 3)} eV, giving λ = 1240/ΔE = ${t.dec(lam, 1)} nm — in the ${band}. Falling to n = ${series.n1} makes it a member of the ${series.name} series.`,
+      why: 'The series is named by the LOWER level: Balmer always ends on n = 2, which is why it is the only series partly in the visible and Lyman is entirely ultraviolet.',
       steps: ['Use ΔE = 13.6(1/n₁² − 1/n₂²) for hydrogen.', 'Convert to wavelength with λ(nm) = 1240/ΔE(eV).', 'Name the series from the lower level n₁.'],
     };
   },
@@ -639,8 +652,9 @@ definePhy({
 
 definePhy({
   id: 'g-bohr-ionisation', unit: 'p-atoms', marks: 3, topic: 'Ionisation energy and the ground state',
+  vary: [['Z', [1, 2, 3, 4], 'atomic number']],
   build: (rnd, t) => {
-    const Z = t.pick([1, 2, 3]);
+    const Z = t.choose('Z', [1, 2, 3, 4]);
     const E = 13.6 * Z * Z;
     const v = 2.18e6 * Z;
     return {
@@ -655,9 +669,10 @@ definePhy({
 
 definePhy({
   id: 'g-bohr-radius-z', unit: 'p-atoms', marks: 2, topic: 'Orbital radius in a hydrogen-like ion',
+  vary: [['Z', [1, 2, 3, 4], 'atomic number'], ['n', [1, 2, 3, 4, 5], 'orbit number']],
   build: (rnd, t) => {
-    const Z = t.pick([1, 2, 3]);
-    const n = t.pick([1, 2, 3]);
+    const Z = t.choose('Z', [1, 2, 3, 4]);
+    const n = t.choose('n', [1, 2, 3, 4, 5]);
     const r = (0.529 * n * n) / Z;
     return {
       q: `Calculate the radius of the n = ${n} orbit in a hydrogen-like ion of atomic number ${Z}.`,
@@ -671,8 +686,9 @@ definePhy({
 
 definePhy({
   id: 'g-bohr-momentum', unit: 'p-atoms', marks: 2, topic: 'Angular momentum quantisation',
+  vary: [['n', [1, 2, 3, 4, 5, 6, 7], 'orbit number']],
   build: (rnd, t) => {
-    const n = t.pick([1, 2, 3, 4, 5]);
+    const n = t.choose('n', [1, 2, 3, 4, 5, 6, 7]);
     const L = (n * 6.63e-34) / (2 * Math.PI);
     return {
       q: `According to Bohr’s second postulate, what is the angular momentum of an electron in the n = ${n} orbit of hydrogen?`,

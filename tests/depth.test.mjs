@@ -61,6 +61,15 @@ function depth(subject, unit, draws = 240) {
 // floor through different material rather than different numbers.
 const FLOOR = 40;
 
+/**
+ * The format floor per paper. Physics, Mathematics and English Language have
+ * enumerable spaces in the thousands, so a chapter there must offer at least a
+ * hundred distinct formats. A prescribed text is different: a question can only
+ * be asked about a moment that exists in the text, so the ceiling is set by the
+ * material itself — but it is still a real, measured ceiling, not an excuse.
+ */
+const FORMAT_FLOOR = { phy: 100, math: 100, eng1: 100, eng2: 40 };
+
 const problems = [];
 console.log('\n--- every chapter, measured ---');
 for (const [subject, units] of SUBJECTS) {
@@ -72,33 +81,59 @@ for (const [subject, units] of SUBJECTS) {
   }
 }
 
-console.log('\n--- the practice screen reports the real depth ---');
+console.log('\n--- the practice screen reports PROGRESS, not a question count ---');
 {
   const { subjectPractice, subjectUnit } = await import('../src/views/subject/hub.js');
   const { phySubject } = await import('../src/views/physics/views.js');
   const { mathSubject } = await import('../src/views/subject/maths.js');
-  for (const s of [phySubject, mathSubject, (await import('../src/views/subject/english.js')).eng1Subject, (await import('../src/views/subject/english.js')).eng2Subject]) {
+  const eng = await import('../src/views/subject/english.js');
+  const G = await import('../src/engine/grind.js');
+
+  for (const s of [phySubject, mathSubject, eng.eng1Subject, eng.eng2Subject]) {
     const html = subjectPractice(s);
-    // every chapter with generators must advertise depth, not the bank size
-    const shallow = s.units.filter((u) => defsFor(s.id, u.id).length && !new RegExp(`data-unit="${u.id}"`).test(html));
-    assert.equal(shallow.length, 0, `${s.name}: a chapter card is missing`);
-    const claimed = [...html.matchAll(/∞ (\d+)\+ questions/g)].map((m) => Number(m[1]));
+    // the old screen printed "∞ N+ questions"; the new one must print formats
+    assert.ok(!/∞ \d+\+ questions/.test(html), `${s.name}: the question count is still on the chapters`);
+    const formats = [...html.matchAll(/(\d+) of (\d+) formats proved/g)];
     const withGen = s.units.filter((u) => defsFor(s.id, u.id).length).length;
-    assert.equal(claimed.length, withGen, `${s.name}: every generated chapter must show a depth figure (${claimed.length} of ${withGen})`);
-    assert.ok(claimed.every((c) => c > 0), `${s.name}: a depth figure came out as zero`);
-    // and the figure must never exceed what the templates can actually produce
-    for (let i = 0; i < s.units.length; i += 1) {
-      const u = s.units[i];
-      if (!defsFor(s.id, u.id).length) continue;
-      const real = depth(s.id, u.id).distinct;
-      const shown = claimed[i];
-      assert.ok(shown <= real, `${s.name}/${u.name}: card claims ${shown}+ but only ${real} exist`);
+    assert.equal(formats.length, withGen, `${s.name}: every chapter says how many formats are proved (${formats.length} of ${withGen})`);
+    for (const m of formats) {
+      const [, done, total] = m.map(Number);
+      assert.ok(total > 0, `${s.name}: a chapter claims zero formats`);
+      assert.ok(done <= total, `${s.name}: a chapter claims more proved formats than exist`);
     }
-    // the chapter page makes the same claim
+
+    // and the chapter page shows the same ledger, with a real denominator
     const u0 = s.units.find((u) => defsFor(s.id, u.id).length);
     const page = subjectUnit(s, u0.id);
-    assert.ok(/∞ \d+\+ questions/.test(page), `${s.name}: the chapter page must show the depth too`);
+    assert.ok(/formats proved/.test(page), `${s.name}: the chapter page must show the format ledger`);
+    assert.ok(!/∞ \d+\+ questions/.test(page), `${s.name}: the chapter page still shows a question count`);
   }
+
+  console.log('\n--- every chapter has enough FORMATS to grind, not just questions ---');
+  for (const [subject, units] of SUBJECTS) {
+    for (const u of units) {
+      if (!defsFor(subject, u.id).length) continue;
+      const prog = G.grindProgress(subject, u.id);
+      assert.ok(prog.total >= FORMAT_FLOOR[subject],
+        `${subject}/${u.name}: only ${prog.total} formats (floor ${FORMAT_FLOOR[subject]})`);
+    }
+    const total = units.reduce((a, u) => a + (defsFor(subject, u.id).length ? G.grindProgress(subject, u.id).total : 0), 0);
+    console.log(`  ✓ ${subject}: ${total} distinct formats across ${units.filter((u) => defsFor(subject, u.id).length).length} chapters`);
+  }
+
+  console.log('\n--- every chapter has formats to prove, and the grind serves them ---');
+  for (const [subject, units] of SUBJECTS) {
+    for (const u of units) {
+      const defs = defsFor(subject, u.id);
+      if (!defs.length) continue;
+      const prog = G.grindProgress(subject, u.id);
+      assert.ok(prog.total > 0, `${subject}/${u.name}: no formats at all`);
+      const next = G.nextGrindQuestion({ id: subject }, u.id);
+      assert.ok(next && next.q && next.q.q, `${subject}/${u.name}: the grind served nothing`);
+      assert.ok(next.key, `${subject}/${u.name}: the served question has no pattern key`);
+    }
+  }
+  console.log('  ✓ the grind serves a real question for every chapter of all five papers');
 }
 
 if (problems.length) {
