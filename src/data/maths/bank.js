@@ -1,5 +1,24 @@
 // ============ Mathematics question bank ============
 import { MATH_UNITS } from './units.js';
+
+/**
+ * The grader reads `tol` as a FRACTION of the answer (the chemistry bank was
+ * always written that way). The Physics and Mathematics decks store the
+ * tolerance they mean in ABSOLUTE units — ±5 pF, ±0.3 N — so it is converted
+ * here, once, at the boundary. Without this, "a: 177, tol: 5" accepted
+ * anything within 885 pF and marked plainly wrong answers right.
+ */
+const fractionTolerance = (q) => {
+  if (q.type !== 'numeric' || q.tol == null) return q.tol;
+  const abs = Math.abs(Number(q.a));
+  if (!Number.isFinite(abs) || abs === 0) return q.tol;
+  const frac = Math.abs(q.tol) / abs;
+  // a figure already under 0.2 is a fraction that was written correctly
+  if (frac > 0.2 && q.tol <= 0.2) return q.tol;
+  return Math.min(0.08, Math.max(0.002, frac));
+};
+
+
 import { MATH_FORMULAS } from './formulas.js';
 import { qRelations, qInverseTrig, qMatrices } from './q-algebra.js';
 import { qDeterminants, qContinuity, qAppDeriv } from './q-calculus.js';
@@ -28,6 +47,7 @@ export const MATH_QUESTIONS = Object.entries(DECKS).flatMap(([unit, list]) => li
   unit,
   subject: 'math',
   type: q.type || 'text',
+  tol: fractionTolerance({ ...q, type: q.type || 'text' }),
   e: q.e || '',
   tag: (q.src || 'QUESTION BANK').toUpperCase(),
 })));

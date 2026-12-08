@@ -6,6 +6,9 @@ import { gradeMath, looksLikeExpr } from '../engine/mathexpr.js';
 import { storeFor } from '../engine/subjectstore.js';
 import { UNITS } from '../data/units.js';
 import { PHY_UNIT_BY_ID } from '../data/physics/units.js';
+import { ENG1_UNIT_BY_ID, ENG2_UNIT_BY_ID } from '../data/english/units.js';
+
+const ENG_UNIT_BY_ID = { ...ENG1_UNIT_BY_ID, ...ENG2_UNIT_BY_ID };
 import { OPTION_NOTES } from '../data/option-notes.js';
 
 export const esc = (s) =>
@@ -18,7 +21,10 @@ export const esc = (s) =>
 const PHY_UNIT_FALLBACK = {
   id: 'p-electrostatics', no: 1, name: 'Physics', emoji: '\u{1F52C}', accent: '#0ea5e9',
 };
-export const unitOf = (id) => UNITS.find((u) => u.id === id) || PHY_UNIT_BY_ID[id] || UNITS[0] || PHY_UNIT_FALLBACK;
+export const unitOf = (id) => UNITS.find((u) => u.id === id)
+  || PHY_UNIT_BY_ID[id]
+  || ENG_UNIT_BY_ID[id]           // English generated questions carry an English unit
+  || UNITS[0] || PHY_UNIT_FALLBACK;
 
 /** the mastery store that owns this question's subject */
 const storeOf = (q) => (q.subject && q.subject !== 'chem' ? storeFor(q.subject) : null);

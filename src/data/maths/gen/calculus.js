@@ -6,10 +6,14 @@ defineMath({
   id: 'g-int-power', unit: 'm-integrals', marks: 2, kind: 'expr', topic: 'Integral of a power',
   build: (rnd, t) => {
     const a = t.int(2, 9), n = t.int(2, 6);
+    // the coefficient is reduced the way a book writes it: (4/4)x⁴ → x⁴
+    const g = (() => { let x = a, y = n + 1; while (y) { [x, y] = [y, x % y]; } return x || 1; })();
+    const pn = a / g, pd = (n + 1) / g;
+    const coefText = pd === 1 ? (pn === 1 ? '' : String(pn)) : `(${pn}/${pd})`;
     return {
       q: `Evaluate ∫ ${a}x^${n} dx.`,
-      a: `(${a}/${n + 1})x^${n + 1} + C`,
-      e: `∫ ${a}x^${n} dx = ${a}·x^${n + 1}/${n + 1} + C = (${a}/${n + 1})x^${n + 1} + C.`,
+      a: `${coefText}x^${n + 1} + C`,
+      e: `∫ ${a}x^${n} dx = ${a}·x^${n + 1}/${n + 1} + C = ${coefText}x^${n + 1} + C.`,
       why: 'Raise the power by one and divide by the new power. The + C is part of the answer, not decoration.',
     };
   },

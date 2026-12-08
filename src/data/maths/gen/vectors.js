@@ -7,16 +7,34 @@ const r3 = (t) => {
   if (v.every((x) => x === 0)) v[0] = 1;
   return v;
 };
+/** two vectors that are guaranteed neither zero nor parallel, so a cross product
+ *  and an angle between them are always well defined and worth marking */
+const r3pair = (t) => {
+  const u = r3(t);
+  let v = r3(t);
+  for (let i = 0; i < 12 && mag(cross(u, v)) < 1e-9; i += 1) v = r3(t);
+  return [u, v];
+};
 const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
 const mag = (u) => Math.sqrt(dot(u, u));
-const vec = (u) => `${u[0]}i ${u[1] < 0 ? '−' : '+'} ${Math.abs(u[1])}j ${u[2] < 0 ? '−' : '+'} ${Math.abs(u[2])}k`;
+// printed the way a book prints it: no "0i", no "1j", no "-1k"
+const vec = (u) => {
+  let out = '';
+  ['i', 'j', 'k'].forEach((s, i) => {
+    const c = u[i];
+    if (!c) return;
+    const body = `${Math.abs(c) === 1 ? '' : Math.abs(c)}${s}`;
+    out += out ? ` ${c < 0 ? '−' : '+'} ${body}` : (c < 0 ? `−${body}` : body);
+  });
+  return out || '0';
+};
 
 /* ---------------- Vector Algebra ---------------- */
 defineMath({
   id: 'g-vec-dot', unit: 'm-vectors', marks: 1, kind: 'numeric', topic: 'Dot product',
   build: (rnd, t) => {
-    const u = r3(t), v = r3(t);
+    const [u, v] = r3pair(t);
     const d = dot(u, v);
     return {
       q: `If a = ${vec(u)} and b = ${vec(v)}, find a·b.`,
@@ -30,7 +48,7 @@ defineMath({
 defineMath({
   id: 'g-vec-cross-i', unit: 'm-vectors', marks: 2, kind: 'numeric', topic: 'Component of a cross product',
   build: (rnd, t) => {
-    const u = r3(t), v = r3(t);
+    const [u, v] = r3pair(t);
     const c = cross(u, v);
     return {
       q: `If a = ${vec(u)} and b = ${vec(v)}, find the i-component of a × b.`,
@@ -44,9 +62,8 @@ defineMath({
 defineMath({
   id: 'g-vec-angle', unit: 'm-vectors', marks: 2, kind: 'numeric', topic: 'Angle between two vectors',
   build: (rnd, t) => {
-    const u = r3(t), v = r3(t);
-    const cos = dot(u, v) / (mag(u) * mag(v));
-    if (!Number.isFinite(cos) || Math.abs(cos) > 1) return { q: 'Find the angle between a and b.', a: 90, unit: '°', tol: 1, e: 'a·b = 0, so the angle is 90°.', why: 'A zero dot product means perpendicular.' };
+    const [u, v] = r3pair(t);
+    const cos = Math.max(-1, Math.min(1, dot(u, v) / (mag(u) * mag(v))));
     const ang = (Math.acos(cos) * 180) / Math.PI;
     return {
       q: `Find the angle between a = ${vec(u)} and b = ${vec(v)} (give the answer in degrees to 2 decimal places).`,
@@ -60,7 +77,7 @@ defineMath({
 defineMath({
   id: 'g-vec-area', unit: 'm-vectors', marks: 3, kind: 'numeric', topic: 'Area of a triangle by vectors',
   build: (rnd, t) => {
-    const a = r3(t), b = r3(t);
+    const [a, b] = r3pair(t);
     const c = cross(a, b);
     const area = 0.5 * mag(c);
     return {
@@ -75,7 +92,8 @@ defineMath({
 defineMath({
   id: 'g-vec-projection', unit: 'm-vectors', marks: 2, kind: 'numeric', topic: 'Projection of a vector',
   build: (rnd, t) => {
-    const u = r3(t), v = r3(t);
+    const u = r3(t), v = r3pair(t)[1];
+    if (mag(v) < 1e-9) return null;
     const proj = dot(u, v) / mag(v);
     return {
       q: `Find the projection of a = ${vec(u)} on b = ${vec(v)}.`,
@@ -166,15 +184,25 @@ defineMath({
   id: 'g-3d-skew', unit: 'm-3d', marks: 6, kind: 'numeric', topic: 'Shortest distance between skew lines',
   build: (rnd, t) => {
     const a1 = [t.int(-2, 3), t.int(-2, 3), t.int(-2, 3)];
-    const b1 = r3(t);
-    const b2 = r3(t);
+    const [b1, b2] = r3pair(t);     // never parallel, so the formula always applies
     const n = cross(b1, b2);
     const den = mag(n);
-    if (den < 0.5) return { q: 'Find the shortest distance between the two lines.', a: 0, unit: '', tol: 0.2, e: 'The direction vectors are parallel here, so use the parallel-line formula.', why: 'Check b₁ × b₂ first: if it is zero the lines are parallel, and the skew-line formula does not apply.' };
-    const join = [-a1[0], -a1[1], -a1[2]];      // a2 − a1 with the second line through the origin
-    const num = Math.abs(dot(join, n));
+    // a2 is the known point of the second line; put it on a whole number grid
+    // if the join is perpendicular to the common normal the lines intersect and
+    // the distance is zero — not a skew-line question, so search for a second
+    // point that is genuinely off the first line
+    let a2 = null;
+    let join = null;
+    let num = 0;
+    for (let i = 0; i < 40 && num < 1e-9; i += 1) {
+      const cand = [t.int(-4, 5), t.int(-4, 5), t.int(-4, 5)];
+      const j = [cand[0] - a1[0], cand[1] - a1[1], cand[2] - a1[2]];
+      const d = Math.abs(dot(j, n));
+      if (d >= 1e-9) { a2 = cand; join = j; num = d; }
+    }
+    if (a2 === null) return null;
     return {
-      q: `Find the shortest distance between the lines r = ${vec(a1)} + λ(${vec(b1)}) and r = μ(${vec(b2)}).`,
+      q: `Find the shortest distance between the lines r = ${vec(a1)} + λ(${vec(b1)}) and r = ${vec(a2)} + μ(${vec(b2)}).`,
       a: t.dec(num / den, 4), unit: '', tol: 0.004,
       e: `b₁ × b₂ = ${vec(n)}, so |b₁ × b₂| = ${t.dec(den, 4)}. The join of the two known points is a₂ − a₁ = ${vec(join)}, and its dot product with the normal is ${t.dec(num, 4)}. Distance = ${t.dec(num, 4)}/${t.dec(den, 4)} = ${t.dec(num / den, 4)}.`,
       why: 'Skew lines neither meet nor are parallel; the shortest distance is the projection of the join of any two points onto the common normal b₁ × b₂.',

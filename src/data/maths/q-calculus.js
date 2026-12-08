@@ -42,7 +42,7 @@ export const qDeterminants = [
   {
     id: 'md-06', t: 'System of equations', lvl: 3, type: 'text',
     q: 'Solve x + y = 5, 2x − y = 1 using determinants (Cramer’s rule).',
-    a: 'D = 1(−1) − 1(2) = −3, Dx = 5(−1) − 1(1) = −6, Dy = 1(1) − 5(2) = −9. So x = Dx/D = 2 and y = Dy/D = 3.',
+    a: 'The coefficient determinant is D = 1(−1) − 1(2) = −3, which is not zero, so Cramer’s rule applies. Replacing the x-column by the constants gives Dx = 5(−1) − 1(1) = −6, and replacing the y-column gives Dy = 1(1) − 5(2) = −9. Therefore x = Dx/D = 2 and y = Dy/D = 3, which checks in both original equations.',
     steps: ['D = determinant of the coefficient matrix = −3.', 'Dx = replace the x-column by the constants = −6.', 'Dy = replace the y-column = −9.', 'x = Dx/D = 2, y = Dy/D = 3; check in both equations.'],
     e: 'Check the answer in the ORIGINAL equations, not in your determinants — that is what catches a sign slip.',
     why: 'Cramer works whenever D ≠ 0; if D = 0 the system either has no solution or infinitely many, and the rule says nothing.',

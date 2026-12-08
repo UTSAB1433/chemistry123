@@ -41,6 +41,7 @@ import { gradeScience } from './engine/scitext.js';
 import { gradeMath, looksLikeExpr } from './engine/mathexpr.js';
 import './data/physics/gen/index.js';
 import './data/maths/gen/index.js';
+import './data/english/gen/index.js';
 import { drawQuestion, defsFor, buildPaper, paperSections, MARKS, makeRng } from './engine/gen.js';
 import {
   cloud, onCloud, rememberedAccount, forgetAccount, signIn, signUp,
