@@ -202,6 +202,8 @@ const POEM_DETAIL = {
       ['Tithonus watching the dawn come again', 'the renewal that is a gift to her and a sentence to him'],
       ['the memory of being chosen', 'the origin of the bargain, recalled by someone who now regrets asking'],
       ['the contrast with ordinary men who die', 'envy of mortality, which reverses the usual complaint about death'],
+      ['the hour when Aurora leaves him', 'the daily parting that repeats the original grief'],
+      ["the poem's address to the landscape", 'the speaker locating his condition in the world around him'],
     ],
   },
   'e2-rhapsody-3': {
@@ -216,6 +218,8 @@ const POEM_DETAIL = {
       ['the description of the audience listening', 'the shared experience that the poem is really about'],
       ['the line about the instrument being dead', 'the claim that art outlives the artist, which is the poem’s subject'],
       ['the shift from the concert hall to the listener’s mind', 'the move inward that the poem depends on'],
+      ['the silence after the music stops', 'the absence that the poem needs to make its claim'],
+      ["the reference to the composer's deafness", "art produced against the artist's own body"],
     ],
   },
   'e2-rhapsody-4': {
@@ -229,6 +233,8 @@ const POEM_DETAIL = {
       ['the statement that the river has no beginning and no end', "permanence set against the town's fragility"],
       ['the memory of a childhood by the water', 'personal memory used as evidence for a general claim'],
       ['the line about the dead lying quietly', 'grief held at a distance, which makes it harder to dismiss'],
+      ["the town's name repeated", 'naming as a way of holding on'],
+      ['the river in flood', 'the same water that gives life also threatens it'],
     ],
   },
   'e2-rhapsody-5': {
@@ -244,6 +250,8 @@ const POEM_DETAIL = {
       ['the claim that death lives in poison, war and sickness', "death as a dependent, which is the poem's central reversal"],
       ['the address to Death as a person', 'apostrophe: the poem argues with a thing as if it could hear'],
       ['the closing paradox', 'the poem ending on a claim that only makes sense if everything before it is true'],
+      ['the closing address to death', 'the poem finishing the argument it began as a taunt'],
+      ['the list of things death is compared to', 'diminishing by analogy rather than by proof'],
     ],
   },
 };

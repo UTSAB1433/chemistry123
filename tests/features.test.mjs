@@ -161,7 +161,8 @@ assert(!/wm-layer c">/.test(appSrc), 'the rotated owner strip is gone from the w
 assert(!appSrc.includes('wm-strip'), 'no owner-strip markup is generated anywhere');
 const cssText = readFileSync('src/styles.css', 'utf8');
 assert(!cssText.includes('.wm-strip'), 'and no strip styling is left behind to come back');
-assert(/wm-layer">\$\{grid\(16\)\}/.test(appSrc), 'the tiled mark itself is still drawn');
+assert(/wm-layer">\$\{grid\(\d+\)\}/.test(appSrc), 'the tiled mark itself is still drawn');
+assert(!/grid\(16\)/.test(appSrc), 'the 16-up grid that competed with the question text is gone');
 assert(/wm\.setAttribute\('aria-hidden', 'true'\)/.test(appSrc), 'watermark is aria-hidden (decorative)');
 const css = readFileSync('src/styles.css', 'utf8');
 const wmBlock = css.slice(css.indexOf('\n#wm {'), css.indexOf('html[data-wm="off"] #wm'));

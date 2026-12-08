@@ -48,7 +48,9 @@ export function sciToNumber(text) {
 const SLUG = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 /** helpers handed to every build() so the generators stay short and safe */
-export function tools(rnd) {
+const sameValue = (a, b) => a === b || (a && b && typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
+
+export function tools(rnd, chosen = null) {
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const dec = (n, d) => Number(Number(n).toFixed(d));
@@ -115,7 +117,22 @@ export function tools(rnd) {
     const list = shuffle(uniq);
     return { o: list, c: list.indexOf(correctText) };
   };
-  return { int, pick, dec, sup, sci, shuffle, mcq, num, coef, poly, vec3, rnd };
+  /**
+   * Read a declared variation axis. Generators with a `vary` list use this so
+   * the same code can be driven by a seed (practice) or by a pinned pattern
+   * (asking for the exact question you have not proved yet).
+   */
+  const choose = (name, values) => {
+    if (chosen && name in chosen) {
+      // a pinned value only applies when the generator is actually offering it:
+      // asking for "upper = 2" on the Paschen series is not a question at all
+      const want = chosen[name];
+      const hit = values.find((v) => sameValue(v, want));
+      if (hit !== undefined) return hit;
+    }
+    return values[Math.floor(rnd() * values.length)];
+  };
+  return { int, pick, dec, sup, sci, shuffle, mcq, num, coef, poly, vec3, rnd, choose };
 }
 
 export const PHYS_DEFS = [];
@@ -131,15 +148,15 @@ function register(list, def) {
   return def;
 }
 
-export const definePhy = (def) => register(PHYS_DEFS, { subject: 'phy', marks: 2, kind: 'numeric', ...def });
-export const defineMath = (def) => register(MATH_DEFS, { subject: 'math', marks: 2, kind: 'numeric', ...def });
+export const definePhy = (def) => register(PHYS_DEFS, { marks: 2, kind: 'numeric', ...def, subject: 'phy' });
+export const defineMath = (def) => register(MATH_DEFS, { marks: 2, kind: 'numeric', ...def, subject: 'math' });
 /** English is marked on ideas, so its questions are MCQ (exact) or text (model answer) */
 export const defineEng = (def) => register(ENG_DEFS, {
-  // a unit id already says which paper it belongs to: e1-* is Language, e2-* is Literature
-  subject: String(def.unit || '').startsWith('e2') ? 'eng2' : 'eng1',
   marks: 2,
   kind: 'text',
   ...def,
+  // a unit id already says which paper it belongs to: e1-* is Language, e2-* is Literature
+  subject: String(def.unit || '').startsWith('e2') ? 'eng2' : 'eng1',
 });
 
 export const ALL_DEFS = () => [...PHYS_DEFS, ...MATH_DEFS, ...ENG_DEFS];
@@ -154,16 +171,156 @@ const strip = (s) => String(s ?? '').toLowerCase()
  * A numeric answer is accepted when it is within `tol` (absolute) or, if `pct`
  * is given, within that fraction of the answer.
  */
-export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), extra = {}) {
+/* ---------------------------------------------------------------------------
+ * DECLARED VARIATION
+ *
+ * A generator that declares `vary` knows the axes its questions vary over, and
+ * reads them through `t.choose(axisName, values)` instead of a blind pick. That
+ * buys two things the practice screen needs:
+ *
+ *   • the question space is a finite, known list — so "master every format" is
+ *     a real number of items, not a guess;
+ *   • any single pattern can be drawn on demand, so the app can serve the one
+ *     pattern you have not proved yet instead of a random one.
+ *
+ * Generators without `vary` behave exactly as before.
+ * ------------------------------------------------------------------------- */
+function axesOf(def) {
+  if (!def || !Array.isArray(def.vary) || !def.vary.length) return null;
+  return def.vary.map(([name, values, label]) => ({ name, label: label || name, values }));
+}
+
+export function patternsOf(def) {
+  const axes = axesOf(def);
+  if (!axes) return null;
+  return { axes, total: enumeratePatterns(def)?.length ?? 0 };
+}
+
+/** every pattern of a generator, as one concrete parameter set per pattern */
+export function enumeratePatterns(def) {
+  const axes = axesOf(def);
+  if (!axes) return null;
+  const spec = { axes };
+  const out = [];
+  const walk = (i, acc) => {
+    if (i === spec.axes.length) {
+      // a combination the generator itself rejects is not a pattern it can ask
+      if (typeof def.valid === 'function' && !def.valid(acc)) return;
+      out.push({ ...acc });
+      return;
+    }
+    const ax = spec.axes[i];
+    for (const v of ax.values) { acc[ax.name] = v; walk(i + 1, acc); }
+  };
+  walk(0, {});
+  return out;
+}
+
+/** draw one specific pattern by index — the same question every time */
+export function drawPattern(def, index, extra = {}) {
+  const list = enumeratePatterns(def);
+  if (!list || !list.length) return null;
+  const params = list[((index % list.length) + list.length) % list.length];
+  return drawQuestion(def, 1 + (index * 7919), { ...extra, pattern: params });
+}
+
+/* ---------------------------------------------------------------------------
+ * DERIVED VARIATION
+ *
+ * A generator does not have to declare its axes for them to be known. Running
+ * its build once with an instrumented toolbox records every place it chooses a
+ * value — each `pick([...])` list, each `int(a, b)` range, each declared axis.
+ * That ordered list IS the generator's question space: index it, pin one value
+ * per entry, and you can ask for pattern number 4,317 on demand.
+ *
+ * This is what makes "prove every format" a real instruction rather than a
+ * slogan: the app can enumerate the space, count it, and serve the formats you
+ * have not proved yet — in order, with nothing repeated.
+ * ------------------------------------------------------------------------- */
+export function variationSources(def) {
+  if (!def) return [];
+  const sources = [];
+  const record = (kind, values) => { sources.push({ kind, values }); };
+  const stub = {
+    int: (a, b) => { record('int', Array.from({ length: Math.max(1, b - a + 1) }, (_, i) => a + i)); return a; },
+    pick: (arr) => { record('pick', arr); return arr[0]; },
+    choose: (name, values) => { record('pick', values); return values[0]; },
+    dec: (n, d) => Number(Number(n).toFixed(d)),
+    sup: (n) => String(n),
+    sci: (v) => String(v),
+    shuffle: (a) => a,
+    mcq: (c, w) => ({ o: [String(c), ...w.map(String)], c: 0 }),
+    num: (v) => String(v),
+    coef: (n) => String(n),
+    poly: () => '0',
+    vec3: () => '0',
+    rnd: () => 0,
+  };
+  try { def.build(() => 0, stub); } catch (e) { return []; }
+  // a source with one value adds nothing: it is not an axis
+  return sources.filter((s) => s.values && s.values.length > 1);
+}
+
+/** how many patterns a generator can emit, and the axes that make them up */
+export function patternSpace(def, cap = 20000) {
+  const sources = variationSources(def);
+  if (!sources.length) return null;
+  const axes = sources.map((s, i) => ({ index: i, label: `choice ${i + 1}`, values: s.values }));
+  let total = 1;
+  for (const a of axes) { total *= a.values.length; if (total > cap) { total = cap; break; } }
+  return { axes, total, capped: total >= cap };
+}
+
+/** pin the k-th choice a generator makes, leaving every later choice random */
+export function drawChoice(def, pins, seed = 1, extra = {}) {
   if (!def) return null;
   const rnd = makeRng(seed);
   const t = tools(rnd);
-  let out;
+  let nth = -1;
+  const origPick = t.pick;
+  const origChoose = t.choose;
+  const origInt = t.int;
+  const pinFor = (values) => {
+    nth += 1;
+    const want = pins[nth];
+    if (want === undefined) return undefined;
+    const hit = values.find((v) => sameValue(v, want));
+    return hit;
+  };
+  t.pick = (arr) => {
+    const pinned = pinFor(arr);
+    return pinned !== undefined ? pinned : origPick(arr);
+  };
+  t.choose = (name, values) => t.pick(values);
+  t.int = (a, b) => {
+    const vals = Array.from({ length: Math.max(1, b - a + 1) }, (_, i) => a + i);
+    const pinned = pinFor(vals);
+    return pinned !== undefined ? pinned : origInt(a, b);
+  };
+  const out = safeBuild(def, t);
+  if (!out) return null;
+  return finish(def, out, extra);
+}
+
+export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), extra = {}) {
+  if (!def) return null;
+  const rnd = makeRng(seed);
+  const pinned = (extra && extra.pattern) || null;
+  const t = tools(rnd, pinned);
+  const out = safeBuild(def, t);
+  if (!out) return null;
+  return finish(def, out, extra);
+}
+
+function safeBuild(def, t) {
   try {
-    out = def.build(rnd, t);
+    return def.build(t.rnd || Math.random, t);
   } catch (e) {
     return null;
   }
+}
+
+function finish(def, out, extra) {
   if (!out || !out.q) return null;
   // A generator that produces a non-finite or undefined answer has hit a
   // degenerate case (parallel lines, equal powers, a zero denominator). Such a
@@ -188,7 +345,9 @@ export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), ex
     lvl: def.lvl || 2,
     type: def.kind === 'mcq' ? 'mcq' : def.kind === 'expr' ? 'text' : def.kind === 'text' ? 'text' : 'numeric',
     q: out.q,
-    e: out.e || '',
+    // a model answer may be handed back as a function so it can print in
+    // scientific form; resolve it here, where every other answer is resolved
+    e: (typeof out.e === 'function' ? String(out.e()) : out.e) || '',
     why: out.why || '',
     src: `Generated · ${def.topic || def.id}`,
     marks: def.marks || 2,
@@ -207,6 +366,21 @@ export function drawQuestion(def, seed = Math.floor(Math.random() * 2 ** 31), ex
     q.steps = out.steps || [];
     // curated synonyms: the marker accepts these outright
     if (out.accept) q.accept = out.accept;
+  } else if (def.kind === 'expr') {
+    // an expression answer is compared by value, so it stays a string
+    q.a = typeof out.a === 'function' ? out.a() : out.a;
+    q.expr = true;
+    q.steps = out.steps || [];
+    if (out.accept) q.accept = out.accept;
+  } else if (typeof out.a !== 'number' && typeof out.a !== 'function') {
+    /* A generator declared `kind: 'text'` returns prose — but a generator with
+       no kind declared and a string answer was previously fed to the numeric
+       branch, where Number("tan(4x)/4 + C") is NaN and the whole question was
+       thrown away. An answer that is not a number IS text, so say so. */
+    q.a = String(out.a);
+    q.steps = out.steps || [];
+    if (out.accept) q.accept = out.accept;
+    if (out.unit) q.unit = out.unit;
   } else {
     // a generator may hand back a lazy value so it can print in scientific form
     const raw = typeof out.a === 'function' ? out.a() : out.a;

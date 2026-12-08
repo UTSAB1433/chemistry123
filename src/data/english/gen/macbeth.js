@@ -223,6 +223,8 @@ for (const f of FRAMES) {
  * ==================================================================== */
 const ACT_MOMENTS = {
   'e2-macbeth-4': [
+    ['the witches’ cauldron and the ingredients', 'disorder made physical, and the play’s image of a world out of joint'],
+    ['Lennox’s careful, ironic speech about “the tyrant”', 'a court that has learned to speak in two directions at once'],
     ['Macbeth’s second visit to the witches', 'the apparitions that tell the truth in a form designed to be misread'],
     ['the armed head warning of Macduff', 'a warning Macbeth chooses to act on by killing rather than by thinking'],
     ['the murder of Lady Macduff and her son', 'the slaughter of the innocent, staged in ordinary domestic talk so the horror is domestic'],
@@ -230,6 +232,8 @@ const ACT_MOMENTS = {
     ['Macduff’s grief turning to resolve', 'sorrow converted into action, which is the opposite of Macbeth’s conversion of ambition into paralysis'],
   ],
   'e2-macbeth-5': [
+    ['the doctor and the gentlewoman watching Lady Macbeth', 'witnesses who can describe the illness and cannot cure it'],
+    ['Malcolm’s final speech counting the dead', 'the cost stated in numbers before order is restored'],
     ['Lady Macbeth’s sleepwalking', 'guilt surfacing when the will is asleep, and the failure of washing'],
     ['the “tomorrow and tomorrow” speech', 'meaning collapsing after the death he has no feeling left for'],
     ['Birnam Wood moving', 'the prophecy fulfilled by camouflage, so the literal truth is a trap'],
@@ -247,6 +251,9 @@ const ACT_FRAMES = [
   { id: 'compare', q: (m) => `Compare ${m} with an earlier moment in the play` },
   { id: 'structure', q: (m) => `How does ${m} work as part of the act’s structure` },
   { id: 'audience', q: (m) => `How does Shakespeare make ${m} convincing on stage` },
+  { id: 'contrast', q: (m) => `What does the contrast in ${m} reveal` },
+  { id: 'imagery', q: (m) => `What pattern of imagery runs through ${m}` },
+  { id: 'order', q: (m) => `Where does ${m} sit in the act, and why there` },
 ];
 
 for (const [unit, moments] of Object.entries(ACT_MOMENTS)) {

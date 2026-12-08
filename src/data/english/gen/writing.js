@@ -350,7 +350,7 @@ for (const mode of ['vocab', 'tone']) {
   });
 }
 
-for (const mode of ['inference', 'purpose']) {
+for (const mode of ['inference', 'purpose', 'evidence']) {
   defineEng({
     id: `e1c-${mode}`, unit: 'e1-comprehension', marks: 3, kind: 'text', lvl: 3, topic: `Comprehension: ${mode}`,
     build: (rnd, t) => {
@@ -361,6 +361,16 @@ for (const mode of ['inference', 'purpose']) {
           a: `${p.inference} The passage never says this outright, so the evidence has to be gathered from the way the writer describes the scene rather than from a statement.`,
           steps: ['Find what the writer describes but does not explain.', 'Say what that description implies.', 'Keep it to one sentence, and do not retell the passage.'],
           why: 'An inference question is marked on the conclusion you draw, not on the facts you repeat.',
+          e: p.inference,
+          accept: [p.inference.split(/[,.;]/)[0]],
+        };
+      }
+      if (mode === 'evidence') {
+        return {
+          q: `Read the passage. Which detail carries its argument, and why that one?\n\nPassage: “${p.text}”`,
+          a: `${p.inference} The detail that carries it is the one the writer bothers to describe and does not explain, since an explained detail would be a statement rather than evidence.`,
+          steps: ['Find the detail that gets the most specific words.', 'Ask why the writer chose it over the others.', 'Say what it proves that a statement could not.'],
+          why: 'Evidence is what the writer shows instead of saying; naming it is the difference between an inference and a guess.',
           e: p.inference,
           accept: [p.inference.split(/[,.;]/)[0]],
         };
@@ -396,11 +406,31 @@ defineEng({
   },
 });
 
-for (const mode of ['main idea', 'title']) {
+for (const mode of ['main idea', 'title', 'compress', 'omit']) {
   defineEng({
     id: `e1p-${mode.replace(/\s+/g, '-')}`, unit: 'e1-precise', marks: 3, kind: 'text', lvl: 3, topic: `Precis: ${mode}`,
     build: (rnd, t) => {
       const p = t.pick(PASSAGES);
+      if (mode === 'compress') {
+        return {
+          q: `The passage below is about ${p.subject}. Compress it to a single sentence of no more than twenty words.\n\nPassage: “${p.text}”`,
+          a: `${p.inference} A one-sentence precis must carry the claim and one piece of evidence, and drop every example, quotation and aside.`,
+          steps: ['Write the claim first, with no evidence.', 'Add the single detail that proves it.', 'Cut to twenty words.'],
+          why: 'Compression is a test of what the passage is FOR: whatever cannot be cut without losing the argument is the argument.',
+          e: p.inference,
+          accept: [p.inference.split(/[,.;]/)[0]],
+        };
+      }
+      if (mode === 'omit') {
+        return {
+          q: `The passage below is about ${p.subject}. Which sentence could be removed without damaging the argument, and why?\n\nPassage: “${p.text}”`,
+          a: `Any sentence that supplies an example, a name or a piece of scene-setting can go; what cannot go is the sentence carrying the claim — ${p.inference}`,
+          steps: ['Find the sentence that carries the claim.', 'Everything else is support.', 'Name one removable sentence and say what it was doing.'],
+          why: 'A sentence that can be removed was support; a sentence that cannot be removed was the point — that distinction is what a precis question is testing.',
+          e: p.inference,
+          accept: ['example', 'support'],
+        };
+      }
       if (mode === 'main idea') {
         return {
           q: `The passage below is about ${p.subject}. State its main idea in one sentence.\n\nPassage: “${p.text}”`,

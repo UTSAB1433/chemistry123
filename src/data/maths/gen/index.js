@@ -3,6 +3,7 @@
 import './algebra.js';
 import './calculus.js';
 import './vectors.js';
+import './deep.js';
 import { MATH_DEFS, defsFor } from '../../../engine/gen.js';
 
 export const mathGenCount = MATH_DEFS.length;

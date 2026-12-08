@@ -34,9 +34,7 @@ import {
 import { pathTo100Html } from './views/path.js';
 import { BRAND } from './data/brand.js';
 import { grindViewHtml, grindHudHtml } from './views/grind.js';
-import {
-  awardAnswer, awardSession, awardProven, awardCleanPaper, grindSummary, refreshBadges, resetGrind,
-} from './engine/grind.js';
+import { awardAnswer, awardSession, awardProven, awardCleanPaper, grindSummary, refreshBadges, resetGrind, patternLedgerFor, nextGrindQuestion, grindProgress } from './engine/grind.js';
 import { gradeScience } from './engine/scitext.js';
 import { gradeMath, looksLikeExpr } from './engine/mathexpr.js';
 import './data/physics/gen/index.js';
@@ -1033,9 +1031,13 @@ function subStartEndless(s, opts = {}) {
 /** the current endless question, re-drawn in place — no page reload, no lost state */
 function endlessNext(s, host) {
   const ses = route.session || {};
-  const q = genQuestion(s, { unit: ses.unit || null });
-  if (!q || !host) return;
-  renderGenQuestion(s, q, host);
+  // the grind walks the chapter's PATTERNS in order: the next question is the
+  // one whose format has not been proved yet, not another random draw
+  const picked = nextGrindQuestion(s, ses.unit || null, { exclude: ses.lastPattern });
+  if (!picked || !host) { toast('Every format in this chapter is proved. Try the board paper.'); return; }
+  ses.pattern = picked.key;
+  ses.lastPattern = picked.key;
+  renderGenQuestion(s, picked.q, host);
 }
 
 function wireEndless() {
@@ -1062,13 +1064,19 @@ function renderGenQuestion(s, q, host, onDone) {
       if (ses) {
         ses.done = (ses.done || 0) + 1;
         if (ok) ses.right = (ses.right || 0) + 1; else (ses.mistakes ||= []).push(q.id);
+        // the format itself is what gets proved, not the wording that happened to appear
+        if (ses.pattern) patternLedgerFor(s.id).record(ses.pattern, ok);
       }
       if (onDone) { onDone(ok); return; }
       endlessNext(s, host);
     },
   });
   const hud = document.getElementById('endless-hud');
-  if (hud && ses) hud.innerHTML = `<span class="chip good">✓ ${ses.right}</span><span class="chip">${ses.done} done</span>`;
+  if (hud && ses) {
+    const prog = grindProgress(s, ses.unit || null);
+    hud.innerHTML = `<span class="chip good">✓ ${ses.right}</span><span class="chip">${ses.done} done</span>
+      <span class="chip" title="formats proved out of the formats this chapter holds">🧩 ${prog.done}/${prog.total} formats</span>`;
+  }
 }
 
 function startPaper(s) {
@@ -2652,11 +2660,12 @@ function mountWatermark() {
   const tile = `<img src="${src}" alt="" />`;
   const grid = (n) => `<div class="wm-grid">${tile.repeat(n)}</div>`;
 
-  if (existing) { existing.innerHTML = wmMarkup(); return; }
+  if (existing) { existing.innerHTML = wmMarkup(); setWmImage(existing); return; }
   const wm = document.createElement('div');
   wm.id = 'wm';
   wm.setAttribute('aria-hidden', 'true');
   wm.innerHTML = wmMarkup();
+  setWmImage(wm);
   document.body.appendChild(wm);
 
   /* The vertical owner strips across the middle of the screen were the thing
@@ -2664,8 +2673,15 @@ function mountWatermark() {
      They are gone. The mark now identifies the CHEMISTRY material only, and it
      stays behind the glass where it cannot fight the question for attention.
      A rule, not a wall: the work is still visibly AllChemist's. */
+  function setWmImage(el) {
+    try { el.style.setProperty('--wm-img', `url(${src})`); document.documentElement.style.setProperty('--wm-img', `url(${src})`); } catch { /* ignore */ }
+  }
+
   function wmMarkup() {
-    return `<div class="wm-layer">${grid(16)}</div>`;
+    // The mark is an ownership layer, so it stays tiled — but quietly: a wider
+    // grid at low opacity, so it reads as a watermark and never fights the
+    // question for attention the way the old 16-up grid did.
+    return `<div class="wm-layer">${grid(12)}</div>`;
   }
 }
 
