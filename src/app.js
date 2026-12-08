@@ -2693,6 +2693,16 @@ function mergeAll(remote) {
   }
 }
 
+/**
+ * True while a question is on screen and the student has not moved on yet.
+ * Used to suppress anything that would rebuild the page underneath them.
+ */
+function questionLive() {
+  if (!document.getElementById('qhost')) return false;
+  const host = document.getElementById('qhost');
+  return !!host.querySelector('.qtext, #answer-zone');
+}
+
 function hookCloud() {
   if (cloudHooked) return;
   cloudHooked = true;
@@ -2701,7 +2711,11 @@ function hookCloud() {
      typed, the verdict they were reading and their scroll position. During a
      drill only the account dot is repainted; nothing else is touched. */
   onCloud(() => {
-    if (route.name === 'drill' && document.querySelector('#drill-in')) { paintAccountDot(); return; }
+    // A cloud status change must never rebuild a screen the student is working
+    // in. Every answered question emits an activity event, the debounced push
+    // fires 2.5s later, and setStatus() emits 'syncing' then 'live' — so a full
+    // render() here wiped the question, the typed answer and the verdict mid-drill.
+    if (questionLive()) { paintAccountDot(); return; }
     render();
   });
   // Push after activity, debounced, whenever somebody is signed in.
@@ -2912,9 +2926,12 @@ function openSignedInModal() {
     <p style="font-size:13px;margin-bottom:14px">${esc(cloud.email || '')}</p>
     <div class="row" style="gap:8px;margin-bottom:14px">
       <span class="sync-dot ${cloud.status === 'live' ? 'live' : cloud.status === 'err' ? 'err' : ''}"></span>
-      <span style="font-size:13px;color:var(--muted)">${st}${cloud.lastSync ? ` · ${new Date(cloud.lastSync).toLocaleTimeString()}` : ''}</span>
+      <span id="acct-status" style="font-size:13px;color:var(--muted)">${st}${cloud.lastSync ? ` · ${new Date(cloud.lastSync).toLocaleTimeString()}` : ''}</span>
     </div>
-    ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>` : ''}
+    ${cloud.error ? `<div class="err-msg" style="margin-bottom:12px">${esc(cloud.error)}</div>
+      <div class="tiny" style="text-transform:none;letter-spacing:0;margin:-4px 0 12px;line-height:1.6">
+        This only affects syncing between devices. Everything you do on this device is saved either way.
+      </div>` : ''}
     ${cloud.host ? `<p class="tiny" style="text-transform:none;letter-spacing:0;margin:-6px 0 12px">Database in use: <span class="mono">${esc(String(cloud.host).replace('https://', ''))}</span></p>` : ''}
     <button class="btn primary" style="width:100%" id="acct-sync">Sync now</button>
     <button class="btn" style="width:100%;margin-top:8px" id="acct-check">Run setup check</button>
@@ -2924,12 +2941,19 @@ function openSignedInModal() {
     <button class="btn ghost" style="width:100%;margin-top:8px" id="acct-close">Close</button>`);
   document.getElementById('acct-close').onclick = closeModal;
   document.getElementById('acct-sync').onclick = async () => {
-    closeModal();
-    toast('Syncing…');
+    // keep the panel open and update it in place — closing it and re-rendering
+    // threw the student out of whatever they were doing
+    const head = document.getElementById('acct-status');
+    if (head) head.textContent = 'Syncing…';
     const okPush = await pushProgress(snapshotAll());
     const remote = await pullProgress();
     if (remote) mergeAll(remote);
-    render();
+    paintAccountDot();
+    if (head) {
+      head.textContent = okPush
+        ? `Synced${cloud.lastSync ? ` · ${new Date(cloud.lastSync).toLocaleTimeString()}` : ''}`
+        : (cloud.error || 'Could not reach Firebase.');
+    }
     toast(okPush ? 'Synced.' : cloud.error || 'Could not reach Firebase.');
   };
   const keyBtn = document.getElementById('acct-key');
@@ -2943,7 +2967,6 @@ function openSignedInModal() {
     if (host) host.innerHTML = `<div style="line-height:2">${pill(r.key, 'API key')}${pill(r.auth, 'Sign-in')}${pill(r.database, 'Database')}</div>
       <div style="font-size:12.5px;margin-top:6px;color:var(--muted)">${esc(r.message)}</div>
       ${r.database ? '' : '<div style="font-size:12.5px;margin-top:6px;color:var(--muted)">Sign-in worked and the database did not. That is a Firebase console setting, not a password problem \u2014 the app already tried every database region.</div>'}`;
-    render();
   };
   document.getElementById('acct-out').onclick = () => {
     signOutLocal();
