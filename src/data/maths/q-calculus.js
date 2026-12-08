@@ -6,7 +6,7 @@ export const qDeterminants = [
     a: 7, tol: 0.01, unit: '',
     e: '|A| = 2×5 − 3×1 = 10 − 3 = 7.',
     why: 'Main diagonal product minus the other diagonal. Do the subtraction in that order to keep the sign right.',
-    src: 'NCERT Ch 4',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'md-02', t: 'Scaling', lvl: 2, type: 'numeric',
@@ -14,7 +14,6 @@ export const qDeterminants = [
     a: 40, tol: 0.5, unit: '',
     e: '|kA| = kⁿ|A| with n = 3, so |2A| = 8 × 5 = 40.',
     why: 'Every one of the 3 rows is doubled, so the factor 2 appears three times. Writing 10 is the classic error.',
-    src: 'CBSE 2019',
   },
   {
     id: 'md-03', t: 'Adjoint', lvl: 2, type: 'numeric',
@@ -30,7 +29,7 @@ export const qDeterminants = [
     a: 4, tol: 0.01, unit: '',
     e: 'A matrix is singular when its determinant is zero: k² − 16 = 0, so k = ±4. The positive value is 4.',
     why: '“Singular” always means |A| = 0, which is exactly the condition for no inverse to exist.',
-    src: 'NCERT Ch 4',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'md-05', t: 'Properties', lvl: 2, type: 'mcq',
@@ -39,7 +38,6 @@ export const qDeterminants = [
     c: 2,
     e: 'Interchanging two rows multiplies the determinant by −1. Repeating the swap returns the original value, which is why the sign flips rather than changing magnitude.',
     why: 'Every row operation has a known effect on the determinant — memorise the list, it saves full expansions.',
-    src: 'CBSE 2018',
   },
   {
     id: 'md-06', t: 'System of equations', lvl: 3, type: 'text',
@@ -60,7 +58,6 @@ export const qContinuity = [
     c: 1,
     e: 'The left and right limits both equal 0 = f(0), so it is continuous. But the left derivative is −1 and the right derivative is +1, so the derivative does not exist at 0 — there is a corner.',
     why: 'Continuity is about the limit; differentiability also needs the two slopes to agree. A corner passes the first test and fails the second.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mc-02', t: 'Derivative', lvl: 1, type: 'text', expr: true,
@@ -68,7 +65,7 @@ export const qContinuity = [
     a: '3cos(3x)',
     e: 'Chain rule: the outer derivative cos(3x) times the inner derivative 3, giving 3cos(3x).',
     why: 'Forgetting the inner factor is the single most common error in this chapter.',
-    src: 'NCERT Ch 5',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mc-03', t: 'Derivative', lvl: 2, type: 'text', expr: true,
@@ -84,7 +81,6 @@ export const qContinuity = [
     a: '2x/(x^2+1)',
     e: 'Chain rule: d/dx ln u = u′/u with u = x² + 1, so the answer is 2x/(x² + 1).',
     why: 'The log rule always produces a fraction; the numerator is the derivative of whatever was inside.',
-    src: 'CBSE 2018',
   },
   {
     id: 'mc-05', t: 'Implicit', lvl: 3, type: 'text', expr: true,
@@ -92,7 +88,7 @@ export const qContinuity = [
     a: '-x/y',
     e: 'Differentiate implicitly: 2x + 2y(dy/dx) = 0, so dy/dx = −x/y.',
     why: 'Every y term brings a dy/dx factor by the chain rule — that is the whole method.',
-    src: 'NCERT Ch 5',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'mc-06', t: 'Differentiability', lvl: 3, type: 'text',
@@ -110,7 +106,6 @@ export const qContinuity = [
     steps: ['Continuity on the closed interval: a polynomial is continuous everywhere.', 'Differentiability on the open interval: likewise.', 'f(1) = f(3) = 0, so the hypothesis holds.', 'Solve f′(c) = 0: c = 2 ∈ (1, 3).'],
     e: 'All three hypotheses must be checked explicitly, and the value c must be shown to lie inside the interval.',
     why: 'Rolle is Lagrange with a horizontal chord — here the chord is horizontal because the endpoint values are equal.',
-    src: 'CBSE 2019',
   },
   {
     id: 'mc-08', t: 'Derivative', lvl: 2, type: 'text', expr: true,
@@ -129,7 +124,6 @@ export const qAppDeriv = [
     a: 3.14, tol: 0.2, unit: 'cm²/s',
     e: 'A = πr², so dA/dt = 2πr(dr/dt) = 2π × 10 × 0.05 = π ≈ 3.14 cm²/s.',
     why: 'Differentiate the relation with respect to TIME, not with respect to r — dA/dt is what is asked.',
-    src: 'CBSE 2018',
   },
   {
     id: 'ma-02', t: 'Increasing', lvl: 2, type: 'mcq',
@@ -138,7 +132,7 @@ export const qAppDeriv = [
     c: 1,
     e: 'f′(x) = 3x² − 3 = 3(x − 1)(x + 1), which is positive when |x| > 1. So f increases on (−∞, −1) and (1, ∞), and decreases between the turning points.',
     why: 'Sign of the derivative, not the value of the function, decides where it increases.',
-    src: 'NCERT Ch 6',
+    src: 'M.L. Aggarwal · ISC',
   },
   {
     id: 'ma-03', t: 'Maxima', lvl: 2, type: 'numeric',
@@ -155,7 +149,6 @@ export const qAppDeriv = [
     steps: ['Differentiate: y′ = 3x² − 2.', 'Substitute x = 2: 12 − 2 = 10.'],
     e: 'The slope of the tangent at a point is just the derivative there — no need to write the whole equation unless asked.',
     why: 'Tangent slope = f′(x₁) by definition, and that is the first line of every question in this section.',
-    src: 'CBSE 2017',
   },
   {
     id: 'ma-05', t: 'Word problem', lvl: 3, type: 'text',

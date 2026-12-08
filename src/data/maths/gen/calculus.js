@@ -190,7 +190,7 @@ defineMath({
 
 /* ---------------- Application of Calculus in Commerce ---------------- */
 defineMath({
-  id: 'g-com-cost', unit: 'm-commerce', marks: 5, kind: 'numeric', topic: 'Marginal cost and average cost',
+  id: 'g-com-cost', unit: 'm-appintegrals', marks: 5, kind: 'numeric', topic: 'Marginal cost and average cost',
   build: (rnd, t) => {
     const a = t.pick([2, 3, 4]), b = t.pick([10, 20, 30]), q = t.pick([5, 8, 10, 12]);
     const C = (x) => a * x * x + b * x + 100;
@@ -206,7 +206,7 @@ defineMath({
 });
 
 defineMath({
-  id: 'g-com-revenue', unit: 'm-commerce', marks: 5, kind: 'numeric', topic: 'Marginal revenue and profit',
+  id: 'g-com-revenue', unit: 'm-appintegrals', marks: 5, kind: 'numeric', topic: 'Marginal revenue and profit',
   build: (rnd, t) => {
     const p = t.pick([50, 60, 80, 100]), b = t.pick([2, 3, 4]), q = t.pick([5, 10, 15]);
     const R = (x) => p * x - b * x * x;
@@ -221,7 +221,7 @@ defineMath({
 });
 
 defineMath({
-  id: 'g-com-breakeven', unit: 'm-commerce', marks: 5, kind: 'numeric', topic: 'Break-even point',
+  id: 'g-com-breakeven', unit: 'm-appintegrals', marks: 5, kind: 'numeric', topic: 'Break-even point',
   build: (rnd, t) => {
     const cost = t.pick([20, 25, 30]), p = t.pick([35, 40, 45, 50]), fixed = t.pick([300, 450, 600]);
     const x = fixed / (p - cost);
@@ -236,7 +236,7 @@ defineMath({
 });
 
 defineMath({
-  id: 'g-com-maxprofit', unit: 'm-commerce', marks: 6, kind: 'numeric', topic: 'Maximum profit',
+  id: 'g-com-maxprofit', unit: 'm-appintegrals', marks: 6, kind: 'numeric', topic: 'Maximum profit',
   build: (rnd, t) => {
     const p = t.pick([100, 120, 150]), b = t.pick([2, 3, 4]), c = t.pick([10, 20, 30]);
     // P(x) = (p − c)x − b x²  → max at x = (p−c)/(2b)

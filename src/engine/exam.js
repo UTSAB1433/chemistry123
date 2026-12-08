@@ -94,7 +94,7 @@ export const BLUEPRINTS = {
       { key: 'A3', title: 'Section A · 4 marks', note: 'Four four-mark questions.', topics: 'all', pairs: [[4, 4]], choose: 0 },
       { key: 'A4', title: 'Section A · 6 marks', note: 'Four six-mark questions.', topics: 'all', pairs: [[6, 4]], choose: 0 },
       { key: 'B', title: 'Section B · 15 marks', note: 'Vectors, 3-D geometry, probability and applications of integrals.', topics: ['m-vectors', 'm-3d', 'm-probability', 'm-appintegrals'], pairs: [[5, 3]], choose: 0 },
-      { key: 'C', title: 'Section C · 15 marks', note: 'Linear regression, commercial mathematics and linear programming.', topics: ['m-regression', 'm-commerce', 'm-lpp'], pairs: [[5, 3]], choose: 0 },
+      { key: 'C', title: 'Section C · 15 marks', note: 'Linear programming, integrals and differential equations.', topics: ['m-lpp', 'm-integrals', 'm-diffeq'], pairs: [[5, 3]], choose: 0 },
     ],
   },
   eng1: {
