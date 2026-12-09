@@ -21,10 +21,21 @@ const SUP = { '\u2070': '0', '\u00b9': '1', '\u00b2': '2', '\u00b3': '3', '\u207
 /** lowercase, unify sub/superscripts, unify dashes, keep chemical formulas intact */
 export function normText(s) {
   return String(s ?? '')
+    .replace(/[\u207b\u208b]/g, '-')   // superscript/subscript minus
+    .replace(/[\u207a\u208a]/g, '+')   // superscript/subscript plus
     .replace(/[\u2080-\u2089]/g, (c) => SUB[c] || c)
+    /* ¹ ² ³ live in Latin-1, not in the U+2070 block, so the range above
+       missed them and “mol⁻¹” normalised to “mol-” — the power of ten simply
+       vanished, and every unit written with a superscript one failed to match
+       the same unit typed as “^-1”. */
+    .replace(/[\u00b9\u00b2\u00b3]/g, (c) => SUP[c] || c)
     .replace(/[\u2070-\u2079]/g, (c) => SUP[c] || c)
-    .replace(/[\u207b]/g, '-')
-    .replace(/[\u207a]/g, '+')
+    /* A power typed as “^-1” is the same power as “⁻¹”. Nothing else in a
+       written answer uses the caret, so unwrapping it here is safe, and it is
+       what makes “one with mol^-1 L s^-1” match the model's “mol⁻¹”. The
+       closing whitespace belongs to the separator, not the exponent, so it is
+       only swallowed when a bracket is really there. */
+    .replace(/\^\s*(?:\(\s*)?([-+]?)\s*([0-9]+)(?:\s*\))?/g, '$1$2')
     .replace(/[\u2192\u21d2\u27f6]/g, ' to ')
     .replace(/[\u2013\u2014]/g, '-')
     .toLowerCase()
