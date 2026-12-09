@@ -583,6 +583,41 @@ export function overlap(raw, cur) {
    "nothing you wrote appears in the model answer". */
 const GIVING_UP = /^(idk|i dk|i dont know|i don't know|dont know|don't know|dk|no idea|not sure|unsure|i have no idea|idts|skip|pass|\?+)$/i;
 
+/* ---------------- a number is a number, however it is spelled --------------- */
+const NUMBER_WORD = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  zero: 0, nil: 0, nought: 0,
+  // ordinals, because an order is usually stated as one: “first order”
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6,
+  zeroth: 0, naught: 0,
+};
+const NUMBER_NAME = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+/**
+ * The number an answer is asserting, or null.
+ *
+ * “zero” and “0” are the same answer, and so are “2” and “two”. A one-character
+ * word is discarded by the content-word pass as too short to be meaningful, so
+ * a model answer of “zero” used to reject “0” with “that is too short to check”
+ * — while the very same question accepted “zero”. Answers that ARE numbers are
+ * now compared as numbers before any vocabulary rule sees them.
+ */
+export function assertedNumber(raw) {
+  const t = normText(raw)
+    .replace(/\b(?:is|are|comes to|equals|=|of order)\b/g, ' ')
+    // only a suffix on a DIGIT is an ordinal suffix — without the lookbehind
+    // this turned “first” into “fir” and “nth” into “n”
+    .replace(/(?<=\d)(?:st|nd|rd|th)\b/g, '')
+    .replace(/[^a-z0-9.\s-]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  const m = t.match(/^-?\d+(?:\.\d+)?$/);
+  if (m) return Number(m[0]);
+  const w = t.match(/^-?([a-z]+)$/);
+  if (w && Object.prototype.hasOwnProperty.call(NUMBER_WORD, w[1])) return NUMBER_WORD[w[1]];
+  return null;
+}
+
 export function gradeText(cur, raw) {
   const v = normText(raw);
   if (!v) return { ok: false, why: 'empty' };
@@ -590,6 +625,35 @@ export function gradeText(cur, raw) {
   const plain = String(raw).trim().replace(/[\u2018\u2019`]/g, "'").replace(/[.!\u2026]+$/, '');
   if (GIVING_UP.test(plain)) return { ok: false, why: 'not attempted' };
   const a = normText(cur.a);
+
+  /* A numeric answer is compared as a NUMBER, before any vocabulary rule can
+     call a short spelling “too short”. The answer may be given with or without
+     “order”: “0”, “zero”, “zero order”, “order 0”, “zeroth order”. */
+  const wantNum = assertedNumber(cur.a);
+  if (wantNum !== null) {
+    /* “zero order”, “2nd order”, “first order”: the stated order must agree.
+       This is checked FIRST because the generic word-overlap pass happily
+       matched “order 1” against the “1 − n = 1” printed in the worked solution,
+       and marked a wrong order as correct. */
+    // “zero order” / “0th order” / “order 0” / “order is one” — either side
+    const ord = v.match(/\b(\d+|[a-z]+)\s*(?:st|nd|rd|th)?\s*order\b/)
+      || v.match(/\border\s*(?:is\s*)?(\d+|[a-z]+)\b/);
+    const ordNum = ord ? assertedNumber(ord[1]) : null;
+    if (ordNum !== null) {
+      return ordNum === wantNum
+        ? { ok: true, why: 'the same number, said as an order' }
+        : { ok: false, why: `that is order ${ordNum}; the units give order ${wantNum}` };
+    }
+    const saidNum = assertedNumber(raw);
+    if (saidNum === wantNum) return { ok: true, why: 'the same number, in another spelling' };
+    if (saidNum !== null) {
+      // a bare wrong number is never a “too short” or a near miss — name it
+      return { ok: false, why: wantNum === 0
+        ? `that is not the order here: a plain ${String(cur.unit || 'mol L⁻¹ s⁻¹')} means order 0, not ${saidNum}`
+        : `that is ${saidNum}; the answer is ${wantNum}` };
+    }
+    if (NUMBER_NAME.includes(v)) return { ok: false, why: 'a different number from the model answer' };
+  }
 
   /* "no reaction" is a verdict, not a keyword: accept the phrase and its
      equivalents, and never let a stem built from the answer itself match. */

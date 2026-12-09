@@ -2110,6 +2110,29 @@ function rankTrailHtml(parts) {
   </div>`;
 }
 
+/**
+ * What the box below actually wants.
+ *
+ * This used to say “write the answer in your own words — the ideas in it are
+ * what is checked” under a question whose answer is a single number, so a
+ * student typing “0” into a question about reaction order was told their answer
+ * was too short to check. The hint now follows the kind of answer, not the kind
+ * of question.
+ */
+function answerHint(cur) {
+  if (typeof cur.a === 'number') {
+    return 'Any format works: <b>4.6e-6</b>, <b>4.6×10⁻⁶</b>, <b>4.6 x 10^-6</b>, <b>0.0000046</b>, <b>1/6</b>, <b>5%</b>. Units are optional.';
+  }
+  const a = String(cur.a ?? '').trim();
+  if (/\s>\s/.test(a)) return 'Tap the items in order above, or type them with <b>&gt;</b> between \u2014 any order you build can be taken back.';
+  if (/^-?\d+$/.test(a) || /^(zero|one|two|three|four|five|six|seven|eight|nine|ten)$/i.test(a)
+      || /^(yes|no)$/i.test(a) || /^(no reaction|reaction)$/i.test(a)) {
+    return 'A single <b>number or word</b> is the whole answer here \u2014 <b>0</b> and <b>zero</b> both count.';
+  }
+  if (optionsFor(cur).length) return 'Tap an option above, or type it \u2014 spelling is matched loosely.';
+  return 'Write the answer in your own words \u2014 the ideas in it are what is checked, not one keyword.';
+}
+
 /** a closed-set question gets real options; an open one gets nothing fake */
 function drillOptionsHtml(cur) {
   const opts = optionsFor(cur);
@@ -2174,11 +2197,7 @@ function viewDrill() {
           <button class="btn primary" id="drill-check">Check</button>
         </div>
         <div class="readback" id="drill-read"></div>
-        <div class="tiny" style="margin-top:6px">
-          ${typeof cur.a === 'number'
-            ? 'Any format works: <b>4.6e-6</b>, <b>4.6×10⁻⁶</b>, <b>4.6 x 10^-6</b>, <b>0.0000046</b>, <b>1/6</b>, <b>5%</b>. Units are optional.'
-            : (drillOptionsHtml(cur) ? 'Tap an option above, or type it \u2014 spelling is matched loosely.' : 'Write the answer in your own words \u2014 the ideas in it are what is checked, not one keyword.')}
-        </div>
+        <div class="tiny" style="margin-top:6px">${answerHint(cur)}</div>
         ${typeof cur.a !== 'number' && cur.a ? '<button class="btn ghost" id="drill-hint" style="margin-top:10px;padding:7px 12px;font-size:12.5px">\u{1F4A1} Hint</button><div id="drill-hintbox" class="hintbox"></div>' : ''}
         <div id="drill-fb" style="margin-top:14px">${d.answered ? verdictHtml(d) : ''}</div>
       </div>
@@ -2325,6 +2344,9 @@ function gradeDrill() {
     /* Every verdict says what was wrong with THIS answer, in the student's own
        terms — never a bare "not quite". */
     cur._why = WHY_TEXT[verdict.why]
+      || (verdict.why.startsWith('that is order') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}. Read the units of k: (mol L⁻¹)^(1−n) s⁻¹.` : '')
+      || (verdict.why.startsWith('that is not the order') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}.` : '')
+      || (verdict.why.startsWith('that is ') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1).replace(/; the answer is /, ' — the answer is ')}.` : '')
       || (verdict.why.startsWith('says the opposite') ? 'You have given the opposite of the model answer — check the direction of the comparison.' : '')
       || (verdict.why.startsWith('item') ? WHY_TEXT['item '] : '')
       || (verdict.why.startsWith('the atoms are right') ? `${verdict.why[0].toUpperCase()}${verdict.why.slice(1)}. Count the hydrogens on each carbon: which one carries none?` : '')
