@@ -215,8 +215,11 @@ html.shield-hit #wm img { opacity: calc(var(--watermark-op) * 4.5); }
 .shield-note {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
   font-weight: 750; font-size: 15px; color: var(--txt); text-align: center; padding: 24px;
+  /* the note carries a "show the question" button, so it must accept taps —
+     but its full-screen box must never swallow a tap meant for the page */
   pointer-events: none; text-shadow: 0 1px 12px var(--bg);
 }
+.shield-note > * { pointer-events: auto; max-width: 380px; }
 
 /* ---------- shell ---------- */
 .shell {

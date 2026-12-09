@@ -2215,6 +2215,40 @@ function verdictHtml(d) {
     </div>`;
 }
 
+/**
+ * The Next button used to be wired only where it was CREATED — inside
+ * gradeDrill(), immediately after the verdict was inserted. Any other repaint
+ * re-renders the drill from state, and `viewDrill()` prints the verdict again
+ * from `d.answered`, but nothing re-attached the handler: the student was left
+ * with a visible Next button that did nothing. That is exactly the "I cannot
+ * move to the next question" report — the theme toggle, a cloud sync finishing,
+ * or returning from another screen was enough to produce it.
+ *
+ * So the verdict buttons are wired by DELEGATION, once, on the document. A
+ * button rebuilt by any repaint works because the listener is not on the button.
+ */
+function wireDrillDelegation() {
+  if (wireDrillDelegation.done) return;
+  wireDrillDelegation.done = true;
+  document.addEventListener('click', (e) => {
+    const hit = e.target && e.target.closest ? e.target.closest('#drill-next, #drill-stop') : null;
+    if (!hit || route.name !== 'drill' || !fmState.drill) return;
+    // a repaint may have rebuilt the button, so trust the state, not the node
+    if (hit.id === 'drill-next') {
+      if (!fmState.drill.answered) return;
+      e.preventDefault();
+      nextDrillQuestion();
+      paintDrill();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      e.preventDefault();
+      fmState.drill = null;
+      route.name = 'formulas';
+      render();
+    }
+  }, true);
+}
+
 function gradeDrill() {
   const d = fmState.drill;
   if (!d || d.answered) return;
@@ -2272,14 +2306,22 @@ function gradeDrill() {
     pill.classList.toggle('bad', !ok);
   }
 
-  const nb = fb.querySelector('#drill-next');
-  if (nb) nb.onclick = () => {
-    nextDrillQuestion();
-    paintDrill();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  const sb = fb.querySelector('#drill-stop');
-  if (sb) sb.onclick = () => { fmState.drill = null; route.name = 'formulas'; render(); };
+  // the buttons are wired by delegation (see wireDrillDelegation), so a later
+  // repaint can never leave them without a handler
+  focusDrillNext();
+}
+
+/**
+ * After an answer the answer box is disabled, so the caret goes to Next. That
+ * makes the phone keyboard's Go key (and Enter on a keyboard) advance the drill
+ * without hunting for the button, and it is the same call after a repaint.
+ */
+function focusDrillNext() {
+  if (route.name !== 'drill') return;
+  const d = fmState.drill;
+  const nb = document.getElementById('drill-next');
+  if (!d || !d.answered || !nb) return;
+  try { nb.focus({ preventScroll: true }); } catch { /* ignore */ }
 }
 
 function wireFormulas() {
@@ -2438,8 +2480,11 @@ function wireDrill() {
 
   /* after answering: Enter goes to the next question */
   const nextBtn = document.getElementById('drill-next');
-  if (nextBtn && inp) {
-    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); nextBtn.click(); } };
+  if (nextBtn) {
+    // a repaint rebuilds this button; put the caret on it so Enter activates it
+    // natively and the keyboard-only path never depends on a handler
+    focusDrillNext()
+    if (inp) inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); nextBtn.click(); } };
   }
 }
 
@@ -3320,6 +3365,7 @@ function wireChrome() {
 initUi();
 mountWatermark();
 wireScreenshotGuard();
+wireDrillDelegation();
 render();
 wireChrome();
 bootCloud();

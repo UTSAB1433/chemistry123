@@ -254,8 +254,16 @@ export function wireScreenshotGuard() {
      feel like the question randomly faded out. Only the page going HIDDEN is
      treated as "someone may be capturing". */
   window.addEventListener('blur', () => { if (document.hidden) hold(); });
-  // the mobile app switcher fires pagehide first on some Androids
-  window.addEventListener('pagehide', () => hold());
+  /* The mobile app switcher fires pagehide first on some Androids, so it holds
+     the blur. But `hold` used to be honoured for a full MAX_HOLD (12 s) even
+     when the page came straight back, and a restored page does not always fire
+     pageshow — so the student returned to a blurred, unanswerable question.
+     A pagehide is only ever a hint: it is held briefly and always released. */
+  window.addEventListener('pagehide', () => {
+    hold();
+    clearTimeout(window.__phRelease);
+    window.__phRelease = setTimeout(() => { if (!document.hidden) release(600); }, 900);
+  });
   // last line of defence: a fresh interaction always clears the shield
   window.addEventListener('focus', () => release(400));
   // coming back from the background: never reveal a question in the same frame

@@ -311,7 +311,46 @@ function paintXpPop(host, award) {
 
 }
 
+/**
+ * The Next button inside a question card used to be wired only where the card
+ * was CREATED (`nb.onclick = …` in finish()). Any repaint of the screen — a
+ * theme toggle, a cloud sync finishing, returning from another view — rebuilt
+ * the card and printed the verdict again without re-attaching the handler, so
+ * the student was left with a Next button that did nothing. The same bug hit
+ * the formula drill. It is wired by DELEGATION here, once, so a button rebuilt
+ * by any repaint still works.
+ *
+ * `onDone` is kept on the host element, because the handler that survives the
+ * repaint is not the closure that rendered this particular card.
+ */
+const REGISTERED = new Set();
+function wireNextDelegation() {
+  if (wireNextDelegation.done) return;
+  wireNextDelegation.done = true;
+  document.addEventListener('click', (e) => {
+    const hit = e.target && e.target.closest ? e.target.closest('button#next') : null;
+    if (!hit) return;
+    // the host is whatever registerQuestion() last rendered into
+    const registered = [...REGISTERED].filter((h) => h.isConnected).pop();
+    const hostEl = hit.closest('[data-on-done]') || registered;
+    const cb = hostEl && hostEl.__onDone;
+    if (typeof cb !== 'function') return;
+    e.preventDefault();
+    // one advance per card, whichever path fired first
+    if (hit.dataset.done === '1') return;
+    hit.dataset.done = '1';
+    cb(hit.dataset.ok === '1', hit.dataset.partial === '1');
+  }, true);
+}
+
 export function renderQuestion(host, q, { onDone, index, total, autoFocus = true, onExit } = {}) {
+  // the repaint-proof path: the callback travels with the host element
+  if (host) {
+    host.__onDone = typeof onDone === 'function' ? onDone : null;
+    REGISTERED.add(host);
+    if (host.__onDone) host.setAttribute('data-on-done', '1');
+  }
+  wireNextDelegation();
   const u = unitOf(q.unit);
   const r = recOf(q) || {};
   host.innerHTML = `
@@ -466,8 +505,15 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
         <button class="btn big primary" id="next">${ok ? 'Next \u2192' : 'Got it \u2192 next'}</button>
         ${ok ? '' : '<span class="dim-lock">This item comes back until you get it twice in a row.</span>'}
       </div>`;
+    // The button carries the RESULT on itself, so the delegated handler knows
+    // whether the answer was right even if the card was rebuilt by a repaint and
+    // this closure is no longer the one on screen.
     const nb = fb.querySelector('#next');
-    if (nb) nb.onclick = () => onDone && onDone(ok, partial);
+    if (nb) {
+      nb.dataset.ok = ok ? '1' : '0';
+      nb.dataset.partial = partial ? '1' : '0';
+      nb.dataset.done = '0';
+    }
     return ok;
   }
 
