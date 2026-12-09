@@ -2085,14 +2085,59 @@ function nextDrillQuestion() {
   d.extraWhy = thin && f && f.why ? String(f.why) : '';
 }
 
+/**
+ * The sequence built so far, for a ranking question.
+ *
+ * Tapping used to be one-way: a tapped item was disabled for good and the only
+ * way back was to delete the whole answer and retype it. A ranking is built by
+ * trial and error, so the pieces have to be takeable back — each one shows its
+ * position and can be removed, the last one with a single tap.
+ */
+function rankTrailHtml(parts) {
+  if (!parts.length) return '';
+  const top = parts[parts.length - 1];
+  return `<div class="ranktrail" id="drill-rank">
+    <span class="nb-label">Your order so far \u2014 tap one to take it back</span>
+    <div class="rankpicks">${parts.map((p, i) => `
+      <button type="button" class="rankpick" data-unpick="${esc(p)}" title="Remove \u201c${esc(p)}\u201d from the order">
+        <span class="rankn">${i + 1}</span>${esc(p)}<span class="rankx">\u00d7</span>
+      </button>`).join('<span class="ranksepc">\u203a</span>')}
+    </div>
+    <div class="tiny" style="margin-top:6px">
+      <button type="button" class="btn ghost" id="drill-unlast" style="padding:5px 10px;font-size:12px">\u21b6 Take back \u201c${esc(top)}\u201d</button>
+      <button type="button" class="btn ghost" id="drill-rankclear" style="padding:5px 10px;font-size:12px;margin-left:6px">Clear the order</button>
+    </div>
+  </div>`;
+}
+
 /** a closed-set question gets real options; an open one gets nothing fake */
 function drillOptionsHtml(cur) {
   const opts = optionsFor(cur);
   if (!opts.length) return '';
-  return `<div class="optrow" id="drill-opts">
-    <span class="nb-label">${cur.a && /\s>\s/.test(String(cur.a)) ? 'Tap the items in order \u2014 start with the first' : 'Choose one'}</span>
-    <div class="optlist">${opts.map((o) => `<button type="button" class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  const isRank = Boolean(cur.a && /\s>\s/.test(String(cur.a)));
+  if (!isRank) {
+    return `<div class="optrow" id="drill-opts">
+      <span class="nb-label">Choose one</span>
+      <div class="optlist">${opts.map((o) => `<button type="button" class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    </div>`;
+  }
+  /* A rank stays usable after the sequence is complete: the next tap starts a
+     new order rather than being swallowed silently. */
+  const parts = String(fmState.drill?.typed || '').split('>').map((x) => x.trim()).filter(Boolean);
+  const used = new Set(parts);
+  /* once the answer is graded the row is the ANSWER, not a set of buttons */
+  const locked = fmState.drill && fmState.drill.answered;
+  return `<div class="optrow${locked ? ' locked' : ''}" id="drill-opts" data-full="${opts.length}">
+    <span class="nb-label" id="drill-ranklabel">${rankLabel(parts.length, opts.length)}</span>
+    <div class="optlist">${opts.map((o) => `<button type="button" class="opt${used.has(o) ? ' used' : ''}" data-opt="${esc(o)}"${used.has(o) ? ' data-picked="1"' : ''}><span class="optn"${used.has(o) ? '' : ' hidden'}>\u2713</span>${esc(o)}</button>`).join('')}</div>
+    <div id="drill-rankwrap">${rankTrailHtml(parts)}</div>
   </div>`;
+}
+
+function rankLabel(taken, total) {
+  if (!taken) return 'Tap the items in order \u2014 start with the first';
+  if (taken >= total) return 'That is the full order \u2014 tap any item to start again, or press Check';
+  return `Tap the next one \u2014 ${total - taken} left`;
 }
 
 function viewDrill() {
@@ -2438,26 +2483,70 @@ function wireDrill() {
   });
   /* options: a plain answer, a yes/no, or a ranking built by tapping in order */
   const isRank = (fmState.drill?.current?.a && /\s>\s/.test(String(fmState.drill.current.a))) || false;
+  const rankParts = () => String(inp?.value || '').split('>').map((x) => x.trim()).filter(Boolean);
+  /**
+   * Every tap on a ranking edits the sequence. The row is updated IN PLACE —
+   * never rebuilt from HTML — because rebuilt buttons come back without their
+   * handlers, which is how the options became one-tap-only in the first place.
+   * The pieces already placed keep their own buttons, so they can be taken back.
+   */
+  const setRank = (parts, o = {}) => {
+    if (!inp) return;
+    inp.value = parts.join(' > ');
+    d.typed = inp.value;
+    const used = new Set(parts);
+    const total = Number(document.getElementById('drill-opts')?.dataset.full || 0);
+    document.querySelectorAll('#drill-opts [data-opt]').forEach((b) => {
+      const on = used.has(b.getAttribute('data-opt'));
+      b.classList.toggle('used', on);
+      if (on) b.setAttribute('data-picked', '1'); else b.removeAttribute('data-picked');
+      const tick = b.querySelector('.optn');
+      if (tick) tick.hidden = !on;
+    });
+    const label = document.getElementById('drill-ranklabel');
+    if (label) label.textContent = rankLabel(parts.length, total);
+    const wrap = document.getElementById('drill-rankwrap');
+    if (wrap) {
+      wrap.innerHTML = rankTrailHtml(parts);
+      wireTrail();           // the fresh trail buttons need their handlers
+    }
+    if (o.focus !== false) inp.focus({ preventScroll: true });
+    showRead();
+  };
+  /** the take-back controls, wired wherever the trail is (re)drawn */
+  const wireTrail = () => {
+    document.querySelectorAll('[data-unpick]').forEach((b) => {
+      b.onclick = () => setRank(rankParts().filter((x) => x !== b.dataset.unpick));
+    });
+    const ul = document.getElementById('drill-unlast');
+    if (ul) ul.onclick = () => setRank(rankParts().slice(0, -1));
+    const rc = document.getElementById('drill-rankclear');
+    if (rc) rc.onclick = () => setRank([]);
+  };
   document.querySelectorAll('#drill-opts [data-opt]').forEach((b) => {
     b.onclick = () => {
       if (!inp) return;
       const txt = b.getAttribute('data-opt');
       if (isRank) {
-        const parts = inp.value.split('>').map((x) => x.trim()).filter(Boolean);
-        if (parts.includes(txt)) return;
-        parts.push(txt);
-        inp.value = parts.join(' > ');
-        b.classList.add('used');
-        b.disabled = true;
-      } else {
-        inp.value = txt;
-        document.querySelectorAll('#drill-opts [data-opt]').forEach((o) => o.classList.toggle('sel', o === b));
+        const opts = optionsFor(fmState.drill.current);
+        const parts = rankParts();
+        /* A tap on an item already in the order takes it back out — pressing
+           the same button twice must never be a dead end. */
+        if (parts.includes(txt)) { setRank(parts.filter((x) => x !== txt)); return; }
+        /* The order is full: this tap means “start again with this item”, which
+           is what a student means when they tap after a mistake. */
+        if (parts.length >= opts.length) { setRank([txt]); return; }
+        setRank([...parts, txt]);
+        return;
       }
+      inp.value = txt;
+      document.querySelectorAll('#drill-opts [data-opt]').forEach((o) => o.classList.toggle('sel', o === b));
       d.typed = inp.value;
       inp.focus({ preventScroll: true });
       showRead();
     };
   });
+  wireTrail();
 
   const hint = document.getElementById('drill-hint');
   if (hint) {
