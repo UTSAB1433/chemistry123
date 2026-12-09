@@ -32,10 +32,24 @@ const close = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= Math.max(tol, Ma
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const sup = (n) => String(n).split('').map((c) => (c === '-' ? '\u207b' : SUP[c] || c)).join('');
 /** 486000 -> 4.86 × 10⁵ ; 0.00046 -> 4.6 × 10⁻⁴ */
+/**
+ * Print a number the way the board paper prints it.
+ *
+ * This used to switch to scientific notation below 10⁻², so a rate of
+ * 0.0015 mol L⁻¹ s⁻¹ was shown as “1.5 × 10⁻³” on one line and as
+ * “0.0015” — the same value, stated differently — on the line underneath. A
+ * student reading two different-looking numbers reasonably concludes the
+ * marking is broken, so the two spellings now agree: scientific notation only
+ * for genuinely extreme magnitudes, where it is the readable form.
+ */
 export function sci(v, dp = 2) {
   if (!isFinite(v) || v === 0) return '0';
   const exp = Math.floor(Math.log10(Math.abs(v)));
-  if (exp >= -2 && exp <= 3) return String(Number(v.toFixed(dp + Math.max(0, -exp))));
+  // 0.001 … 9999 reads better in plain figures than as a power of ten
+  if (exp >= -3 && exp <= 3) {
+    const plain = Number(v.toFixed(Math.min(12, dp + Math.max(0, -exp))));
+    return String(plain);
+  }
   const mant = v / Math.pow(10, exp);
   return `${Number(mant.toFixed(dp))} × 10${sup(exp)}`;
 }
@@ -233,10 +247,21 @@ const DRILLS = {
     const a = pick([1, 2]), b = pick([1, 2, 3]);
     const delta = nice(0.01, 0.10, 0.01);
     const rate = delta / (a * 10);
+    // A rate of reaction is a positive quantity — it is the FALL in
+    // concentration divided by the time. The question says "[A] falls by",
+    // so no minus sign can appear anywhere in the answer, and the working says
+    // why, because entering −rate is the commonest way to lose this mark.
     return {
       q: `For ${a}A → ${b}B, [A] falls by ${delta} mol L⁻¹ in 10 s. Find the unique rate of reaction (mol L⁻¹ s⁻¹).`,
-      a: rate, tol: 0.0005, unit: 'mol L⁻¹ s⁻¹',
-      steps: ['rate = −(1/a)·Δ[A]/Δt', `= (1/${a}) × ${delta}/10`, `= ${rate.toFixed(5)} mol L⁻¹ s⁻¹`],
+      a: rate, tol: Math.max(1e-9, rate * 0.02), unit: 'mol L⁻¹ s⁻¹',
+      steps: [
+        'rate = +(1/a) · Δ[A]/Δt — positive, because a rate is how fast the concentration FALLS',
+        `= (1/${a}) × ${delta} / 10`,
+        `= ${sci(rate, 3)} mol L⁻¹ s⁻¹`,
+        'No minus sign: the minus inside the definition has already been used up by the words “[A] falls by”.',
+      ],
+      insight: 'A negative number would mean the reaction is running backwards. A rate of reaction is always positive.',
+      trap: 'Writing −rate because the balanced equation starts with a minus: Δ[A] is already negative here, so −(1/a)·Δ[A]/Δt is positive.',
     };
   },
   'p-order': () => {

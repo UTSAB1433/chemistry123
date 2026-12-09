@@ -68,6 +68,12 @@ export function normaliseNumeric(raw) {
   s = s.replace(/(\d(?:\.\d+)?)\s*[eE](?![a-zA-Z])\s*([-+]?\d+)/g, '$1*10^($2)');
   // any "x 10^n" / "*10^n" / "×10^n" form -> *10^(n)
   s = s.replace(/[xX*\u00d7]\s*10\s*\^\s*\(?\s*([-+]?\d+)\s*\)?/g, '*10^($1)');
+  // "1.5 x 10-3" — the caret is optional in real typing, and so is the
+  // exponent's minus sign. Without this the × was left in place, the
+  // unit-stripper cut the string at the letter x, and the answer silently
+  // became 1.5 instead of 0.0015.
+  s = s.replace(/[xX\u00d7\u00b7\u22c5]\s*10\s*(\^\s*\(?\s*([-+]?\d+)|([-+]\d+)|\s+(\d+))\s*\)?/g,
+    (m, _all, a, b, c) => `*10^(${a || b || c})`);
   // "10-5" typed without the caret still means 10^-5 when it follows × or /,
   // but a plain "4-5" must stay a subtraction
   s = s.replace(/(10)\s*-\s*(\d+)(?![0-9])/g, (m, base, exp, off, all) => {
@@ -95,6 +101,10 @@ export function normaliseNumeric(raw) {
     if (!/[0-9.+\-*/^()#Q%]/.test(c)) { cut = i; break; }
   }
   s = s.slice(0, cut).replace(/#Q#/g, 'sqrt');
+  /* A power of ten that survived the rewrite is a number we could not read.
+     Returning “1.5” for “1.5 x 103” would mark a student on the wrong value
+     without telling them; refusing the input says so plainly. */
+  if (/[xX\u00d7]\s*10/.test(String(raw ?? '')) && !/10\^/.test(s)) return '';
   s = s.replace(/\*{2,}/g, '*').replace(/\^\s*\(/g, '^(');
   s = s.replace(/%/g, '/100');
   s = s.replace(/^\*/, '');
@@ -259,7 +269,16 @@ export function checkNumeric(q, raw) {
   if (!Number.isFinite(target)) {
     return { ok: false, partial: false, note: 'This question has no numeric answer stored — it cannot be marked.' };
   }
-  const tol = Math.abs(target) * (q.tol ?? 0.05);
+  // A question's `tol` is an ABSOLUTE window. Treating it as a fraction of the
+  // answer broke every small answer: with a target of 0.0005, a 0.001 “tolerance”
+  // became 5e-7, and the correct 5 × 10⁻⁴ was marked wrong. A tolerance wider
+  // than the answer itself is clamped, so it can never accept a wrong sign or a
+  // different power of ten.
+  // Clamped to a tenth of the answer: a window intended for a large number must
+  // not swallow a 20 % error on a small one, and a window must never be so wide
+  // that it forgives a different power of ten.
+  const rawTol = Number.isFinite(Number(q.tol)) ? Math.abs(Number(q.tol)) : Math.abs(target) * 0.02;
+  const tol = Math.max(1e-12, Math.min(rawTol, Math.abs(target) * 0.05));
   const diff = Math.abs(val - target);
   const ok = diff <= Math.max(tol, 1e-12);
   // A wrong power of ten is not an arithmetic slip, so say exactly what is off
@@ -271,17 +290,25 @@ export function checkNumeric(q, raw) {
     if (Math.abs(log - Math.round(log)) < 0.03 && Math.round(log) !== 0) power = Math.round(log);
   }
   const close = diff <= Math.max(tol * 3, Math.abs(target) * 0.15);
+  // The digits are right and only the SIGN is wrong. Saying "outside the
+  // accepted range" here is the most useless thing the marker can say: the
+  // student compares the two numbers, sees the same 0.0015, and concludes the
+  // app is broken. Name the sign, and say why it is positive.
+  const sign = !ok && target !== 0 && Math.abs(val + target) <= Math.max(tol, Math.abs(target) * 1e-6);
   return {
     ok,
     partial: !ok && close,
     power,
+    sign,
     note: ok
       ? 'Inside the accepted range.'
-      : power !== null
-        ? `Your digits are right but the power of ten is ${power > 1 ? `${power} orders too big` : power === 1 ? 'one order too big' : power === -1 ? 'one order too small' : `${-power} orders too small`}. Check the exponent.`
-        : close
-          ? 'Right method, arithmetic slip — recompute carefully.'
-          : 'Outside the accepted range.',
+      : sign
+        ? 'The digits are exactly right — the sign is wrong. A rate of reaction is defined as a POSITIVE quantity: it is the fall in concentration divided by the time, so it can never be negative.'
+        : power !== null
+          ? `Your digits are right but the power of ten is ${power > 1 ? `${power} orders too big` : power === 1 ? 'one order too big' : power === -1 ? 'one order too small' : `${-power} orders too small`}. Check the exponent.`
+          : close
+            ? 'Right method, arithmetic slip — recompute carefully.'
+            : 'Outside the accepted range.',
   };
 }
 
