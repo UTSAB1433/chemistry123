@@ -10,6 +10,8 @@
  *     teaches instead of saying "nothing matches"
  */
 
+import { parseNumber } from './grade.js';
+
 const STOP = new Set(`the a an of and or is are was were be been being to in on at for with by from
 that this these those it its as if then than so such into onto their there here also any all both each
 more most much many some not no nor but do does did done have has had will would can could should may
@@ -213,9 +215,38 @@ const hasEq = (s) => /[=≡≈]|->|→/.test(String(s));
  * Grade a written science answer against its model answer.
  * Returns { ok, partial, score, note, missing[] } — never just "nothing matches".
  */
+/** does the model answer read like prose, or is it a bare number? */
+const NUMERIC_MODEL = /^[-−+]?\d{1,3}(?:\.\d+)?(?:\s*(?:[×x]\s*10\^?[-−]?\d+|[eE][-−]?\d+))?\s*(?:[a-zA-Zµ°%Ω/][\w\s\^\-−·°%()]*)?$/;
+
 export function gradeScience(q, raw) {
   const answer = String(raw ?? '').trim();
   const model = String(q.a ?? q.e ?? '').trim();
+  /* A NUMERIC item must be marked as a number. Text marking a bare number
+     compares vocabulary, so a correct value written differently — 1.5 × 10⁻³
+     against a model of 0.0015 — scores as if it were wrong. */
+  if (q.type === 'numeric' || (!q.type && NUMERIC_MODEL.test(model))) {
+    const target = typeof q.a === 'number' ? q.a : (Number.isFinite(q.aNum) ? q.aNum : Number(q.a));
+    if (Number.isFinite(target)) {
+      const got = parseNumber(answer);
+      if (got !== null) {
+        const rawTol = Number.isFinite(Number(q.tol)) ? Math.abs(Number(q.tol)) : Math.abs(target) * 0.02;
+        const tol = Math.min(rawTol, Math.abs(target) * 0.5);
+        const same = Math.abs(got - target) <= Math.max(tol, 1e-12);
+        const signOnly = !same && Math.abs(got + target) <= Math.max(tol, Math.abs(target) * 1e-6);
+        return {
+          ok: same, partial: false,
+          score: same ? 100 : 0,
+          note: same
+            ? 'Correct — the value is inside the accepted range.'
+            : signOnly
+              ? 'The digits are right and the sign is wrong. Check the direction of the process before you write the number.'
+              : 'The value is not the one the question asks for. Check the working, not the wording.',
+          missing: [], modelNums: [String(target)], answerNums: [String(got)],
+        };
+      }
+      // not a number: fall through to text marking rather than failing silently
+    }
+  }
   if (!answer) return { ok: false, partial: false, score: 0, note: 'Nothing written.', missing: [] };
   if (!model) return { ok: false, partial: false, score: 0, note: 'This item has no model answer stored — tell me and I will fix it.', missing: [] };
 

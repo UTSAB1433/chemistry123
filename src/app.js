@@ -2200,7 +2200,14 @@ function verdictHtml(d) {
       ${ok || typeof cur.a === 'number' ? '' : `<div class="tiny" style="margin:-4px 0 8px">${esc(cur._why || '')}</div>`}
       <div class="vb">
         <div class="ma-head">${esc(typeof cur.a === 'number' ? `${sci(cur.a, 3)}${cur.unit ? ' ' + cur.unit : ''}` : String(cur.a))}</div>
-        ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">Also written ${esc(String(Number(cur.a.toPrecision(4))))}${cur.unit ? ' ' + esc(cur.unit) : ''}. Your answer is accepted within 2 % either way.</div>` : ''}
+        ${typeof cur.a === 'number' ? `<div class="tiny" style="margin-top:6px">${(() => {
+          // only offer the second spelling when it is a DIFFERENT spelling —
+          // printing “1.5 × 10⁻³” and then “also written 0.0015” reads like two
+          // different answers and makes a correct value look contested
+          const shown = sci(cur.a, 3);
+          const plain = String(Number(cur.a.toPrecision(4)));
+          return shown === plain ? '' : `Also written ${esc(plain)}${cur.unit ? ' ' + esc(cur.unit) : ''}. `;
+        })()}Your answer is accepted within 2 % either way.</div>` : ''}
         <ol class="fsteps">${(cur.steps || []).map((st) => `<li>${esc(st)}</li>`).join('')}</ol>
         ${d.extraWhy ? `<div class="tiny" style="margin-top:8px">${esc(d.extraWhy)}</div>` : ''}
         ${cardExtra(cur, d)}

@@ -235,18 +235,21 @@ const RECIP = {
     num('direct', () => {
       const a = pick([1, 2]), b = pick([1, 2, 3]), delta = nice(0.01, 0.10, 0.01);
       const rate = delta / (a * 10);
-      return { q: `For ${a}A → ${b}B, [A] falls by ${delta} mol L⁻¹ in 10 s. Find the unique rate of reaction (mol L⁻¹ s⁻¹).`, a: rate, unit: 'mol L⁻¹ s⁻¹', tol: 0.001, steps: ['rate = −(1/a)Δ[A]/Δt', `= (1/${a}) × ${delta}/10 = ${rate.toFixed(5)}`] };
+      // a rate is positive: “[A] falls by” already carries the minus sign
+      return { q: `For ${a}A → ${b}B, [A] falls by ${delta} mol L⁻¹ in 10 s. Find the unique rate of reaction (mol L⁻¹ s⁻¹).`, a: rate, unit: 'mol L⁻¹ s⁻¹', tol: rate * 0.02, insight: 'A rate of reaction is always positive — the minus in the definition is used up by the words “[A] falls by”.', steps: ['rate = +(1/a)·Δ[A]/Δt (positive: the fall in concentration over the time)', `= (1/${a}) × ${delta}/10`, `= ${rate.toFixed(5)} mol L⁻¹ s⁻¹`] };
     }),
     /* disappearance rate of a product given rate */
     () => {
-      const rate = nice(0.001, 0.01, 0.001), coeff = pick([2, 3, 4]);
-      return { fmt: 'inverse', q: `The unique rate of the reaction is ${rate} mol L⁻¹ s⁻¹. For the reaction 2A → ${coeff}C, at what rate is C formed (mol L⁻¹ s⁻¹)?`, a: rate * coeff, unit: 'mol L⁻¹ s⁻¹', tol: 0.001, steps: ['d[C]/dt = coefficient × rate', `${coeff} × ${rate} = ${(rate * coeff).toFixed(4)}`] };
+      // nice() rounding could produce a rate of ZERO, and a reaction with a rate
+      // of exactly nothing is not a question — draw from exact steps instead
+      const rate = pick([0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.008]), coeff = pick([2, 3, 4]);
+      return { fmt: 'inverse', q: `The unique rate of the reaction is ${rate} mol L⁻¹ s⁻¹. For the reaction 2A → ${coeff}C, at what rate is C formed (mol L⁻¹ s⁻¹)?`, a: rate * coeff, unit: 'mol L⁻¹ s⁻¹', tol: rate * coeff * 0.02, steps: ['d[C]/dt = coefficient × rate (formation is positive)', `${coeff} × ${rate}`, `= ${(rate * coeff).toFixed(4)} mol L⁻¹ s⁻¹`] };
     },
     /* multi-step: average rate from two concentrations */
     () => {
       const c1 = nice(0.5, 1.5, 0.1), c2 = nice(0.1, 0.4, 0.05), t = pick([20, 40, 50]);
       const rate = (c1 - c2) / t;
-      return { fmt: 'multi-step', q: `[A] is ${c1} M at t = 0 and ${c2} M at t = ${t} s (no coefficients in the equation). Calculate the average rate of disappearance of A.`, a: rate, unit: 'mol L⁻¹ s⁻¹', tol: 0.0005, steps: [`Δ[A] = ${c2} − ${c1} = ${(c2 - c1).toFixed(2)} M`, `rate = −Δ[A]/Δt = ${(c1 - c2).toFixed(2)}/${t}`, `= ${rate.toFixed(5)} mol L⁻¹ s⁻¹`] };
+      return { fmt: 'multi-step', q: `[A] is ${c1} M at t = 0 and ${c2} M at t = ${t} s (no coefficients in the equation). Calculate the average rate of disappearance of A.`, a: rate, unit: 'mol L⁻¹ s⁻¹', tol: rate * 0.02, insight: 'A rate of disappearance is reported as a positive number: the concentration fell, and the rate is the size of that fall per second.', steps: [`Δ[A] = ${c2} − ${c1} = ${(c2 - c1).toFixed(2)} M`, `rate = −Δ[A]/Δt = ${(c1 - c2).toFixed(2)}/${t}`, `= ${rate.toFixed(5)} mol L⁻¹ s⁻¹`] };
     },
     txt('reasoning', 'In the reaction N₂ + 3H₂ → 2NH₃, the rate of disappearance of H₂ is how many times the unique rate? Answer with a number.', '3', ['H₂ has a stoichiometric coefficient of 3.', 'rate of disappearance of H₂ = 3 × the unique rate.'], /^3$|three/i),
   ],
