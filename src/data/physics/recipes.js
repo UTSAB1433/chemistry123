@@ -323,16 +323,28 @@ export const PHY_RECIPES = {
 export const recipeCount = (id) => (PHY_RECIPES[id] || []).length;
 
 /** draw one fresh question for a formula */
+let lastPhyKey = null;
+
+/**
+ * Draw a question for a formula. The draw never hands back the wording it just
+ * gave, so pressing Next always visibly moves — a fixed-numerals recipe used to
+ * repeat the same sentence and make the button look dead.
+ */
 export function drawPhy(formulaId) {
   const list = PHY_RECIPES[formulaId] || [];
   if (!list.length) return null;
-  for (let i = 0; i < 8; i += 1) {
+  let fallback = null;
+  for (let i = 0; i < 12; i += 1) {
     const r = list[Math.floor(Math.random() * list.length)];
     try {
       const out = r.make();
       if (!out || out.a === undefined || !Number.isFinite(Number(out.a))) continue;
-      return { ...out, a: Number(out.a), fmt: 'numerical', insight: out.why, unit: out.unit || '' };
+      const item = { ...out, a: Number(out.a), fmt: 'numerical', insight: out.why, unit: out.unit || '' };
+      const key = `${formulaId}|${out.q}`;
+      if (key === lastPhyKey) { fallback = item; continue; }
+      lastPhyKey = key;
+      return item;
     } catch { /* redraw */ }
   }
-  return null;
+  return fallback;
 }

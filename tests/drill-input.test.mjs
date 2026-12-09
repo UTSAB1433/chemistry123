@@ -126,4 +126,70 @@ for (const id of formulas) {
 }
 ok('15 straight questions on 4 formulas: never stuck, never a repeated sentence');
 
+/* ---------------------------------------------------------------------------
+ * The Next button must survive every repaint.
+ *
+ * It used to be wired only inside gradeDrill(), where the verdict was inserted.
+ * Any other repaint — a theme toggle, a cloud sync finishing, coming back from
+ * another screen, a pagehide/focus cycle — rebuilt the drill from state and
+ * printed the verdict again WITHOUT re-attaching the handler. The student saw a
+ * Next button that did nothing, which is the "I cannot move to the next
+ * question" report. It is wired by delegation now, and this walks every one of
+ * those repaints.
+ * ------------------------------------------------------------------------- */
+console.log('\n--- Next survives a repaint ---');
+{
+  const fs = await import('../src/data/formulas.js');
+  const id = fs.FORMULAS[0].id;
+  click(doc.querySelector('[data-nav="formulas"]'));
+  const b = [...doc.querySelectorAll('[data-fpractice]')].find((x) => x.dataset.fpractice === id);
+  assert.ok(b, `${id} has a practice button`);
+  click(b);
+
+  const answer = () => {
+    const d = window.__fmDrill;
+    const inp2 = doc.querySelector('#drill-in');
+    inp2.value = String(d.current.a);
+    inp2.dispatchEvent(new window.Event('input', { bubbles: true }));
+    click(doc.querySelector('#drill-check'));
+  };
+  const movesOn = (label) => {
+    const before = window.__fmDrill.current.q;
+    const nb = doc.querySelector('#drill-fb #drill-next');
+    assert.ok(nb, `${label}: there is a Next button`);
+    click(nb);
+    assert.ok(window.__fmDrill && window.__fmDrill.current, `${label}: the drill is still open`);
+    assert.notEqual(window.__fmDrill.current.q, before, `${label}: Next actually moves to a different question`);
+  };
+
+  answer();
+  movesOn('straight after answering');
+
+  answer();
+  click(doc.querySelector('#theme-toggle'));
+  assert.ok(doc.querySelector('#drill-fb #drill-next'), 'the verdict survives a theme repaint');
+  movesOn('after a theme toggle');
+
+  answer();
+  window.dispatchEvent(new window.Event('chem100:activity'));
+  movesOn('after a sync event');
+
+  answer();
+  window.dispatchEvent(new window.Event('pagehide'));
+  window.dispatchEvent(new window.Event('focus'));
+  movesOn('after pagehide + focus (the app switcher)');
+
+  // and the keyboard path: Enter goes on. On a phone the box is disabled once
+  // answered, so the caret is put on the Next button itself; Enter there is the
+  // browser's own activation, and Enter in the box does the same thing.
+  answer();
+  const nextBtn = doc.querySelector('#drill-fb #drill-next');
+  assert.equal(doc.activeElement, nextBtn, 'after answering, the caret sits on Next so Enter works');
+  const before = window.__fmDrill.current.q;
+  nextBtn.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  click(nextBtn);
+  assert.notEqual(window.__fmDrill.current.q, before, 'Enter / activation moves on as well');
+  ok('Next works after answering, a theme toggle, a sync, and an app-switcher round trip');
+}
+
 console.log('DRILL INPUT OK — wrong answer → next question → typing works, and a background sync cannot eat the answer');

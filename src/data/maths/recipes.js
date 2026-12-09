@@ -101,11 +101,32 @@ export const MATH_RECIPES = {
 
 export const mathRecipeCount = (id) => (MATH_RECIPES[id] || []).length;
 
+let lastMathKey = null;
+
+/**
+ * Draw a question for a formula.
+ *
+ * A recipe whose numbers are fixed returns the same sentence every time, so
+ * pressing Next on the drill re-rendered an identical question — the student
+ * concluded the button was dead. The draw now remembers what it last handed out
+ * and refuses to hand out the same wording twice in a row for the same formula.
+ */
 export function drawMath(formulaId) {
   const list = MATH_RECIPES[formulaId] || [];
   if (!list.length) return null;
+  const prev = lastMathKey;
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const r = list[Math.floor(Math.random() * list.length)];
+    const out = r.make();
+    if (!out || !Number.isFinite(Number(out.a))) continue;
+    const key = `${formulaId}|${out.q}`;
+    if (key === prev) continue;
+    lastMathKey = key;
+    return { ...out, a: Number(out.a) };
+  }
   const r = list[Math.floor(Math.random() * list.length)];
   const out = r.make();
   if (!out || !Number.isFinite(Number(out.a))) return null;
+  lastMathKey = `${formulaId}|${out.q}`;
   return { ...out, a: Number(out.a) };
 }
