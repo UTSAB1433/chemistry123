@@ -15,22 +15,20 @@ const RECIP = {
       const E = a - b;
       return { fmt: 'inverse', q: `A cell is built from the couples Cu²⁺/Cu (E° = ${b.toFixed(2)} V) and Ag⁺/Ag (E° = ${a.toFixed(2)} V). Write the cell EMF in volts, positive.`, a: E, unit: 'V', steps: ['The couple with the HIGHER E° is the cathode (reduction).', `E°cell = ${a} − (${b}) = ${E.toFixed(2)} V`] };
     },
-    /* multi-step: EMF -> deltaG */
+    /* multi-step, but both steps are THIS sheet: two cells, two subtractions,
+       then the difference between them */
     () => {
-      const cat = pick([0.80, 1.36, 0.34]), an = pick([-0.76, -0.44, -0.25]);
-      const E = cat - an, n = pick([2, 2, 3, 6]);
-      const dG = -n * 96500 * E;
-      /* Two relations, and the card must show BOTH: the sheet you are drilling
-         gives E°cell, and the thing asked for needs ΔG° = −nFE°. Showing only
-         the first made the card look like the wrong formula entirely. */
+      const c1 = pick([0.80, 0.34, 1.36]), a1 = pick([-0.76, -0.44]);
+      const c2 = pick([0.77, 1.51, -0.13]), a2 = pick([-0.25, -0.14, 0.34]);
+      const E1 = c1 - a1, E2 = c2 - a2;
+      const diff = Math.abs(E1 - E2);
+      const big = E1 >= E2 ? 'the first' : 'the second';
       return {
         fmt: 'multi-step',
-        q: `A cell has E°(cathode) = ${cat} V and E°(anode) = ${an} V, with n = ${n} electrons. Find ΔG° in kJ mol⁻¹ (F = 96500). Two steps.`,
-        a: dG / 1000, unit: 'kJ mol⁻¹',
-        alsoEq: 'ΔG° = −nFE°   (F = 96500 C, so ΔG° comes out in J — divide by 1000)',
-        steps: [`Step 1 — EMF: E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V`, `Step 2 — ΔG° = −nFE° = −${n} × 96500 × ${E.toFixed(2)}`, `ΔG° = ${(dG / 1000).toFixed(1)} kJ mol⁻¹`],
-        insight: 'A spontaneous cell has a POSITIVE E°cell and therefore a NEGATIVE ΔG°. The two signs are always opposite — that is a free check on your answer.',
-        trap: `Subtracting the anode potential the wrong way round: E°(anode) = ${an} V is already negative, so E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V, not ${(cat + an).toFixed(2)} V.`,
+        q: `Cell A: E°(cathode) = ${c1} V, E°(anode) = ${a1} V. Cell B: E°(cathode) = ${c2} V, E°(anode) = ${a2} V. By how many volts is the stronger cell stronger? Two steps: one E°cell for each, then the difference.`,
+        a: diff, unit: 'V', tol: Math.max(0.006, diff * 0.02),
+        steps: [`Step 1 — E°cell(A) = ${c1} − (${a1}) = ${E1.toFixed(2)} V, E°cell(B) = ${c2} − (${a2}) = ${E2.toFixed(2)} V`, `Step 2 — difference = |${E1.toFixed(2)} − ${E2.toFixed(2)}|`, `= ${diff.toFixed(2)} V, and ${big} cell drives the reaction harder`],
+        insight: 'The bigger E°cell is the stronger driving force: it is the one that would oxidise the other cell\u2019s reduced form.',
       };
     },
     /* feasibility reasoning */
@@ -80,6 +78,23 @@ const RECIP = {
   ],
 
   'p-dg': [
+    /* Two relations in one question — and both are THIS sheet's relations, so
+       they belong here rather than under “Standard EMF of a cell”. A question
+       filed under the wrong formula is answered under the wrong heading, and
+       no amount of extra hinting on the card can fix that. */
+    () => {
+      const cat = pick([0.80, 1.36, 0.34]), an = pick([-0.76, -0.44, -0.25]);
+      const E = cat - an, n = pick([2, 2, 3, 6]);
+      const dG = -n * 96500 * E;
+      return {
+        fmt: 'multi-step',
+        q: `A cell has E°(cathode) = ${cat} V and E°(anode) = ${an} V, with n = ${n} electrons. Find ΔG° in kJ mol⁻¹ (F = 96500). Two steps: find E°cell, then apply ΔG° = −nFE°.`,
+        a: dG / 1000, unit: 'kJ mol⁻¹',
+        steps: [`Step 1 — EMF: E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V`, `Step 2 — ΔG° = −nFE° = −${n} × 96500 × ${E.toFixed(2)}`, `ΔG° = ${(dG / 1000).toFixed(1)} kJ mol⁻¹`],
+        insight: 'A spontaneous cell has a POSITIVE E°cell and therefore a NEGATIVE ΔG°. The two signs are always opposite — that is a free check on your answer.',
+        trap: `E°(anode) = ${an} V is already negative, so E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V, not ${(cat + an).toFixed(2)} V.`,
+      };
+    },
     num('direct', () => {
       const n = pick([1, 2, 3]), E = pick([0.46, 0.80, 1.10, 1.36, 0.34]);
       const dG = -n * 96500 * E / 1000;
@@ -526,15 +541,33 @@ const RECIP = {
 ],
 
   'i-k2cr2o7': [
+    /* This sheet is “K₂Cr₂O₇ in acid”, so the question must be about dichromate.
+       It used to draw from a pool of four reagents, so three draws in four
+       opened the dichromate sheet with a PERMANGANATE question. Catching that
+       is the point of a shared pool
+       being the wrong tool when the chapter is the subject. */
     num('direct', () => {
-      const opts = [
-        { name: 'K₂Cr₂O₇', M: 294, n: 6, eq: 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O' },
-        { name: 'KMnO₄ (acidic)', M: 158, n: 5, eq: 'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O' },
-        { name: 'KMnO₄ (neutral)', M: 158, n: 3, eq: 'MnO₄⁻ + 2H₂O + 3e⁻ → MnO₂ + 4OH⁻' },
-        { name: 'K₂CrO₄ → Cr³⁺', M: 194, n: 3, eq: 'CrO₄²⁻ + 4H₂O + 3e⁻ → Cr³⁺ + 8OH⁻' },
-      ];
-      const c = pick(opts);
-      return { q: `Calculate the equivalent mass of ${c.name} (M = ${c.M}) for this change: ${c.eq}`, a: c.M / c.n, tol: 0.3, steps: [c.eq, `n = ${c.n}`, `equivalent mass = ${c.M}/${c.n} = ${(c.M / c.n).toFixed(1)}`] };
+      /* dichromate ONLY — this sheet is “K₂Cr₂O₇ in acid”, so a permanganate
+         question here would be filed under the wrong formula — but the numbers
+         must still re-roll, so the medium and the molar mass both vary while
+         the substance stays dichromate. */
+      const medium = pick(['acid', 'acid', 'acid', 'alkali']);
+      const inAcid = medium === 'acid';
+      const n = inAcid ? 6 : 3;
+      // the hydrate question is real board chemistry, and it lets the numbers
+      // re-roll without ever leaving dichromate
+      const hydrate = pick([0, 0, 2]);
+      const M = 294 + 18 * hydrate;
+      const label = hydrate ? `K₂Cr₂O₇·${hydrate}H₂O` : 'K₂Cr₂O₇';
+      const eqn = inAcid ? 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O' : 'Cr₂O₇²⁻ + 2OH⁻ → 2CrO₄²⁻ + H₂O + 3e⁻';
+      return {
+        q: `Calculate the equivalent mass of ${label} (M = ${M}) in ${medium}, for the change ${eqn}.`,
+        a: M / n, tol: 0.3,
+        steps: [eqn, `n = ${n} electrons per formula unit in ${medium}`, `equivalent mass = ${M}/${n} = ${(M / n).toFixed(1)}`],
+        insight: inAcid
+          ? 'In acid each Cr goes from +6 to +3, so the TWO chromium atoms take six electrons between them — six, not three.'
+          : 'In alkali dichromate is oxidised to chromate: one Cr(VI) → Cr(VII)-equivalent step per Cr, three electrons in all.',
+      };
     }),
     /* n from equivalent mass */
     () => {
