@@ -125,6 +125,7 @@ export const FORMULAS = [
     id: 'p-henry', cat: 'physical', group: 'Solutions', t: 'Henry\u2019s law',
     eq: 'p = K\u2095 \u00b7 x',
     why: 'Solubility of a gas in a liquid. p is the partial pressure of the gas above the solution, x is its mole fraction in the liquid, K\u2095 is Henry\u2019s constant in units of pressure.',
+    theory: 'Theory to remember: Henry\'s law only holds for a gas that does NOT react with the solvent and at low pressure, where the gas stays ideal. Dissolution of a gas is exothermic, so raising the temperature DECREASES solubility (warm soda goes flat). Higher Kₕ means lower solubility — the constant is an inverse measure, the commonest inverted answer in this chapter.',
     ex: {
       q: 'K\u2095 for O\u2082 in water is 4.34 \u00d7 10\u2074 atm at 25 \u00b0C. Air is 21% O\u2082, so p(O\u2082) = 0.21 atm. Find x(O\u2082).',
       steps: ['x = p / K\u2095', 'x = 0.21 / (4.34 \u00d7 10\u2074)', 'x = 4.8 \u00d7 10\u207b\u2076'],
@@ -137,6 +138,7 @@ export const FORMULAS = [
     id: 'p-raoult', cat: 'physical', group: 'Solutions', t: 'Raoult\u2019s law (volatile pair)',
     eq: 'p\u2081 = x\u2081p\u2081\u00b0   and   P\u209c\u2092\u209c = x\u2081p\u2081\u00b0 + x\u2082p\u2082\u00b0',
     why: 'Each component contributes its own share of the vapour pressure, in proportion to how much of it is present. p\u00b0 is the vapour pressure of that pure liquid.',
+    theory: 'Theory to remember: an ideal solution follows Raoult\'s law at every composition; a real pair deviates. Positive deviation (higher vapour pressure than Raoult predicts) = A–B attraction is WEAKER than A–A and B–B, so the liquids escape more easily — ethanol + acetone. Negative deviation = A–B attraction is STRONGER — chloroform + acetone, where hydrogen bonding holds the pair together, and the mixture can be less volatile than either component.',
     ex: {
       q: 'Mix 32 g methanol (M = 32) with 23 g ethanol (M = 46) at 300 K. p\u00b0(CH\u2083OH) = 90 mm, p\u00b0(C\u2082H\u2085OH) = 51 mm. Find total pressure.',
       steps: [
@@ -154,6 +156,7 @@ export const FORMULAS = [
     id: 'p-rlvp', cat: 'physical', group: 'Solutions', t: 'Relative lowering of vapour pressure',
     eq: '(p\u00b0 \u2212 p) / p\u00b0 = x\u2082 = n\u2082 / (n\u2081 + n\u2082)',
     why: 'For a NON-volatile solute this equals the mole fraction of solute — one of the four colligative properties, so it depends only on how many particles you add, not what they are.',
+    theory: 'Theory to remember: relative lowering of vapour pressure behaves like every other colligative property — it depends on the NUMBER of particles, not on their size, mass or chemistry, and it is measured at a stated temperature because p° of the pure solvent is temperature dependent. The solute must be non-volatile; if the solute itself evaporates it contributes to p and the relation fails.',
     ex: {
       q: 'Vapour pressure of pure benzene is 0.850 bar. Add 0.50 g of a non-volatile solute to 39.0 g benzene; p becomes 0.845 bar. Find the molar mass.',
       steps: [
@@ -170,6 +173,7 @@ export const FORMULAS = [
     id: 'p-dtb', cat: 'physical', group: 'Solutions', t: 'Elevation of boiling point',
     eq: '\u0394T\u1d47 = i \u00b7 K\u1d47 \u00b7 m        m = moles solute / kg solvent',
     why: 'K\u1d47 is the molal elevation constant of the SOLVENT (water: 0.52 K kg mol\u207b\u00b9). i is the van\u2019t Hoff factor.',
+    theory: 'Theory to remember: the constant Kᵇ belongs to the SOLVENT, so the same solute gives a different elevation in water, benzene or chloroform. An electrolyte gives i particles per formula unit, so it raises the boiling point more than the same molality of a non-electrolyte. A solution boils when its vapour pressure reaches atmospheric pressure, which is why the boiling point of water falls on a mountain — lower pressure, lower boiling point.',
     ex: {
       q: '18 g glucose (M = 180) in 1 kg water. K\u1d47 = 0.52. At what temperature does it boil?',
       steps: ['m = 18/180 = 0.1 mol kg\u207b\u00b9', 'i = 1 (glucose does not dissociate)', '\u0394T\u1d47 = 0.52 \u00d7 0.1 = 0.052 K', 'T\u1d47 = 373 + 0.052'],
@@ -182,6 +186,7 @@ export const FORMULAS = [
     id: 'p-dtf', cat: 'physical', group: 'Solutions', t: 'Depression of freezing point',
     eq: '\u0394T\u1da0 = i \u00b7 K\u1da0 \u00b7 m        M\u2082 = 1000\u00b7K\u1da0\u00b7w\u2082 / (w\u2081 \u00b7 \u0394T\u1da0)',
     why: 'K\u1da0 for water is 1.86 K kg mol\u207b\u00b9. The second form goes straight from a mass of solute to its molar mass — that is the classic 3-mark question.',
+    theory: 'Theory to remember: freezing point depression and boiling point elevation are the same physics — the solute lowers the chemical potential of the liquid, widening the gap to the solid (freezing falls) and closing it to the gas (boiling rises). This is why salt on roads melts ice, why antifreeze works, and why Kᶠ for water is 1.86 against Kᵇ 0.512: the FIRST colligative quantity to notice an impurity is often the freezing point, so it is the one used to find molar mass.',
     ex: {
       q: '2.5 g of an unknown solute in 100 g nitrobenzene freezes at 276.8 K; pure nitrobenzene freezes at 278.8 K. K\u1da0 = 8 K kg mol\u207b\u00b9. Find M.',
       steps: ['\u0394T\u1da0 = 278.8 \u2212 276.8 = 2.0 K', 'M = 1000 \u00d7 8 \u00d7 2.5 / (100 \u00d7 2.0)', 'M = 20000/200'],
@@ -194,6 +199,7 @@ export const FORMULAS = [
     id: 'p-osmotic', cat: 'physical', group: 'Solutions', t: 'Osmotic pressure',
     eq: '\u03c0 = i \u00b7 C \u00b7 R \u00b7 T        (C in mol L\u207b\u00b9)',
     why: 'R = 0.0821 L atm K\u207b\u00b9 mol\u207b\u00b9 if you want atm; 8.314 J K\u207b\u00b9 mol\u207b\u00b9 gives Pa. Two solutions are ISOTONIC when their iC values match.',
+    theory: 'Theory to remember: osmotic pressure is the largest colligative effect, which is why it is the one used for polymers and proteins whose molar mass is huge. It is measured in a membrane that passes solvent but not solute. Isotonic solutions have the same osmotic pressure, which is what \'normal saline\' means. For an electrolyte multiply by i, and for a mixture the pressures add.',
     ex: {
       q: 'Osmotic pressure of 0.01 M urea at 27 \u00b0C?',
       steps: ['T = 27 + 273 = 300 K', 'i = 1 for urea', '\u03c0 = 0.01 \u00d7 0.0821 \u00d7 300'],
@@ -206,6 +212,7 @@ export const FORMULAS = [
     id: 'p-vant', cat: 'physical', group: 'Solutions', t: 'van\u2019t Hoff factor',
     eq: 'i = observed colligative effect / normal = 1 + (n \u2212 1)\u03b1',
     why: 'n is the number of ions one formula unit gives. \u03b1 is the degree of dissociation. If the solute ASSOCIATES instead, i < 1.',
+    theory: 'Theory to remember: i is a measure of dissociation (i > 1) or association (i < 1), and it can never exceed the number of ions a formula unit gives — NaCl cannot exceed 2, CaCl₂ cannot exceed 3. In a dilute solution a weak acid dissociates more, so its i rises towards 2; in a concentrated solution ion pairing pulls i back down. Association: benzoic acid in benzene gives i ≈ 0.5 because two molecules pair into a dimer.',
     ex: {
       q: '0.1 m K\u2084[Fe(CN)\u2086] in water is 60% dissociated. Find i and the expected \u0394T\u1da0 (K\u1da0 = 1.86).',
       steps: ['K\u2084[Fe(CN)\u2086] \u2192 4K\u207a + [Fe(CN)\u2086]\u2074\u207b \u21d2 n = 5', 'i = 1 + (5 \u2212 1)(0.60) = 1 + 2.4', '\u0394T\u1da0 = i\u00b7K\u1da0\u00b7m = 3.4 \u00d7 1.86 \u00d7 0.1'],
@@ -218,6 +225,7 @@ export const FORMULAS = [
     id: 'p-molality', cat: 'physical', group: 'Solutions', t: 'Concentration units',
     eq: 'Molarity = n/V(L)   ·   Molality = n/kg solvent   ·   x = n\u1d62/n\u209c\u2092\u209c   ·   ppm = mg solute/kg solution',
     why: 'Molality and mole fraction are temperature-independent (they use mass). Molarity and normality use volume, which expands when warm.',
+    theory: 'Theory to remember: molarity changes with temperature (the volume expands, the moles do not), molality does not — that is why colligative formulas use molality. Mole fraction and ppm are dimensionless and also temperature independent. To convert molarity to molality you must know the DENSITY of the solution, and the mass of solvent is mass of solution MINUS mass of solute — not the mass of the solution. The ranking rule for colligative comparisons: compare i × m, never the concentration alone — 0.1 m NaCl (i = 2, so 0.2) beats 0.2 m urea (i = 1, so 0.2) only on the stronger ion–dipole effect. Ranked: 0.1 m NaCl > 0.2 m urea > 0.1 m glucose. Count PARTICLES, not formula units.',
     ex: {
       q: 'Density of 1 M aqueous KCl is 1.04 g mL\u207b\u00b9. Convert 1 M to molality. (M KCl = 74.5)',
       steps: [
@@ -236,6 +244,7 @@ export const FORMULAS = [
     id: 'p-emf', cat: 'physical', group: 'Electrochemistry', t: 'Standard EMF of a cell',
     eq: 'E\u00b0\u1d04\u2091\u2097\u2097 = E\u00b0(cathode) \u2212 E\u00b0(anode)',
     why: 'Both electrode potentials are quoted as REDUCTION potentials. Cathode is where reduction happens (higher E\u00b0), anode is oxidation.',
+    theory: 'Theory to remember: every electrode potential is a REDUCTION potential measured against the standard hydrogen electrode, which is zero by definition. The cell with the more positive E° is the cathode; the other is forced to oxidise. Reversing the cell reverses the sign. Feasibility: a reaction runs spontaneously when the cell built from it has a POSITIVE E°cell — and no individual potential can be measured in isolation, only a difference.',
     ex: {
       q: 'Cell: Cu | Cu\u00b2\u207a(1 M) || Ag\u207a(1 M) | Ag. E\u00b0(Cu\u00b2\u207a/Cu) = +0.34 V, E\u00b0(Ag\u207a/Ag) = +0.80 V. Find E\u00b0cell and the cell reaction.',
       steps: ['Ag\u207a has the higher potential → it is reduced at the cathode', 'E\u00b0cell = 0.80 \u2212 0.34', 'Anode oxidation: Cu → Cu\u00b2\u207a + 2e\u207b'],
@@ -248,6 +257,7 @@ export const FORMULAS = [
     id: 'p-nernst', cat: 'physical', group: 'Electrochemistry', t: 'Nernst equation',
     eq: 'E = E\u00b0 \u2212 (0.0591/n) log Q        at 298 K',
     why: 'n = electrons transferred. Q = [products]/[reactants] with each raised to its coefficient; pure solids and liquids are 1. If you are given a temperature other than 298 K, use 2.303RT/nF instead of 0.0591/n.',
+    theory: 'Theory to remember: E changes with concentration because the free-energy driving force changes with Q. At 298 K the coefficient 0.0591/n comes from 2.303RT/F. The potential moves 59 mV per decade of concentration for a one-electron change, and the cell falls to zero when Q reaches K. In a concentration cell E° = 0 and the whole EMF comes from the ratio of the two concentrations. Solids and pure liquids never enter Q.',
     ex: {
       q: 'Zn | Zn\u00b2\u207a(0.1 M) || Cu\u00b2\u207a(1 M) | Cu, E\u00b0cell = 1.10 V. Find E.',
       steps: [
@@ -265,6 +275,7 @@ export const FORMULAS = [
     id: 'p-dg', cat: 'physical', group: 'Electrochemistry', t: 'Gibbs energy from EMF',
     eq: '\u0394G\u00b0 = \u2212nFE\u00b0\u1d04\u2091\u2097\u2097        and        \u0394G = \u2212nFE',
     why: 'F = 96500 C mol\u207b\u00b9. This is the bridge between thermodynamics and electricity — the whole reason electrochemistry is examinable.',
+    theory: 'Theory to remember: ΔG° = −nFE° is the bridge between thermodynamics and electricity — the cell voltage IS a free-energy meter. A positive E°cell means a negative ΔG° means a spontaneous reaction; the signs are always opposite, which is a free check. ΔG° measures standard conditions only; once the cell runs and concentrations move, use ΔG = −nFE with the actual E, and the cell dies when E reaches 0.',
     ex: {
       q: 'E\u00b0cell = +1.20 V, n = 2. Find \u0394G\u00b0.',
       steps: ['\u0394G\u00b0 = \u2212nFE\u00b0', '\u0394G\u00b0 = \u22122 \u00d7 96500 \u00d7 1.20'],
@@ -277,6 +288,7 @@ export const FORMULAS = [
     id: 'p-kc', cat: 'physical', group: 'Electrochemistry', t: 'Equilibrium constant from EMF',
     eq: 'log K\u1d04 = nE\u00b0\u1d04\u2091\u2097\u2097 / 0.0591',
     why: 'At equilibrium E = 0 and Q = K\u1d04. Substituting into the Nernst equation gives this directly. At 298 K only.',
+    theory: 'Theory to remember: the cell runs until E = 0, and at that moment Q = K, which gives log K = nE°/0.0591. A positive E° means K > 1 (products favoured); a negative E° means K < 1 (reaction barely proceeds). Do not confuse E° (intensive, per cell as written) with K (extensive, changes if you double the equation — n doubles and E° does not).',
     ex: {
       q: 'Cu + 2Ag\u207a \u21cc Cu\u00b2\u207a + 2Ag, E\u00b0cell = 0.46 V. Find K\u1d04.',
       steps: ['n = 2', 'log K\u1d04 = 2 \u00d7 0.46 / 0.0591 = 15.57', 'K\u1d04 = 10^15.57'],
@@ -289,6 +301,7 @@ export const FORMULAS = [
     id: 'p-faraday1', cat: 'physical', group: 'Electrochemistry', t: 'Faraday\u2019s first law of electrolysis',
     eq: 'W = (GMM / nF) \u00b7 I \u00b7 t = Z \u00b7 I \u00b7 t',
     why: 'W = mass deposited (g). GMM = gram molar mass, n = electrons per ion, F = 96500 C, I in ampere, t in second. Z = electrochemical equivalent.',
+    theory: 'Theory to remember: one mole of electrons is 96,500 C, so the same charge deposits one equivalent of any metal — that is why the equivalent mass M/n is the quantity that counts, not the molar mass directly. Time must be in SECONDS and current in AMPERES before multiplying. The mass deposited never depends on the size of the electrode, only on the charge that passed. The ranking rule: the same charge deposits a mass proportional to the EQUIVALENT mass M/n, so Ag (108/1 = 108) > Cu (63.5/2 = 31.75) > H₂ (2/2 = 1). Order by equivalent mass, never by molar mass.',
     ex: {
       q: 'Current of 0.3 A passed for 45 minutes through CuSO\u2084. Mass of Cu deposited? (Cu = 63.5)',
       steps: ['t = 45 \u00d7 60 = 2700 s', 'Q = 0.3 \u00d7 2700 = 810 C', 'Cu\u00b2\u207a + 2e\u207b \u2192 Cu, so n = 2', 'moles Cu = Q/(nF) = 810/(2 \u00d7 96500) = 4.20 \u00d7 10\u207b\u00b3', 'W = 4.20 \u00d7 10\u207b\u00b3 \u00d7 63.5'],
@@ -301,6 +314,7 @@ export const FORMULAS = [
     id: 'p-faraday2', cat: 'physical', group: 'Electrochemistry', t: 'Faraday\u2019s second law',
     eq: 'W\u2081 / W\u2082 = E\u2081 / E\u2082        (E = equivalent mass = GMM/n)',
     why: 'Cells in SERIES carry identical charge. So the masses deposited are in the ratio of their equivalent masses.',
+    theory: 'Theory to remember: cells in series carry identical current for the same time, so they receive identical moles of electrons; what differs is the MASS, because each metal has a different equivalent mass. Do not compare molar masses directly — silver and copper deposit in the ratio of their equivalent masses, not their molar masses.',
     ex: {
       q: '0.2 mol of electrons pass through cells containing CuSO\u2084 and ZnSO\u2084 in series. Mass deposited on each cathode? (Cu 63.5, Zn 65)',
       steps: [
@@ -317,6 +331,7 @@ export const FORMULAS = [
     id: 'p-gas', cat: 'physical', group: 'Electrochemistry', t: 'Volume of gas liberated',
     eq: 'moles of gas = Q / (nF)   then   V = moles \u00d7 22.4 L at STP',
     why: 'For H\u2082, 2H\u207a + 2e\u207b \u2192 H\u2082 so n = 2. For O\u2082, 2H\u2082O \u2192 O\u2082 + 4H\u207a + 4e\u207b so n = 4.',
+    theory: 'Theory to remember: the volume of gas follows from the moles of electrons, then the molar volume — 22.4 L at STP (273 K, 1 bar) or 24 L at room temperature. Hydrogen needs 2 electrons per molecule, oxygen 4 (in acid) — using the wrong n halves or quarters the answer. At the cathode you get reduction (H₂), at the anode oxidation (O₂).',
     ex: {
       q: 'How many coulombs liberate 112 mL of H\u2082 at STP?',
       steps: ['moles H\u2082 = 0.112/22.4 = 5.0 \u00d7 10\u207b\u00b3', '2 mol e\u207b give 1 mol H\u2082 \u21d2 charge = 2 \u00d7 96500 \u00d7 5\u00d710\u207b\u00b3'],
@@ -329,6 +344,7 @@ export const FORMULAS = [
     id: 'p-cond', cat: 'physical', group: 'Electrochemistry', t: 'Resistance, conductivity and cell constant',
     eq: 'R = \u03c1l/A   ·   G = 1/R   ·   \u03ba = G \u00d7 (l/A)   ·   cell constant = l/A = \u03baR',
     why: '\u03c1 (\u03a9 cm) is resistivity of the SOLUTION, \u03ba (S cm\u207b\u00b9) is conductivity. The cell constant depends only on the geometry of the cell, so one measurement calibrates it forever.',
+    theory: 'Theory to remember: conductivity is the property of the SOLUTION, resistance the property of this particular cell — the cell constant l/A is the bridge. Dilution raises conductivity per unit concentration (the molar conductivity) because there are fewer ions blocking each other, but it lowers the conductivity itself, because there are fewer ions in total. Conductivity of an electrolyte FALLS as concentration rises; molar conductivity RISES as concentration falls.',
     ex: {
       q: '0.02 M KCl has R = 164 \u03a9 and \u03ba = 2.768 \u00d7 10\u207b\u00b3 S cm\u207b\u00b9. The same cell with 0.05 M AgNO\u2083 gives R = 78.5 \u03a9. Find \u039bm of AgNO\u2083.',
       steps: [
@@ -345,6 +361,7 @@ export const FORMULAS = [
     id: 'p-lambda', cat: 'physical', group: 'Electrochemistry', t: 'Molar and equivalent conductivity',
     eq: '\u039bm = 1000\u03ba / M        \u039beq = 1000\u03ba / N',
     why: 'M in mol L\u207b\u00b9, N in eq L\u207b\u00b9. Both increase on dilution because the ions stop getting in each other\u2019s way, even though \u03ba itself falls.',
+    theory: 'Theory to remember: molar conductivity always increases on dilution, for strong and weak electrolytes alike. For a strong electrolyte the rise is slight and linear (Kohlrausch: Λm = Λ°m − A√C); for a weak electrolyte it is steep, because dilution increases the degree of dissociation. The 1000 is a cm³ → L conversion — leaving it out gives an answer 1000× wrong. Units: κ in S cm⁻¹ and M in mol L⁻¹ give S cm² mol⁻¹.',
     ex: {
       q: 'Resistivity of a 0.8 M solution is 5 \u00d7 10\u207b\u00b3 \u03a9 cm. Find \u039bm.',
       steps: ['\u03ba = 1/\u03c1 = 1/(5\u00d710\u207b\u00b3) = 200 S cm\u207b\u00b9', '\u039bm = 1000 \u00d7 200 / 0.8'],
@@ -357,6 +374,7 @@ export const FORMULAS = [
     id: 'p-kohlrausch', cat: 'physical', group: 'Electrochemistry', t: 'Kohlrausch\u2019s law',
     eq: '\u039b\u00b0m = \u03bd\u208a\u03bb\u00b0\u208a + \u03bd\u208b\u03bb\u00b0\u208b',
     why: 'At infinite dilution each ion migrates independently and contributes a fixed amount. This is the ONLY way to get \u039b\u00b0m for a weak electrolyte, because its graph never reaches zero concentration.',
+    theory: 'Theory to remember: at infinite dilution every ion migrates independently, so the molar conductivity of an electrolyte is the sum of its ions, each weighted by how many the formula gives. This is the only practical way to get Λ°m for a WEAK electrolyte, which can never be measured directly — you combine it from strong electrolytes that share the same ions.',
     ex: {
       q: '\u039b\u00b0(CH\u2083COONa) = 91, \u039b\u00b0(HCl) = 426.16, \u039b\u00b0(NaCl) = 126.45. Find \u039b\u00b0(CH\u2083COOH).',
       steps: [
@@ -372,6 +390,7 @@ export const FORMULAS = [
     id: 'p-alpha', cat: 'physical', group: 'Electrochemistry', t: 'Degree of dissociation and K\u2090',
     eq: '\u03b1 = \u039bm / \u039b\u00b0m        K\u2090 = C\u03b1\u00b2 / (1 \u2212 \u03b1)',
     why: 'The second is Ostwald\u2019s dilution law. \u03b1 is small for weak electrolytes, so 1 \u2212 \u03b1 \u2248 1 and K\u2090 \u2248 C\u03b1\u00b2.',
+    theory: 'Theory to remember: this route works only for WEAK electrolytes, where α is small and the ions come from dissociation, not from a crystal. As concentration falls, α rises towards 1 and Kₐ stays constant — that constancy is Ostwald\'s dilution law, and it is the sign that Kₐ has been calculated correctly. A strong electrolyte gives α ≈ 1 at all concentrations and this formula does not apply.',
     ex: {
       q: '0.1 M CH\u2083COOH has \u039bm = 5.2 and \u039b\u00b0m = 390.7. Find \u03b1 and K\u2090.',
       steps: ['\u03b1 = 5.2 / 390.7 = 0.0133 (1.33% dissociated)', 'K\u2090 = 0.1 \u00d7 (0.0133)\u00b2 / (1 \u2212 0.0133)', 'K\u2090 = 1.77 \u00d7 10\u207b\u2075 / 0.9867'],
@@ -386,6 +405,7 @@ export const FORMULAS = [
     id: 'p-rate', cat: 'physical', group: 'Kinetics', t: 'Rate of reaction (unique rate)',
     eq: 'rate = \u2212(1/a)\u0394[A]/\u0394t = \u2212(1/b)\u0394[B]/\u0394t = +(1/c)\u0394[C]/\u0394t',
     why: 'Divide each species\u2019 rate by its stoichiometric coefficient. Otherwise one reaction would have several different "rates".',
+    theory: 'Theory to remember: the rate of reaction is a single number for the whole equation; the rates at which individual species appear or disappear differ by their stoichiometric coefficients. Convert to concentrations in mol L⁻¹ and time in seconds before dividing — a rate quoted per minute is 60× the rate per second. A rate of disappearance is reported as a POSITIVE number: the sign is already carried by the words \'falls by\'.',
     ex: {
       q: 'For 3Br\u2082 + 6OH\u207b \u2192 5Br\u207b + BrO\u2083\u207b + 3H\u2082O, \u2212\u0394[Br\u2082]/\u0394t = 0.06 M s\u207b\u00b9. Find the rate of formation of Br\u207b.',
       steps: ['rate = (1/3)(0.06) = 0.02 M s\u207b\u00b9', 'd[Br\u207b]/dt = 5 \u00d7 rate', '= 5 \u00d7 0.02'],
@@ -398,6 +418,7 @@ export const FORMULAS = [
     id: 'p-order', cat: 'physical', group: 'Kinetics', t: 'Rate law, order and units of k',
     eq: 'rate = k[A]\u207f[B]\u1d50   ·   overall order = n + m   ·   units of k = mol\u00b9\u207b\u207f L\u207f\u207b\u00b9 s\u207b\u00b9',
     why: 'Order is EXPERIMENTAL — never read it off the balanced equation unless the step is elementary. Molecularity is the theoretical count of colliding species in one elementary step (always a whole number \u2265 1).',
+    theory: 'Theory to remember: order is EXPERIMENTAL, never read off the equation — a reaction can be second order in a species whose coefficient is 1. Units of k are the fingerprint of the order: s⁻¹ is first order, mol L⁻¹ s⁻¹ is zero order, L mol⁻¹ s⁻¹ is second order, because k = rate / (concentration)ⁿ must come out in the right units. The half-life of a first-order reaction does not depend on concentration; for zero order it halves as the concentration halves.',
     ex: {
       q: 'Doubling [A] doubles the rate; changing [B] does nothing. What is the rate law and the units of k?',
       steps: ['Order in A = 1 (rate \u221d [A])', 'Order in B = 0', 'Overall order 1 \u21d2 units of k = s\u207b\u00b9'],
@@ -410,6 +431,7 @@ export const FORMULAS = [
     id: 'p-zero', cat: 'physical', group: 'Kinetics', t: 'Zero-order integrated rate law',
     eq: '[A] = [A]\u2080 \u2212 kt        t\u00bd = [A]\u2080 / 2k',
     why: 'Concentration falls linearly with time (slope \u2212k). Half-life is proportional to the starting concentration, and the reaction finishes in a FINITE time.',
+    theory: 'Theory to remember: zero order means the rate does not depend on concentration at all — it is set by the surface or the light, so the concentration falls in a straight line and can reach exactly zero. A zero-order reaction FINISHES; a first-order one never quite does, because the rate slows as the reactant dwindles. t½ = [A]₀/2k means the half-life gets shorter as the reaction proceeds — the opposite of first order.',
     ex: {
       q: 'k = 2.0 \u00d7 10\u207b\u00b2 mol L\u207b\u00b9 s\u207b\u00b9, [A]\u2080 = 0.10 M. When is it complete?',
       steps: ['Complete means [A] = 0', 't = [A]\u2080/k = 0.10/0.02'],
@@ -422,6 +444,7 @@ export const FORMULAS = [
     id: 'p-first', cat: 'physical', group: 'Kinetics', t: 'First-order integrated rate law',
     eq: 'kt = 2.303 log([A]\u2080/[A])        t\u00bd = 0.693/k',
     why: 'log here is base 10. Half-life is INDEPENDENT of starting concentration — that is the fingerprint of first order. Every half-life removes half of whatever is left, so the reaction never quite finishes.',
+    theory: 'Theory to remember: first order means the half-life is constant, because the rate falls in step with the concentration — that constancy is the signature. The number of half-lives, not the elapsed time, decides how much remains: 1/4 after two, 1/8 after three. k is in s⁻¹, and 2.303 converts natural log to log to base 10 — mixing the two is the classic arithmetic slip.',
     ex: {
       q: 'A first-order reaction is 90% complete in 30 min. Find k, then t\u00bd.',
       steps: [
@@ -439,6 +462,7 @@ export const FORMULAS = [
     id: 'p-arrhenius', cat: 'physical', group: 'Kinetics', t: 'Arrhenius equation',
     eq: 'k = A e^(\u2212Ea/RT)        log k = log A \u2212 Ea / (2.303RT)',
     why: 'A is the frequency/pre-exponential factor, Ea the activation energy. A plot of log k against 1/T gives a straight line with slope \u2212Ea/2.303R and intercept log A.',
+    theory: 'Theory to remember: the plot of log k against 1/T is a straight line whose slope is −Ea/2.303R and whose intercept is log A, which is why Ea is found from the slope and never from a single rate constant. Rate roughly doubles for every 10 K rise near room temperature because Ea/RT is large. A catalyst lowers Ea but does not change A or the enthalpy of the reaction — it changes only the barrier.',
     ex: {
       q: 'A reaction\u2019s rate doubles when T goes from 300 K to 310 K. Find Ea.',
       steps: [
@@ -456,6 +480,7 @@ export const FORMULAS = [
     id: 'p-twoT', cat: 'physical', group: 'Kinetics', t: 'Rate constants at two temperatures',
     eq: 'log(k\u2082/k\u2081) = (Ea / 2.303R) \u00d7 (T\u2082 \u2212 T\u2081)/(T\u2081T\u2082)',
     why: 'Eliminate A by subtracting the Arrhenius equation at two temperatures. Ea is in J mol\u207b\u00b9 here — convert from kJ before substituting.',
+    theory: 'Theory to remember: with two rate constants at two temperatures you do not need A, which cancels. The order of the temperatures matters: keep T₂ the higher one and the ratio T₂ − T₁ positive, or the sign of Ea comes out wrong. Ea is in J mol⁻¹ in this equation and R is 8.314 — converting to kJ is the last step, not the first.',
     ex: {
       q: 'k = 1 \u00d7 10\u207b\u00b2 s\u207b\u00b9 at 300 K. What is k at 320 K if Ea = 50 kJ mol\u207b\u00b9?',
       steps: [
@@ -472,6 +497,7 @@ export const FORMULAS = [
     id: 'p-pseudo', cat: 'physical', group: 'Kinetics', t: 'Pseudo-first-order reactions',
     eq: 'rate = k\u2032[A][B]  \u2192  rate = k[A]  when [B] is in huge excess',
     why: 'Molecularity is 2 but order measures as 1, because the concentration of the excess reagent barely changes so it is absorbed into the rate constant.',
+    theory: 'Theory to remember: a pseudo-first-order reaction IS second order in truth — one reactant is in such huge excess that its concentration barely changes, so it behaves as constant and moves into k′. This is why the order depends on which reactant you watch, and why the rate constant k obtained this way is the true k divided by the excess concentration. Hydrolysis in water is the standard example.',
     ex: {
       q: 'Hydrolysis of ethyl acetate: CH\u2083COOC\u2082H\u2085 + H\u2082O(excess) \u2192 CH\u2083COOH + C\u2082H\u2085OH. What is the observed order?',
       steps: ['[H\u2082O] is essentially constant', 'rate = k\u2032[ester][H\u2082O] = k[ester]', 'Observed order = 1'],
@@ -486,6 +512,7 @@ export const FORMULAS = [
     id: 'i-oxstate', cat: 'inorganic', group: 'Basics', t: 'Oxidation number — the six rules',
     eq: 'Sum of all oxidation numbers in a species = its overall charge',
     why: 'Free element = 0 · O = \u22122 (except peroxides \u22121, OF\u2082 +2) · H = +1 (except hydrides \u22121) · Group 1 = +1, Group 2 = +2 · F always \u22121 · Sum equals the charge on the ion.',
+    theory: 'Theory to remember: the sum of oxidation numbers equals the charge on the species. Oxygen is −2 except in peroxides (−1) and with fluorine; hydrogen is +1 except in hydrides (−1); a monatomic ion is its charge. Disproportionation is the same element going both up and down in one reaction — that is the sign to look for. In a compound like Fe₃O₄ the average is +8/3, which is why the element can be mixed-valence. The ranking rule for a series: work out each species from the sum rule and compare — Mn in KMnO₄ is +7, in MnO₂ +4, in MnSO₄ +2, in MnO +2. When two come out equal, remember they can still be different compounds; the question is asking for the NUMBER, not the compound. Ranked highest first: KMnO₄ (+7) > MnO₂ (+4) > MnSO₄ (+2) = MnO (+2).',
     ex: {
       q: 'Find the oxidation state of the metal in (a) KMnO\u2084 (b) K\u2082Cr\u2082O\u2087 (c) [Fe(CN)\u2086]\u2074\u207b (d) [Co(NH\u2083)\u2085(CO\u2083)]Cl',
       steps: [
@@ -504,6 +531,7 @@ export const FORMULAS = [
     id: 'i-ean', cat: 'inorganic', group: 'Coordination', t: 'Effective Atomic Number (EAN)',
     eq: 'EAN = Z \u2212 (oxidation state) + 2 \u00d7 (coordination number)',
     why: 'Electrons on the metal after losing its oxidation-state electrons, plus 2 donated by every ligand donor atom (each ligand pair contributes 2).',
+    theory: 'Theory to remember: EAN counts the electrons on the metal, not the electrons it contributed. Each ligand pair donates two. The rule (18 electrons) explains why stable complexes have a particular coordination number and why metal carbonyls form the way they do. It is a useful bookkeeping check, not a hard law — many stable complexes, especially the 3d ones, do not obey it.',
     ex: {
       q: 'Find the EAN of Fe in [Fe(CN)\u2086]\u2074\u207b.',
       steps: ['Z(Fe) = 26, oxidation state = +2', 'Electrons on Fe\u00b2\u207a = 26 \u2212 2 = 24', '6 CN\u207b ligands donate 12 e\u207b', 'EAN = 24 + 12'],
@@ -516,6 +544,7 @@ export const FORMULAS = [
     id: 'i-mu', cat: 'inorganic', group: 'Coordination', t: 'Spin-only magnetic moment',
     eq: '\u00b5 = \u221an(n + 2)  \u00b5B',
     why: 'n = number of unpaired electrons. Count electrons, fill the d orbitals using the high-spin or low-spin rule, then count what is left unpaired.',
+    theory: 'Theory to remember: the spin-only formula counts UNPAIRED electrons, not total electrons. High spin leaves maximum unpaired; low spin pairs them up and the moment falls steeply. μ = 0 means no unpaired electrons, which for a complex means a square planar or low-spin configuration. Values are approximate because the formula ignores orbital contribution — a measured value above the spin-only one usually means orbital contribution, not a wrong count. The ranking rule: magnetic moment follows the number of UNPAIRED electrons, never the total — high-spin d⁵ (five unpaired, μ ≈ 5.9 BM) > low-spin d⁵ (one unpaired, μ ≈ 1.7) > low-spin d⁶ (none, μ = 0). Pairing up always lowers the moment.',
     ex: {
       q: 'Find \u00b5 for (a) high-spin d\u2075, (b) high-spin d\u2076, (c) d\u2078 [NiCl\u2084]\u00b2\u207b.',
       steps: [
@@ -532,6 +561,7 @@ export const FORMULAS = [
     id: 'i-cfse', cat: 'inorganic', group: 'Coordination', t: 'Crystal field splitting and CFSE',
     eq: '\u0394\u2080 = 10 Dq        CFSE = [\u22120.4 \u00d7 n(t\u2082g) + 0.6 \u00d7 n(e\u2089)] \u0394\u2080',
     why: 'In an octahedral field the five d orbitals split into a lower t\u2082g set (3 orbitals, each stabilised by 0.4\u0394\u2080) and an upper e\u2089 set (2 orbitals, each destabilised by 0.6\u0394\u2080).',
+    theory: 'Theory to remember: in an octahedral field the three t₂g orbitals are lowered by 0.4Δ₀ and the two e₉ orbitals raised by 0.6Δ₀, so the total must balance — that is why 0.4 and 0.6, not equal amounts. δ-only counting gives the NET stabilisation; a high-spin d⁵ like Mn²⁺ has three down and two up, which cancels exactly, giving CFSE = 0. High spin means small Δ₀ and weak-field ligands; low spin means strong-field ligands. The ranking rule: CFSE rises with the number of electrons in t₂g and falls with electrons in e₉, so fill t₂g first. High-spin d⁵ is the exception that cancels to zero; low-spin configurations always have the higher CFSE because they pair up and occupy the lower set fully.',
     ex: {
       q: 'Find the CFSE of (a) d\u00b3, (b) high-spin d\u2074, (c) low-spin d\u2076, in an octahedral field.',
       steps: [
@@ -549,6 +579,7 @@ export const FORMULAS = [
     id: 'i-complex-charge', cat: 'inorganic', group: 'Coordination', t: 'Charge and naming of a complex',
     eq: 'charge on complex = x(metal) + \u03a3(ligand charges)',
     why: 'Common ligand charges: Cl\u207b, Br\u207b, I\u207b, CN\u207b, OH\u207b, NO\u2082\u207b, SCN\u207b = \u22121 · CO\u2083\u00b2\u207b, SO\u2084\u00b2\u207b, C\u2082O\u2084\u00b2\u207b = \u22122 · NH\u2083, H\u2082O, CO, en, NO = neutral. Coordination number = sum of denticities.',
+    theory: 'Theory to remember: the charge of the complex is the metal\'s oxidation state minus or plus what the ligands contribute — anionic ligands subtract, neutral ones do not change it, and the overall sign comes from the whole. The counter-ions make the compound neutral, so [Pt(NH₃)₂Cl₂] carries no charge while K₄[Fe(CN)₆] carries 4⁻. Charge and coordination number together decide whether the complex can be an electrolyte, and that is what the conductivity questions test. The ranking rule: with the same metal, a more negative ligand set gives a more negative complex charge, and a higher oxidation state gives a more positive one. The counter-ions then make the whole compound neutral, so the complex\'s charge is what you read from the formula after the metal.',
     ex: {
       q: 'Name [Co(NH\u2083)\u2085(CO\u2083)]Cl and give the charge and CN.',
       steps: [
@@ -566,6 +597,7 @@ export const FORMULAS = [
     id: 'i-kmno4', cat: 'inorganic', group: 'Redox reagents', t: 'KMnO\u2084 — how many electrons?',
     eq: 'acidic: MnO\u2084\u207b + 8H\u207a + 5e\u207b \u2192 Mn\u00b2\u207a + 4H\u2082O  (5e\u207b)\nneutral: MnO\u2084\u207b + 2H\u2082O + 3e\u207b \u2192 MnO\u2082 + 4OH\u207b  (3e\u207b)\nalkaline: MnO\u2084\u207b + e\u207b \u2192 MnO\u2084\u00b2\u207b  (1e\u207b)',
     why: 'Mn goes from +7 down to +2, +4 or +6 depending on the medium. The number of electrons decides the equivalent mass: E = M/5, M/3 or M/1.',
+    theory: 'Theory to remember: the electrons accepted by permanganate depend on the MEDIUM — five in acid (Mn⁷⁺ → Mn²⁺), three in neutral or weakly basic (→ MnO₂), one in strong alkali (→ MnO₄²⁻, manganate). So the equivalent mass of KMnO₄ is 31.6, 52.7 or 158 depending on the medium, and a question that does not state the medium has no single answer. The colour changes with it: purple → colourless, purple → brown, purple → green.',
     ex: {
       q: 'Iron(II) is titrated with KMnO\u2084 in acid. What volume of 0.02 M KMnO\u2084 oxidises 0.1 mol Fe\u00b2\u207a?',
       steps: ['Fe\u00b2\u207a \u2192 Fe\u00b3\u207a + e\u207b, so 0.1 mol Fe gives 0.1 mol e\u207b', 'Each MnO\u2084\u207b takes 5 e\u207b \u21d2 moles MnO\u2084\u207b = 0.1/5 = 0.02', 'V = 0.02/0.02 = 1 L'],
@@ -579,6 +611,7 @@ export const FORMULAS = [
     id: 'i-k2cr2o7', cat: 'inorganic', group: 'Redox reagents', t: 'K\u2082Cr\u2082O\u2087 in acid',
     eq: 'Cr\u2082O\u2087\u00b2\u207b + 14H\u207a + 6e\u207b \u2192 2Cr\u00b3\u207a + 7H\u2082O  (6e\u207b total, 3 per Cr)',
     why: 'Cr goes +6 \u2192 +3. Orange dichromate becomes green Cr\u00b3\u207a. In base the equilibrium flips to yellow chromate: Cr\u2082O\u2087\u00b2\u207b + 2OH\u207b \u21cc 2CrO\u2084\u00b2\u207b + H\u2082O.',
+    theory: 'Theory to remember: in acid one dichromate takes SIX electrons, three per chromium, because both Cr go from +6 to +3. In alkali it only goes to chromate without a change in oxidation state, so it is not acting as an oxidant there. Dichromate is a stronger oxidant in acid, and it can be titrated only with an internal indicator, because its own colour change is not sharp enough. The ranking rule: oxidising strength in acid falls MnO₄⁻ (1.51 V) > Cr₂O₇²⁻ (1.33 V) > Fe³⁺ (0.77 V); the more positive the E°, the stronger the oxidant. That order is why permanganate can oxidise what dichromate cannot.',
     ex: {
       q: 'Equivalent mass of K\u2082Cr\u2082O\u2087 in acid medium? (M = 294)',
       steps: ['Total 6 electrons accepted per formula unit', 'E = M/6', '= 294/6'],
@@ -591,6 +624,7 @@ export const FORMULAS = [
     id: 'i-spin-config', cat: 'inorganic', group: 'd & f Block', t: 'Measuring \u0394\u2080 from colour',
     eq: 'E = h\u03bd = hc/\u03bb        \u0394\u2080 (in kJ mol\u207b\u00b9) = hcN\u2090/\u03bb',
     why: 'The energy gap between the split d orbitals equals the energy of the photon absorbed. That is why the observed colour is the COMPLEMENT of the colour absorbed.',
+    theory: 'Theory to remember: the colour of a complex TELLS you Δ₀, because the light absorbed is exactly the energy of the d–d gap: E = hc/λ. Strong-field ligands (CN⁻, CO) give a large Δ₀ and absorb blue-violet, so the complex looks yellow; weak-field (H₂O, halides) give a small Δ₀ and absorb red, so it looks green. If a complex is colourless, the gap is outside the visible range — d⁰, d¹⁰, or high-spin d⁵. The ranking rule: the stronger the ligand field, the larger Δ₀, the shorter the wavelength absorbed and the further the colour moves to the blue end — CN⁻ > NO₂⁻ > NH₃ > H₂O > F⁻ > Cl⁻ > Br⁻ > I⁻ (the spectrochemical series). Δ₀ is measured from the colour, never guessed.',
     ex: {
       q: '[Ti(H\u2082O)\u2086]\u00b3\u207a absorbs at \u03bb = 500 nm. Find \u0394\u2080.',
       steps: [
@@ -608,6 +642,7 @@ export const FORMULAS = [
     id: 'i-lanth', cat: 'inorganic', group: 'd & f Block', t: 'Lanthanoid contraction',
     eq: 'radii: La > Ce > Pr > Nd > \u2026 > Lu  (gradual decrease)',
     why: 'Across the 4f series the nuclear charge grows but the 4f electrons shield very poorly, so the outer electrons are pulled in more than expected. Total contraction is about 15 pm.',
+    theory: 'Theory to remember: the lanthanoid contraction is caused by the poor shielding of the 4f electrons, so the radius shrinks steadily across the series — which is why Zr and Hf are almost identical in size though Hf is below. Consequences: high density, high melting point, and the difficulty of separating lanthanoids from one another, because their chemistry is nearly the same. The ranking rule: ionic radius falls steadily from La³⁺ to Lu³⁺ as the 4f electrons fail to shield the growing nuclear charge — so \'largest first\' means La³⁺ first and Lu³⁺ last. That steady contraction is why the chemistry of the lanthanoids is so hard to separate.',
     ex: {
       q: 'Why are Zr and Hf almost identical in size and chemistry?',
       steps: ['Hf comes after the lanthanoids', 'The contraction cancels the expected increase from 4d to 5d', 'Zr and Hf radii differ by ~1 pm'],
@@ -623,6 +658,7 @@ export const FORMULAS = [
     id: 'o-sn', cat: 'organic', group: 'Haloalkanes', t: 'SN1 and SN2 — which one wins?',
     eq: 'SN1: rate = k[R\u2013X]        SN2: rate = k[R\u2013X][Nu\u207b]',
     why: 'SN1 goes through a carbocation, so it wants a stable cation (3\u00b0 > 2\u00b0 > 1\u00b0) and a polar protic solvent. SN2 is a direct backside attack, so it wants no steric crowding (CH\u2083 > 1\u00b0 > 2\u00b0 > 3\u00b0).',
+    theory: 'Theory to remember: SN1 is a two-step reaction through a carbocation, so it is favoured by tertiary carbon (stable cation), a polar protic solvent and a poor nucleophile; the product is RACEMIC. SN2 is one step and needs room to be attacked from behind, so it is favoured by methyl and primary carbon, a strong nucleophile and a polar aprotic solvent; the product is INVERTED. Secondary carbon answers to both, and changing the solvent can switch which wins. The ranking rule: SN2 rate falls as the carbon gets more crowded — CH₃ > 1° > 2° > 3° — because the nucleophile must reach the back side of the carbon; SN1 rate does the exact opposite, 3° > 2° > 1° > CH₃, because it needs a stable cation. If a question says \'order by SN2 rate\' the answer is methyl first; if it says \'SN1\', the order reverses.',
     ex: {
       q: 'Rank these for SN1 and for SN2: CH\u2083Cl, CH\u2083CH\u2082Cl, (CH\u2083)\u2082CHCl, (CH\u2083)\u2083CCl',
       steps: [
@@ -640,6 +676,7 @@ export const FORMULAS = [
     id: 'o-markov', cat: 'organic', group: 'Haloalkanes', t: 'Markovnikov and anti-Markovnikov addition',
     eq: 'HX + alkene \u2192 H goes to the carbon with MORE H (Markovnikov)\nwith peroxide: H goes to the carbon with FEWER H',
     why: 'Markovnikov is really "the more stable carbocation forms". The peroxide effect works by a free-radical mechanism, so a bromine radical adds first and puts Br on the less substituted end.',
+    theory: 'Theory to remember: Markovnikov\'s rule is a shortcut for \'the more stable carbocation forms\', which is why the hydrogen goes to the carbon that already has more hydrogens. The peroxide effect reverses the regiochemistry ONLY for HBr, because only bromine forms a radical chain that adds Br first; HCl and HI either do not chain or the chain is not favourable, so they stay Markovnikov. Order of addition of HBr follows alkene stability: more substituted reacts faster.',
     ex: {
       q: 'Propene + HBr, with and without peroxide.',
       steps: [
@@ -656,6 +693,7 @@ export const FORMULAS = [
     id: 'o-finkelstein', cat: 'organic', group: 'Haloalkanes', t: 'Finkelstein and Swarts reactions',
     eq: 'R\u2013X + NaI  (dry acetone)  \u2192 R\u2013I + NaX\nR\u2013X + AgF  (or Hg\u2082F\u2082, CoF\u2082)  \u2192 R\u2013F + AgX',
     why: 'Finkelstein is an SN2 driven forward because NaI dissolves in acetone while NaCl and NaBr do not, so they precipitate out. Swarts uses a metal fluoride and is the standard route to fluoroalkanes.',
+    theory: 'Theory to remember: Finkelstein converts an alkyl chloride or bromide to the IODIDE by running the reaction in DRY ACETONE, where NaI dissolves and NaCl does not — the insoluble salt precipitates and drives the reaction forward. Swarts makes the fluoride with a metal fluoride at high temperature. Both are nucleophilic substitutions, so tertiary halides may eliminate instead. The ranking rule: Finkelstein and Swarts are SN2 substitutions, so their rate follows methyl > primary > secondary > tertiary — and a tertiary halide will eliminate instead of substituting.',
     ex: {
       q: 'Convert (i) 1-chloropropane to 1-iodopropane and (ii) 1-bromopropane to 1-fluoropropane.',
       steps: [
@@ -672,6 +710,7 @@ export const FORMULAS = [
     id: 'o-grignard', cat: 'organic', group: 'Haloalkanes', t: 'Grignard reagent — the universal C–C builder',
     eq: 'R\u2013X + Mg (dry ether) \u2192 R\u2013MgX',
     why: 'The carbon attached to Mg becomes strongly nucleophilic (a carbanion equivalent). It attacks carbonyl carbons, so the product depends only on WHAT you add to it.',
+    theory: 'Theory to remember: the Grignard reagent is a strong base as well as a nucleophile, so water, alcohol, acid and even a terminal alkyne destroy it — that is why dry ether is essential, and why the first question in any Grignard problem is \'is there an acidic hydrogen?\'. Adding it to a ketone gives a tertiary alcohol, to an aldehyde a secondary, to formaldehyde a primary — and to CO₂ a carboxylic acid, because the carbon has been added, not substituted. The ranking rule: count how many carbon groups are attached to the carbinol carbon after the addition — formaldehyde gives a primary alcohol (one group), an aldehyde a secondary (two), a ketone a tertiary (three). That count is the whole answer to any \'order these products\' question.',
     ex: {
       q: 'What does CH\u2083MgBr give with (a) HCHO (b) CH\u2083CHO (c) CH\u2083COCH\u2083, after H\u2083O\u207a?',
       steps: [
@@ -689,6 +728,7 @@ export const FORMULAS = [
     id: 'o-wurtz', cat: 'organic', group: 'Haloalkanes', t: 'Wurtz and Wurtz–Fittig coupling',
     eq: '2R\u2013X + 2Na (dry ether) \u2192 R\u2013R + 2NaX\nAr\u2013X + R\u2013X + 2Na \u2192 Ar\u2013R + 2NaX',
     why: 'Two alkyl radicals join at the carbon that carried the halogen. Only useful when both halves are the same (symmetrical) and both halides are primary — otherwise you get a mixture.',
+    theory: 'Theory to remember: Wurtz makes a symmetric alkane only. With two different halides you get a mixture of three products, which is why it is useless for unsymmetrical alkanes — use Corey-House for those. It needs primary halides and dry ether; tertiary halides are too crowded for the coupling step and eliminate to an alkene instead. Aryls couple only in Wurtz–Fittig, with an alkyl halide present. The ranking rule: Wurtz works on primary halides and fails on tertiary ones, so the order is primary > secondary > tertiary. Within the halides, the iodide reacts fastest because I⁻ is the best leaving group, then bromide, then chloride.',
     ex: {
       q: '2-bromopropane + Na/dry ether \u2192 ?',
       steps: ['Couple at the carbon bearing Br', '2 (CH\u2083)\u2082CHBr + 2Na \u2192 (CH\u2083)\u2082CH\u2013CH(CH\u2083)\u2082 + 2NaBr'],
@@ -701,6 +741,7 @@ export const FORMULAS = [
     id: 'o-iodoform', cat: 'organic', group: 'Haloalkanes', t: 'Iodoform (haloform) test',
     eq: 'CH\u2083CO\u2013R + 3I\u2082 + 4NaOH \u2192 CHI\u2083\u2193 + RCOONa + 3NaI + 3H\u2082O\nCH\u2083CH(OH)\u2013R is also positive (it is oxidised first)',
     why: 'The test needs a CH\u2083CO\u2013 group or a CH\u2083CH(OH)\u2013 group. Yellow precipitate of CHI\u2083 with its characteristic hospital smell is the positive result.',
+    theory: 'Theory to remember: the iodoform test detects a CH₃CO– group OR a CH₃CH(OH)– group, because the hypohalite oxidises the alcohol to the methyl ketone first. That is why ethanol and propan-2-ol, which have no carbonyl, still give a positive test. Every methyl ketone answers; all other ketones do not. The yellow precipitate is CHI₃, and its smell is antiseptic. The ranking rule: positives come first — any CH₃CO– compound (methyl ketone, acetaldehyde, ethanol, propan-2-ol) gives a positive iodoform test; anything without a CH₃CO– or CH₃CH(OH)– group gives a negative one. A ketone that is not a methyl ketone is negative.',
     ex: {
       q: 'Which of these give a positive iodoform test: ethanol, propan-2-ol, propan-2-one, methanol, propanal?',
       steps: [
@@ -719,6 +760,7 @@ export const FORMULAS = [
     id: 'o-chloroform', cat: 'organic', group: 'Haloalkanes', t: 'Chloroform — why the dark bottle and the ethanol',
     eq: '2CHCl\u2083 + O\u2082 (light) \u2192 2COCl\u2082 + 2HCl\nCOCl\u2082 + 2C\u2082H\u2085OH \u2192 (C\u2082H\u2085O)\u2082CO + 2HCl',
     why: 'Sunlight and air oxidise chloroform to phosgene (COCl\u2082), which is extremely poisonous. Ethanol is added as a negative catalyst that converts any phosgene into harmless diethyl carbonate.',
+    theory: 'Theory to remember: chloroform slowly oxidises in air and light to phosgene, COCl₂, which is poisonous — hence the dark bottle and the 2 % ethanol it is kept in, because ethanol converts any phosgene back. Chloroform itself is not the poison; the phosgene is, and that distinction is the examinable point. The observation to remember: chloroform kept in a dark bottle with 2 % ethanol is protected from the light and from phosgene — a sweet, choking smell in old chloroform is the warning sign that phosgene has formed.',
     ex: {
       q: 'Why is chloroform stored in a dark, filled, stoppered bottle with 1% ethanol?',
       steps: ['Dark bottle and full neck exclude light and air', 'Ethanol destroys any phosgene that does form', 'Reaction: COCl\u2082 + 2C\u2082H\u2085OH \u2192 (C\u2082H\u2085O)\u2082CO + 2HCl'],
@@ -731,6 +773,7 @@ export const FORMULAS = [
     id: 'o-lucas', cat: 'organic', group: 'Alcohols', t: 'Lucas test',
     eq: 'R\u2013OH + HCl (anhydrous ZnCl\u2082) \u2192 R\u2013Cl + H\u2082O',
     why: 'The reagent distinguishes alcohol classes by how fast the alkyl chloride (which is insoluble, so the mixture turns cloudy) forms. It works through a carbocation, so the order follows cation stability.',
+    theory: 'Theory to remember: the Lucas reagent (anhydrous ZnCl₂ in conc. HCl) replaces OH with Cl by an SN1 route, so the rate reports the stability of the carbocation: tertiary reacts INSTANTLY (the solution turns cloudy at once), secondary in about five minutes, primary only on heating or not at all. Benzyl and allyl behave like tertiary because their cations are resonance-stabilised. The cloudiness is the insoluble alkyl chloride separating. The ranking rule: the Lucas test reports carbocation stability, so the order is 3° (instant) > 2° (about five minutes) > 1° (no reaction or only on heating). Benzyl and allyl rank with tertiary because their cations are resonance-stabilised.',
     ex: {
       q: 'Predict the observations for ethanol, propan-2-ol and 2-methylpropan-2-ol with Lucas reagent.',
       steps: ['2-methylpropan-2-ol is 3\u00b0 \u21d2 turbidity immediately, at room temperature', 'Propan-2-ol is 2\u00b0 \u21d2 turbidity within about 5 minutes', 'Ethanol is 1\u00b0 \u21d2 no turbidity unless heated'],
@@ -743,6 +786,7 @@ export const FORMULAS = [
     id: 'o-dehydration', cat: 'organic', group: 'Alcohols', t: 'Dehydration of alcohols',
     eq: 'R\u2013CH\u2082\u2013CH\u2082OH  (conc. H\u2082SO\u2084, 443 K)  \u2192 R\u2013CH=CH\u2082 + H\u2082O',
     why: 'Proceeds through a carbocation (E1), so ease follows 3\u00b0 > 2\u00b0 > 1\u00b0. With excess acid and higher temperature you can also get ethers instead of alkenes.',
+    theory: 'Theory to remember: an alcohol dehydrates by E1 through a carbocation, so the ease follows 3° > 2° > 1°. The alkene formed is the one with the MORE highly substituted double bond (Zaitsev), so butan-2-ol gives but-2-ene as the major product, not but-1-ene — and the trans isomer predominates on steric grounds. Conc. H₂SO₄ or H₃PO₄ at 443 K gives the alkene; at 413 K the same reagents give the ETHER instead. The ranking rule: ease of dehydration follows carbocation stability, 3° > 2° > 1°, and the alkene that forms is the MORE substituted one (Zaitsev) — so butan-2-ol gives but-2-ene as the major product, not but-1-ene.',
     ex: {
       q: 'Ethanol at 413 K vs 443 K with conc. H\u2082SO\u2084.',
       steps: ['413 K: C\u2082H\u2085OH + HO\u2013C\u2082H\u2085 \u2192 C\u2082H\u2085OC\u2082H\u2085 (diethyl ether, substitution)', '443 K: C\u2082H\u2085OH \u2192 C\u2082H\u2084 + H\u2082O (ethene, elimination)'],
@@ -755,6 +799,7 @@ export const FORMULAS = [
     id: 'o-oxidation', cat: 'organic', group: 'Alcohols', t: 'Oxidation of alcohols',
     eq: '1\u00b0 \u2192 aldehyde \u2192 carboxylic acid\n2\u00b0 \u2192 ketone (stops there)\n3\u00b0 \u2192 no oxidation without breaking C\u2013C',
     why: 'PCC (pyridinium chlorochromate) stops at the aldehyde; hot acidified KMnO\u2084 or K\u2082Cr\u2082O\u2087 goes all the way to the acid. A ketone has no H on the carbonyl carbon, so it resists further oxidation.',
+    theory: 'Theory to remember: the oxidation product depends on the CLASS of the alcohol and the strength of the reagent. Primary → aldehyde with acidified dichromate distilled as it forms, and further to the acid if it stays in the pot; secondary → ketone; tertiary → NO reaction, because there is no hydrogen on the carbon bearing OH. A benzylic alcohol oxidises regardless of class, and hot alkaline KMnO₄ is strong enough to take a side chain all the way to the carboxylic acid. The ranking rule: ease of oxidation is 1° > 2° > 3° (tertiary does not oxidise at all, since there is no hydrogen on the carbinol carbon), and a benzylic alcohol oxidises most easily of all because the aromatic ring stabilises the intermediate.',
     ex: {
       q: 'Propan-1-ol with (a) PCC (b) hot acidified K\u2082Cr\u2082O\u2087. And propan-2-ol with acidified K\u2082Cr\u2082O\u2087.',
       steps: ['(a) PCC: CH\u2083CH\u2082CH\u2082OH \u2192 CH\u2083CH\u2082CHO (propanal)', '(b) K\u2082Cr\u2082O\u2087: \u2192 CH\u2083CH\u2082COOH (propanoic acid)', 'Propan-2-ol: \u2192 CH\u2083COCH\u2083 (propanone), no further reaction'],
@@ -767,6 +812,7 @@ export const FORMULAS = [
     id: 'o-reimer', cat: 'organic', group: 'Phenols', t: 'Reimer–Tiemann reaction',
     eq: 'C\u2086H\u2085OH + CHCl\u2083 + 3NaOH (340 K) \u2192 o-HOC\u2086H\u2084CHO + 3NaCl + 2H\u2082O',
     why: 'NaOH turns chloroform into dichlorocarbene (:\u00b7CCl\u2082), a strong electrophile, which attacks the very reactive phenoxide ring — almost always at the ORTHO position.',
+    theory: 'Theory to remember: the Reimer–Tiemann puts a –CHO group on the ring of a PHENOL only, because the reaction needs the phenoxide ion that formulates the nucleophilic attack. The –OH group is a strong activating group and directs ortho or para; the –COOH side chain on the ring is not attacked, and an anisole (methyl ether) does not give the reaction at all.',
     ex: {
       q: 'What is the major product of phenol + CHCl\u2083 + NaOH, and why ortho rather than para?',
       steps: ['Phenoxide is strongly ring-activated, ortho/para directing', 'The bulky dichlorocarbene attacks ortho where there is less crowding', 'Product: 2-hydroxybenzaldehyde'],
@@ -779,6 +825,7 @@ export const FORMULAS = [
     id: 'o-kolbe', cat: 'organic', group: 'Phenols', t: 'Kolbe\u2019s reaction',
     eq: 'C\u2086H\u2085ONa + CO\u2082  (400 K, 4–7 atm)  \u2192 sodium salicylate \u2192 (H\u207a) salicylic acid',
     why: 'The phenoxide ion is a nucleophile; CO\u2082 is the electrophile. Carboxylation goes ortho to the \u2013OH.',
+    theory: 'Theory to remember: Kolbe\'s reaction carboxylates the phenoxide at the position the –O⁻ directs, and it is a carboxylation, not a formylation — the carbon count of the side chain is one after the reaction. It needs the sodium salt and CO₂ under pressure, so it fails on amines and on benzene itself.',
     ex: {
       q: 'Phenol \u2192 salicylic acid \u2192 aspirin. Write the steps.',
       steps: ['1. NaOH \u2192 sodium phenoxide', '2. CO\u2082 at 400 K, 4\u20137 atm \u2192 sodium salicylate', '3. H\u207a \u2192 salicylic acid (2-hydroxybenzoic acid)', '4. Acetylation with acetic anhydride \u2192 aspirin'],
@@ -791,6 +838,7 @@ export const FORMULAS = [
     id: 'o-williamson', cat: 'organic', group: 'Ethers', t: 'Williamson ether synthesis',
     eq: 'R\u2013ONa + R\u2032\u2013X \u2192 R\u2013O\u2013R\u2032 + NaX',
     why: 'A pure SN2: alkoxide attacks the halide carbon. So use a PRIMARY halide — a tertiary halide would just eliminate to an alkene.',
+    theory: 'Theory to remember: Williamson is an SN2, so the HALIDE must be the less substituted partner and the alkoxide the more substituted — a tertiary halide will eliminate instead of coupling. To make an unsymmetrical ether, choose the pair deliberately, not the one that writes most neatly. Phenol works only with an alkyl halide and base. This is also the opposite of the ether-cleavage direction, and confusing the two is the standard error.',
     ex: {
       q: 'Prepare (a) ethoxyethane from ethanol (b) anisole from phenol.',
       steps: ['(a) C\u2082H\u2085OH + Na \u2192 C\u2082H\u2085ONa ; then + C\u2082H\u2085Br \u2192 C\u2082H\u2085OC\u2082H\u2085', '(b) C\u2086H\u2085ONa + CH\u2083I \u2192 C\u2086H\u2085OCH\u2083 (anisole)'],
@@ -803,6 +851,7 @@ export const FORMULAS = [
     id: 'o-ether-cleav', cat: 'organic', group: 'Ethers', t: 'Cleavage of ethers by HI',
     eq: 'R\u2013O\u2013R\u2032 + HI \u2192 R\u2013OH + R\u2032\u2013I   (excess HI, hot: 2R\u2032I + H\u2082O)',
     why: 'I\u207b attacks the SMALLER, less hindered carbon. The C(aryl)\u2013O bond is too strong to break, so with anisole the methyl always goes.',
+    theory: 'Theory to remember: HI cleaves an ether by first attacking the less hindered carbon through SN2, then protonating and cleaving the other side. One equivalent gives an alcohol and an alkyl iodide; excess hot HI converts BOTH sides to alkyl iodides, which is why the temperature and the amount of HI decide the product. The order of attack is the test of whether the two groups differ in size. The ranking rule: HI attacks the LESS hindered carbon first by SN2, so the order of cleavage is methyl > primary > secondary > tertiary, and a tertiary side leaves as an alcohol rather than an iodide (a tertiary carbon would rather form a cation).',
     ex: {
       q: 'Anisole + HI \u2192 ?',
       steps: ['C\u2086H\u2085\u2013O\u2013CH\u2083 : the aryl C\u2013O bond has partial double-bond character', 'So I\u207b attacks the CH\u2083 group instead', 'C\u2086H\u2085OH + CH\u2083I'],
@@ -815,6 +864,7 @@ export const FORMULAS = [
     id: 'o-acidity', cat: 'organic', group: 'Phenols', t: 'Acidity ladder for phenols and alcohols',
     eq: 'picric acid > p-nitrophenol > phenol > o-cresol > ethanol',
     why: 'Acidity is about how well the conjugate base\u2019s negative charge is stabilised. Electron-WITHDRAWING groups (–NO\u2082) spread the charge and raise acidity; electron-RELEASING groups (–CH\u2083, –OCH\u2083) intensify it and lower acidity.',
+    theory: 'Theory to remember: acidity is the stability of the conjugate BASE. Phenol is far more acidic than an alcohol because the phenoxide is resonance-stabilised; adding electron-withdrawing groups (NO₂, Cl) stabilises it further and makes the acid stronger, while electron-donating groups (CH₃, OH) weaken it. Picric acid carries three nitro groups. In water, the strongest acid of a family has the LOWEST pKₐ and the LARGEST Kₐ.',
     ex: {
       q: 'Arrange in increasing acidity and justify: phenol, o-nitrophenol, o-cresol, ethanol.',
       steps: [
@@ -833,6 +883,7 @@ export const FORMULAS = [
     id: 'o-phenol-br2', cat: 'organic', group: 'Phenols', t: 'Bromination of phenol vs benzene',
     eq: 'phenol + 3Br\u2082(aq) \u2192 2,4,6-tribromophenol\u2193 + 3HBr   (room temp, no catalyst)',
     why: 'The \u2013OH group activates the ring so strongly that no Lewis acid is needed and all three positions substitute at once, giving a WHITE precipitate.',
+    theory: 'Theory to remember: phenol needs no catalyst for bromination, because its ring is activated by the –OH oxygen lone pair donating electron density into the ring; benzene needs Br₂ with FeBr₃ or no reaction occurs. The result is the 2,4,6-tribromo product and a copious white precipitate, which is the test. Phenol also gives a violet colour with neutral FeCl₃ — the standard identification. The observation to remember: bromine water is decolourised and a white precipitate of 2,4,6-tribromophenol forms — that precipitate is the identification test, and the position of the bromines (2, 4, 6) is why the –OH must be a strongly ortho/para-directing group.',
     ex: {
       q: 'How do you distinguish phenol from benzene with bromine?',
       steps: ['Phenol + bromine water \u2192 white precipitate of 2,4,6-tribromophenol immediately', 'Benzene needs Br\u2082 with FeBr\u2083 and gives only monobromobenzene, no precipitate'],
@@ -845,6 +896,7 @@ export const FORMULAS = [
     id: 'o-amine-basicity', cat: 'organic', group: 'Amines', t: 'Basicity of amines',
     eq: 'in water: (CH\u2083)\u2082NH > CH\u2083NH\u2082 > (CH\u2083)\u2083N > NH\u2083 \u226b C\u2086H\u2085NH\u2082\ngas phase: (CH\u2083)\u2083N > (CH\u2083)\u2082NH > CH\u2083NH\u2082 > NH\u2083',
     why: 'Two effects compete: the +I effect of alkyl groups (raises basicity) and solvation of the conjugate acid by water (falls off as the ion gets bulkier). In water, 2\u00b0 wins the balance.',
+    theory: 'Theory to remember: the order in water is (CH₃)₂NH > CH₃NH₂ > (CH₃)₃N > NH₃, because the two effects fight — electron release from methyl groups increases basicity, but increasing substitution makes the ion harder to solvate, and solvation is what stabilises it. In the GAS phase the order is strictly by electron release: 3° > 2° > 1° > NH₃. Aromatic amines like aniline are far weaker, because the lone pair is delocalised into the ring.',
     ex: {
       q: 'Arrange in increasing basicity in aqueous solution: aniline, ethylamine, p-nitroaniline, NH\u2083.',
       steps: ['Aniline: lone pair delocalised into the ring \u21d2 very weak', 'p-Nitroaniline: the NO\u2082 pulls even more electron density out \u21d2 weakest', 'Ethylamine: +I effect of C\u2082H\u2085 \u21d2 stronger than NH\u2083'],
@@ -858,6 +910,7 @@ export const FORMULAS = [
     id: 'o-hoffmann', cat: 'organic', group: 'Amines', t: 'Hoffmann bromamide degradation',
     eq: 'RCONH\u2082 + Br\u2082 + 4KOH \u2192 RNH\u2082 + K\u2082CO\u2083 + 2KBr + 2H\u2082O',
     why: 'The carbonyl carbon is lost as carbonate, so the amine has ONE CARBON FEWER than the amide. This is the key fact.',
+    theory: 'Theory to remember: Hoffmann degradation takes an AMIDE to a PRIMARY amine with ONE carbon FEWER — the carbonyl carbon leaves as carbonate, which is why the product never has more carbons than the starting amide. The reagent is Br₂ in KOH. It is clean and gives only the primary amine, so it is preferred to the Gabriel synthesis for aliphatic amines.',
     ex: {
       q: 'Propanamide \u2192 ? and acetamide \u2192 ?',
       steps: ['CH\u2083CH\u2082CONH\u2082 (3 C) \u2192 CH\u2083CH\u2082NH\u2082 (2 C)', 'CH\u2083CONH\u2082 (2 C) \u2192 CH\u2083NH\u2082 (1 C)'],
@@ -871,6 +924,7 @@ export const FORMULAS = [
     id: 'o-gabriel', cat: 'organic', group: 'Amines', t: 'Gabriel phthalimide synthesis',
     eq: 'potassium phthalimide + R\u2013X \u2192 N-alkylphthalimide \u2192 (NaOH, \u0394) \u2192 RNH\u2082',
     why: 'A way to make a PURE primary amine with no secondary or tertiary contamination. The nucleophile is the phthalimide anion attacking the alkyl halide by SN2.',
+    theory: 'Theory to remember: Gabriel synthesises PRIMARY amines cleanly because the phthalimide blocks the nitrogen with one substituent, so over-alkylation to a secondary amine cannot occur. It FAILS with aryl halides — an aryl carbon will not undergo the SN2 step — so that is the one thing to check before choosing it. The final step is hydrolysis, which frees the amine and returns phthalic acid. The reagent step to remember: potassium phthalimide, then the alkyl halide, then hydrolysis. It works only with alkyl (not aryl) halides because the key step is SN2, and it gives a pure PRIMARY amine with no secondary amine side-product.',
     ex: {
       q: 'Make propan-1-amine by Gabriel synthesis starting from potassium phthalimide.',
       steps: ['Phthalimide-K + CH\u2083CH\u2082CH\u2082Br \u2192 N-propylphthalimide + KBr', 'Hydrolysis with aqueous NaOH \u2192 propan-1-amine + phthalate'],
@@ -884,6 +938,7 @@ export const FORMULAS = [
     id: 'o-tests', cat: 'organic', group: 'Amines', t: 'Distinguishing 1\u00b0, 2\u00b0 and 3\u00b0 amines',
     eq: 'Carbylamine: RNH\u2082 + CHCl\u2083 + 3KOH \u2192 RNC (foul smell) — only 1\u00b0\nHinsberg: 1\u00b0 \u2192 soluble in KOH ; 2\u00b0 \u2192 insoluble ; 3\u00b0 \u2192 no reaction',
     why: 'The carbylamine test needs two H atoms on nitrogen. The Hinsberg test (with benzenesulphonyl chloride) needs at least one H on nitrogen to form an acidic N\u2013H sulphonamide.',
+    theory: 'Theory to remember: the tests differ in what they prove. Carbylamine (a foul smell) proves a PRIMARY amine; Hinsberg separates primary (soluble sulphonamide), secondary (insoluble, no KOH), and tertiary (no reaction at all). A tertiary amine is the one that does nothing in Hinsberg yet smells amine-like. Do not confuse \'positive test\' with \'the amine reacted\' — a tertiary amine\'s positive carbylamine is not possible.',
     ex: {
       q: 'Given three bottles of methylamine, dimethylamine and trimethylamine, how do you identify them?',
       steps: [
@@ -900,6 +955,7 @@ export const FORMULAS = [
     id: 'o-hno2', cat: 'organic', group: 'Amines', t: 'Amines with nitrous acid',
     eq: '1\u00b0 aliphatic: RNH\u2082 + HNO\u2082 \u2192 ROH + N\u2082\u2191 + H\u2082O\n1\u00b0 aromatic: ArNH\u2082 + HNO\u2082 (273–278 K) \u2192 ArN\u2082\u207aCl\u207b (stable)\n2\u00b0: \u2192 N-nitrosamine (yellow oily)\n3\u00b0: \u2192 no reaction (just a salt)',
     why: 'The aliphatic diazonium ion has no ring to delocalise into, so it decomposes instantly releasing nitrogen gas. The aromatic one is stabilised by resonance and survives if kept cold.',
+    theory: 'Theory to remember: nitrous acid does something different to each class. Primary ALIPHATIC amines give nitrogen gas and an alcohol (measurable bubbling); primary AROMATIC amines form a stable diazonium salt held at 0–5 °C, and warming decomposes it to phenol and nitrogen. Secondary amines give oily N-nitrosamines, and tertiary aliphatic amines form salts without any gas at all. Which one you get, and whether gas appears, is how the classes are identified. The reagent step to remember: NaNO₂ and HCl at 0–5 °C make the nitrous acid in situ, and the temperature must stay low or the diazonium salt decomposes before it can be used.',
     ex: {
       q: 'Distinguish ethylamine from aniline using HNO\u2082.',
       steps: ['Ethylamine: brisk effervescence of N\u2082, solution gives ethanol', 'Aniline at 0\u20135 \u00b0C: no gas, gives a stable diazonium salt which couples with phenol to an orange dye'],
@@ -913,6 +969,7 @@ export const FORMULAS = [
     id: 'o-sandmeyer', cat: 'organic', group: 'Diazonium', t: 'Diazonium salt conversions — the master table',
     eq: 'ArN\u2082\u207aCl\u207b + Cu\u2082Cl\u2082/HCl \u2192 ArCl   (Sandmeyer)\n+ Cu\u2082Br\u2082/HBr \u2192 ArBr · + KI (warm) \u2192 ArI · + HBF\u2084 then \u0394 \u2192 ArF (Balz–Schiemann)\n+ H\u2083PO\u2082 \u2192 ArH · + H\u2082O, warm \u2192 ArOH · + CuCN/KCN \u2192 ArCN',
     why: 'The diazonium group is the best leaving group in aromatic chemistry. It lets you put almost any group onto a ring at a position you control — something direct substitution cannot do.',
+    theory: 'Theory to remember: the diazonium salt is the master intermediate — every group of a benzene ring can be introduced from it, and each is a named reaction: Cu₂Cl₂ for Cl, Cu₂Br₂ for Br, CuCN for CN, KI for I, HBF₄ and heat for F, aqueous acid and heat for OH, H₃PO₂ for H (removal of the amine group). A diazonium salt is stable only at 0–5 °C and it is explosive if kept in the solid form; that is why it is always used the moment it is made.',
     ex: {
       q: 'Convert aniline into (a) chlorobenzene (b) phenol (c) benzene (d) benzonitrile.',
       steps: [
@@ -929,6 +986,7 @@ export const FORMULAS = [
     id: 'o-azo', cat: 'organic', group: 'Diazonium', t: 'Azo coupling',
     eq: 'with phenol (pH 9–10): \u2192 p-hydroxyazobenzene, ORANGE\nwith aniline (pH 4–5): \u2192 p-aminoazobenzene, YELLOW',
     why: 'Coupling is electrophilic substitution by the diazonium ion on an activated ring. The pH matters: too acidic and phenol is not ionised (not activated enough); too alkaline and the diazonium ion is converted to a non-electrophilic species.',
+    theory: 'Theory to remember: azo coupling joins a diazonium salt to an ACTIVATED ring — phenol or aniline — to give a long conjugated system, which is why azo dyes are brightly coloured. The reaction needs a specific pH: mildly basic (9–10) for phenol, mildly acidic (4–5) for aniline, because in acid the phenol is not in its more reactive phenoxide form. The –OH group directs para, or ortho if para is blocked.',
     ex: {
       q: 'How would you confirm that a compound is an aromatic primary amine?',
       steps: ['Diazotise it at 0\u20135 \u00b0C with NaNO\u2082/HCl', 'Add it to alkaline phenol solution', 'An orange dye (p-hydroxyazobenzene) appears'],
@@ -942,6 +1000,7 @@ export const FORMULAS = [
     id: 'o-aniline-protect', cat: 'organic', group: 'Diazonium', t: 'Protecting the \u2013NH\u2082 group',
     eq: 'aniline + (CH\u2083CO)\u2082O \u2192 acetanilide \u2192 (Br\u2082) \u2192 p-bromoacetanilide \u2192 (H\u207a/H\u2082O) \u2192 p-bromoaniline',
     why: 'Direct bromination of aniline gives the 2,4,6-tribromo compound, and direct nitration in strong acid gives 47% meta (because aniline is protonated to the meta-directing anilinium ion). Acetylation reduces the activation and shields the nitrogen.',
+    theory: 'Theory to remember: the –NH₂ group is a strong activating group, so direct bromination would put bromines everywhere; it is also easily oxidised. Acetylation turns it into the much less activating –NHCOCH₃, which controls the bromination to the monobromo product and protects it. The protecting group is removed by hydrolysis at the end. The question \'why acetylate first?\' is answered by that protection step.',
     ex: {
       q: 'Why does direct nitration of aniline give 47% m-nitroaniline?',
       steps: [
@@ -959,6 +1018,7 @@ export const FORMULAS = [
     id: 'o-glucose', cat: 'organic', group: 'Biomolecules', t: 'Glucose — what each reagent proves',
     eq: 'HI/\u0394 \u2192 n-hexane · Br\u2082 water \u2192 gluconic acid · conc. HNO\u2083 \u2192 saccharic acid · Na/Hg + H\u2082O \u2192 sorbitol · \u0394 with PhNHNH\u2082 \u2192 osazone',
     why: 'Each reaction is evidence for one structural feature: a straight six-carbon chain, an aldehyde group, a terminal CH\u2082OH, and the presence of a carbonyl.',
+    theory: 'Theory to remember: each reagent proves a different thing about glucose, and the list is worth memorising as a set. Br₂ water oxidises only the aldehyde (a mild reagent, gives gluconic acid, proves ALDOSE); HNO₃ oxidises both ends (saccharic acid, proves the open chain); Fehling\'s and Tollens\' prove the FREE aldehyde (reducing sugar); excess phenylhydrazine forms an osazone (proves the relative positions of C1 and C2); HI and heat reduces it to n-hexane (proves it is a straight chain of six carbons); acetic anhydride proves five OH groups. Glucose mutarotates and forms two anomers, so it does not have one fixed rotation.',
     ex: {
       q: 'Match each observation to the feature it proves.',
       steps: [
@@ -977,6 +1037,7 @@ export const FORMULAS = [
     id: 'o-sugars', cat: 'organic', group: 'Biomolecules', t: 'Reducing vs non-reducing sugars',
     eq: 'reducing: glucose, fructose, maltose, lactose\nnon-reducing: sucrose',
     why: 'A sugar is reducing only if it has a FREE anomeric carbon (the hemiacetal carbon). In sucrose, glucose C-1 is joined to fructose C-2, so both anomeric carbons are locked in the glycosidic bond.',
+    theory: 'Theory to remember: a sugar is reducing if it has a FREE anomeric aldehyde or ketone — glucose, fructose, maltose, lactose all reduce Fehling\'s. Sucrose does NOT, because both anomeric carbons are locked inside the glycosidic bond; that single fact separates it from every other common sugar. Non-reducing does not mean unreactive: sucrose hydrolyses to give glucose and fructose, which do reduce.',
     ex: {
       q: 'Sucrose does not reduce Tollens\u2019 reagent, but after boiling with dilute acid it does. Explain.',
       steps: [
@@ -993,6 +1054,7 @@ export const FORMULAS = [
     id: 'o-bond', cat: 'organic', group: 'Biomolecules', t: 'The three bonds of life',
     eq: 'peptide bond: \u2013CO\u2013NH\u2013 (amino acids)\nglycosidic bond: C\u2013O\u2013C between sugars\nphosphodiester bond: 3\u2032\u21925\u2032 sugar\u2013phosphate\u2013sugar (DNA/RNA)',
     why: 'Each polymer is defined by its linkage. Quote the right bond name and the right monomers and you have the mark.',
+    theory: 'Theory to remember: the three bonds of life differ in what breaks them. A peptide bond is a covalent amide, so it needs hydrolysis (enzyme or strong acid), not heat. A hydrogen bond is weak and breaks on heating or on changing the pH — that is what denaturation is, and it is reversible in principle. Disulphide bridges are covalent but reduced by reducing agents. The order of breaking under heat is hydrogen bonds first, then the covalent backbone.',
     ex: {
       q: 'Name the linkage in (a) a polypeptide (b) maltose (c) DNA, and the monomer in each.',
       steps: ['(a) peptide bond, monomers are \u03b1-amino acids', '(b) glycosidic bond (C-1 to C-4), monomers are glucose', '(c) 3\u2032\u21925\u2032 phosphodiester bond, monomers are nucleotides'],
