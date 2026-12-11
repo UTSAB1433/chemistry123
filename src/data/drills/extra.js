@@ -85,7 +85,13 @@ const EXTRA = {
       const n = pick([1, 2, 3]);
       const pka = pick([{ 1: 8.4, 2: 4.1, 3: 0.4 }]);
       const ka = Math.pow(10, -pka[n]);
-      return { q: `The pKₐ of a chlorophenol with ${n} chlorine${n > 1 ? 's' : ''} on the ring is ${pka[n]}. Calculate Kₐ (mol L⁻¹).`, a: ka, tol: ka * 0.05, steps: [`Kₐ = 10^(−pKₐ) = 10^(−${pka[n]})`, `Kₐ = ${ka.toExponential(2)}`] };
+      return {
+        q: `The pKₐ of a chlorophenol with ${n} chlorine${n > 1 ? 's' : ''} on the ring is ${pka[n]}. Calculate Kₐ (mol L⁻¹).`,
+        a: ka, tol: ka * 0.05,
+        alsoEq: 'pKₐ = −log₁₀ Kₐ    ⇔    Kₐ = 10^(−pKₐ)',
+        steps: [`Kₐ = 10^(−pKₐ) = 10^(−${pka[n]})`, `Kₐ = ${ka.toExponential(2)}`],
+        insight: 'Each chlorine pulls electron density out of the ring, so the phenoxide ion is better stabilised and the acid is stronger — pKₐ falls and Kₐ rises.',
+      };
     }),
   ],
 
