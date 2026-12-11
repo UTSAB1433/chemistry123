@@ -1780,6 +1780,11 @@ function formulaCard(f) {
           <div class="fans"><span>\u2713</span> ${esc(f.ex.a)}</div>
         </div>` : ''}
 
+        ${f.theory ? `<div class="fblock ftrapblock" style="border-color:rgba(124,92,255,.35);background:rgba(124,92,255,.06)">
+          <div class="fblabel">\u{1F4D8} The theory you must be able to say</div>
+          <p class="fwhy">${esc(f.theory)}</p>
+        </div>` : ''}
+
         ${f.hook ? `<div class="fhook"><span>\u{1F4A1}</span> ${esc(f.hook)}</div>` : ''}
 
         ${f.trapLine ? `<div class="fblock ftrapblock">
@@ -1954,7 +1959,7 @@ function viewFormulas() {
     if (fmState.cat !== 'all' && f.cat !== fmState.cat) return false;
     if (fmState.masteredOnly && !fmMastered(f.id)) return false;
     if (!q) return true;
-    return [f.t, f.eq, f.group, f.why, f.ex?.q, f.ex?.a, f.hook || ''].join(' ').toLowerCase().includes(q);
+    return [f.t, f.eq, f.group, f.why, f.theory || '', f.ex?.q, f.ex?.a, f.hook || ''].join(' ').toLowerCase().includes(q);
   });
   const counts = (id) => FORMULAS.filter((f) => f.cat === id).length;
   const activeCat = CATEGORIES.find((c) => c.id === fmState.cat);
@@ -1970,12 +1975,12 @@ function viewFormulas() {
   return `
     <div class="fmhero">
       <div>
-        <h1 style="font-size:32px;margin-bottom:6px">Formula &amp; reaction sheet</h1>
-        <p style="margin:0;max-width:620px">Every entry explains itself: what the equation says, what each symbol stands for, a worked example, the trap, and a practice run that builds fresh questions until you have it.</p>
+        <h1 style="font-size:32px;margin-bottom:6px">Formula, reaction &amp; theory sheet</h1>
+        <p style="margin:0;max-width:620px">Every entry is a whole topic, not just an equation: the reaction, what each symbol stands for, <b>the theory you must be able to say</b> — why it happens and what wins when two cases are compared — a worked example, the trap, and a practice run that builds fresh questions until you have it.</p>
       </div>
       <div class="fmhero-stat">
         <div class="n">${masteredCount}<span>/${FORMULAS.length}</span></div>
-        <div class="l">formulas mastered</div>
+        <div class="l">topics mastered</div>
       </div>
     </div>
 
