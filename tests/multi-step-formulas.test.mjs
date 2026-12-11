@@ -75,17 +75,43 @@ console.log('\n--- every multi-step question names the relation it needs ---');
 /* -------------------------------- 2. the card in the screenshot ----------- */
 console.log('\n--- the card on screen for the ΔG° question ---');
 {
-  const f = FORMULAS.find((x) => x.id === 'p-emf');
-  const gen = (RECIPES['p-emf'] || []).find((g) => { const q = g(); return q && q.fmt === 'multi-step'; });
-  assert.ok(gen, 'the ΔG° multi-step generator exists');
-  // open the drill for that formula, forcing the multi-step format
-  window.__fmDrillStartFor('p-emf', 'multi-step');
-  const card = $('.qwrap');
-  const text = card.textContent.replace(/\s+/g, ' ');
-  if (!/E°/.test(text)) fail('the card lost the E°cell formula');
-  if (!/nFE/.test(text)) fail(`the card does not show ΔG° = −nFE°: “${text.slice(text.indexOf('formulas in this question'), text.indexOf('formulas in this question') + 160)}”`);
-  if (!/BOTH relations/.test(text)) fail('the card does not say the question needs both relations');
-  ok('the card shows E°cell AND ΔG° = −nFE°, and says both are needed');
+  /* The ΔG° question used to live on the “Standard EMF of a cell” sheet, which
+     is why its card looked like the wrong formula. It now lives on the sheet it
+     belongs to, where the card needs no second relation at all — the sheet IS
+     the relation. Both facts are asserted: the question is on the Gibbs sheet,
+     and the card there shows −nFE. */
+  const onEmf = (RECIPES['p-emf'] || []).map((g) => g()).filter((q) => q && /ΔG°/.test(String(q.q)));
+  assert.equal(onEmf.length, 0, 'no ΔG° question is filed under Standard EMF of a cell');
+  const gen = (RECIPES['p-dg'] || []).find((g) => { const q = g(); return q && q.fmt === 'multi-step'; });
+  assert.ok(gen, 'the ΔG° multi-step generator lives on the Gibbs sheet');
+
+  window.__fmDrillStartFor('p-dg', 'multi-step');
+  const text = $('.qwrap').textContent.replace(/\s+/g, ' ');
+  if (!/ΔG°\s*=\s*[−-]nFE/.test(text)) fail('the Gibbs card does not show ΔG° = −nFE°');
+  if (!/E°/.test(text)) fail('the Gibbs card no longer shows the E°cell step the question needs first');
+  // and the answer is marked correct on screen
+  const d = window.__fmDrill;
+  const inp = $('#drill-in');
+  inp.value = String(d.current.a);
+  inp.dispatchEvent(new window.Event('input', { bubbles: true }));
+  $('#drill-check').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  if (!/Correct/.test($('#drill-fb').textContent)) fail('the ΔG° question marked its own answer wrong');
+  ok('the ΔG° question is on the Gibbs sheet, its card shows both relations, and it marks correctly');
+}
+
+/* ------------------- 3. a question that DOES cross names the crossing ----- */
+console.log('\n--- a question that crosses to another sheet names it ---');
+{
+  // p-emf's multi-step compares two cells — both steps are its own relation,
+  // so nothing extra is needed; the crossing cases are asserted in (1) above.
+  const crossing = [];
+  for (const f of FORMULAS) {
+    (RECIPES[f.id] || []).forEach((g) => {
+      const q = g();
+      if (q && q.fmt === 'multi-step' && q.alsoEq) crossing.push(`${f.id}: ${q.alsoEq.slice(0, 40)}`);
+    });
+  }
+  ok(crossing.length ? `${crossing.length} crossing question(s) name their second relation` : 'no question needs a second relation any more');
 }
 
 if (problems.length) {
