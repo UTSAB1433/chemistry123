@@ -1608,6 +1608,23 @@ function wireMistakes() {
 const fmState = { cat: 'all', q: '', open: {}, drill: null, masteredOnly: false };
 // exposed only so the test harness can read the answer it should type
 try { Object.defineProperty(window, '__fmDrill', { get: () => fmState.drill, configurable: true }); } catch { /* ignore */ }
+/* test hook: open a drill on a named format without walking the whole
+   sequence — the tests drive real screens, not internals, wherever they can */
+try {
+  Object.defineProperty(window, '__fmDrillStartFor', {
+    value: (id, fmt) => {
+      startFormulaDrill(id);
+      const f = FORMULAS.find((x) => x.id === id);
+      const q = f ? drillFor(f, fmt)() : null;
+      if (!q) return null;
+      fmState.drill.current = q;
+      fmState.drill.currentFmt = q.fmt || fmt;
+      render();
+      return q;
+    },
+    configurable: true,
+  });
+} catch { /* ignore */ }
 
 /* ---------- formula practice: 5 to master, then endless fresh questions ----------
  * Every formula has a generator, so each practice run builds NEW questions with
@@ -2203,8 +2220,10 @@ function viewDrill() {
       </div>
 
       <div class="card" style="margin-top:14px;padding:13px 16px">
-        <div class="fblabel" style="margin-bottom:6px">The formula you are drilling</div>
+        <div class="fblabel" style="margin-bottom:6px">${cur.alsoEq ? 'The formulas in this question' : 'The formula you are drilling'}</div>
         <div class="feq" style="margin:0">${esc(f.eq)}</div>
+        ${cur.alsoEq ? `<div class="feq" style="margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)">${esc(cur.alsoEq)}</div>
+        <div class="tiny" style="margin-top:6px">This question needs BOTH relations — the sheet you are practising is the first one.</div>` : ''}
       </div>
     </div>`;
 }

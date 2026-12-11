@@ -20,7 +20,18 @@ const RECIP = {
       const cat = pick([0.80, 1.36, 0.34]), an = pick([-0.76, -0.44, -0.25]);
       const E = cat - an, n = pick([2, 2, 3, 6]);
       const dG = -n * 96500 * E;
-      return { fmt: 'multi-step', q: `A cell has E°(cathode) = ${cat} V and E°(anode) = ${an} V, with n = ${n} electrons. Find ΔG° in kJ mol⁻¹ (F = 96500). Two steps.`, a: dG / 1000, unit: 'kJ mol⁻¹', steps: [`Step 1 — EMF: ${cat} − (${an}) = ${E.toFixed(2)} V`, `Step 2 — ΔG° = −nFE° = −${n} × 96500 × ${E.toFixed(2)}`, `ΔG° = ${(dG / 1000).toFixed(1)} kJ mol⁻¹`] };
+      /* Two relations, and the card must show BOTH: the sheet you are drilling
+         gives E°cell, and the thing asked for needs ΔG° = −nFE°. Showing only
+         the first made the card look like the wrong formula entirely. */
+      return {
+        fmt: 'multi-step',
+        q: `A cell has E°(cathode) = ${cat} V and E°(anode) = ${an} V, with n = ${n} electrons. Find ΔG° in kJ mol⁻¹ (F = 96500). Two steps.`,
+        a: dG / 1000, unit: 'kJ mol⁻¹',
+        alsoEq: 'ΔG° = −nFE°   (F = 96500 C, so ΔG° comes out in J — divide by 1000)',
+        steps: [`Step 1 — EMF: E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V`, `Step 2 — ΔG° = −nFE° = −${n} × 96500 × ${E.toFixed(2)}`, `ΔG° = ${(dG / 1000).toFixed(1)} kJ mol⁻¹`],
+        insight: 'A spontaneous cell has a POSITIVE E°cell and therefore a NEGATIVE ΔG°. The two signs are always opposite — that is a free check on your answer.',
+        trap: `Subtracting the anode potential the wrong way round: E°(anode) = ${an} V is already negative, so E°cell = ${cat} − (${an}) = ${E.toFixed(2)} V, not ${(cat + an).toFixed(2)} V.`,
+      };
     },
     /* feasibility reasoning */
     () => {
@@ -57,7 +68,14 @@ const RECIP = {
     () => {
       const pH = pick([1, 2, 3, 4, 5, 6]);
       const E = -(0.0591) * pH;
-      return { fmt: 'multi-step', q: `A hydrogen electrode is coupled to SHE and gives a cell EMF of ${E.toFixed(3)} V. What is the pH of the hydrogen-electrode compartment?`, a: pH, steps: ['For a hydrogen electrode vs SHE at 298 K: E = −0.0591 × pH', `pH = ${Math.abs(E).toFixed(3)}/0.0591 = ${pH.toFixed(1)}`, `pH ≈ ${pH}`] };
+      return {
+        fmt: 'multi-step',
+        q: `A hydrogen electrode is coupled to SHE and gives a cell EMF of ${E.toFixed(3)} V. What is the pH of the hydrogen-electrode compartment?`,
+        a: pH,
+        alsoEq: 'E = −0.0591 × pH   (hydrogen electrode against SHE at 298 K)',
+        steps: ['For a hydrogen electrode vs SHE at 298 K: E = −0.0591 × pH', `pH = ${Math.abs(E).toFixed(3)}/0.0591 = ${pH.toFixed(1)}`, `pH ≈ ${pH}`],
+        insight: 'Every decade of H⁺ concentration moves this EMF by 0.0591 V, so the pH is just the voltage divided by 0.0591.',
+      };
     },
   ],
 
@@ -494,7 +512,14 @@ const RECIP = {
     () => {
       const medium = pick(['acidic', 'neutral', 'alkaline']);
       const e = medium === 'acidic' ? 5 : medium === 'neutral' ? 3 : 1;
-      return { fmt: 'multi-step', q: `Calculate the equivalent mass of KMnO₄ (M = 158) in ${medium} medium. Two steps: find n from the medium, then divide.`, a: 158 / e, tol: 0.5, steps: [`n = ${e} in ${medium} medium`, `equivalent mass = 158/${e} = ${(158 / e).toFixed(1)}`] };
+      return {
+        fmt: 'multi-step',
+        q: `Calculate the equivalent mass of KMnO₄ (M = 158) in ${medium} medium. Two steps: find n from the medium, then divide.`,
+        a: 158 / e, tol: 0.5,
+        alsoEq: 'equivalent mass = molar mass / n   (n = electrons taken up by one MnO₄⁻)',
+        steps: [`n = ${e} in ${medium} medium`, `equivalent mass = 158/${e} = ${(158 / e).toFixed(1)}`],
+        insight: `Equivalent mass is the mass that carries one mole of electrons, so it changes with the medium: ${(158 / e).toFixed(1)} here, ${(158 / 5).toFixed(1)} in acidic medium.`,
+      };
     },
     txt('reasoning', 'How many moles of electrons does one mole of MnO₄⁻ accept in strongly acidic medium?', '5', ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O.', 'The change is +7 → +2, so five electrons.'], /^5\b|five/),
     order('compare', 'Order the number of electrons taken by one MnO₄⁻, most first: in acidic medium, in neutral/basic medium, in very strong alkali (manganate).', ['in acidic medium', 'in neutral/basic medium', 'in very strong alkali (manganate)'], '5e⁻ (→Mn²⁺) > 3e⁻ (→MnO₂) > 1e⁻ (→MnO₄²⁻).'),
