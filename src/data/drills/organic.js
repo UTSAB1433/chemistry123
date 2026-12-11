@@ -119,7 +119,7 @@ const RECIP = {
       { rx: 'C₆H₅Br + CH₃Br + 2Na', p: 'C₆H₅CH₃', why: 'aryl + alkyl is Wurtz–Fittig: toluene' },
       { rx: '2 C₆H₅Br + 2Na', p: 'C₆H₅–C₆H₅', why: 'two aryl halides is the Fittig reaction: biphenyl' },
     ], (c) => ({ q: `What is the organic product of ${c.rx}? (Type the condensed formula.)`, a: c.p, steps: [`Product: ${c.p}`, c.why], check: (v) => String(v).replace(/[\s–\-—]/g, '').toUpperCase() === c.p.replace(/[\s–\-—]/g, '').toUpperCase() })),
-    txt('reasoning', 'Wurtz coupling fails badly with tertiary alkyl halides. Why?', 'eliminat', ['Tertiary halides prefer to lose HX (elimination) rather than be attacked.', 'So you get alkenes instead of the coupled alkane.'], /eliminat|alkene|e2/i),
+    txt('reasoning', 'Wurtz coupling fails badly with tertiary alkyl halides. Why?', 'elimination', ['Tertiary halides are too crowded for the SN2 step that Wurtz needs, so they lose HX (elimination) instead.', 'You get an alkene instead of the coupled alkane.'], /eliminat|alkene|e2|hindran/i, 'Steric hindrance blocks the backside attack the Wurtz coupling needs, so the halide takes the E2 route and gives an alkene.'),
   ],
 
   'o-iodoform': [

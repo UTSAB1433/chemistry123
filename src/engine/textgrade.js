@@ -54,9 +54,21 @@ const STOP = new Set((
   'he she they them his her their we you your i me my our us'
 ).split(/\s+/));
 
+/**
+ * A crude but STRONG stem: every word is cut to at most six characters.
+ *
+ * This used to strip suffixes only, so “elimination” stayed “elimination” while
+ * the model answer's truncated “eliminat” stayed “eliminat” — two spellings of
+ * the same idea that never matched each other. Six characters is short enough
+ * that “elimination/eliminat”, “substitution/substitut”, “dehydrohalogenation/
+ * dehydrohalogen” all collapse to the same stem, and long enough that distinct
+ * chemical words (“oxidising” / “oxidised” collapse, “acid” / “acidity” stay
+ * apart from “base”).
+ */
 const stem = (w) => {
   if (w.length <= 4) return w;
-  return w.replace(/(ies)$/, 'y').replace(/(ses|es)$/, 's').replace(/(ing|ed|es|s)$/, '').replace(/e$/, '') || w;
+  const cut = w.replace(/(ies)$/, 'y').replace(/(ses|es)$/, 's').replace(/(ing|ed|es|s)$/, '').replace(/e$/, '') || w;
+  return cut.length > 6 ? cut.slice(0, 6) : cut;
 };
 
 /** the words that actually mean something, with subscripts/dashes already folded */
@@ -73,7 +85,20 @@ const YESNO = {
   yes: 'yes', y: 'yes', yeah: 'yes', positive: 'yes', pos: 'yes', true: 'yes', present: 'yes', feasible: 'yes', spontaneous: 'yes',
   no: 'no', n: 'no', not: 'no', negative: 'no', neg: 'no', false: 'no', absent: 'no', infeasible: 'no', impossible: 'no',
 };
-const isYesNo = (a) => Boolean(YESNO[normText(a).split(' ')[0]]);
+/**
+ * Is this question answered by a verdict, or by a substance/quantity?
+ *
+ * The test used to look at the FIRST WORD of the model answer and nothing else.
+ * “negative” alone is a verdict, but “positive, not spontaneous” is an answer
+ * with a reason attached, and routing it to the yes/no branch rejected every
+ * full-sentence reply with “this one needs a plain yes or no”. A model answer
+ * that is a phrase is not a yes/no answer; only a single word is.
+ */
+const isYesNo = (a) => {
+  const words = normText(a).split(/\s+/).filter(Boolean);
+  if (words.length !== 1) return false;
+  return Boolean(YESNO[words[0]]);
+};
 
 /** species named anywhere in a stem: He, N₂, CO₂, Mg, H₂SO₄ … */
 export const speciesIn = (text) => (String(text || '').match(/(?:^|[\s,(])([A-Z][a-z]?[0-9]?|[A-Z]{2,3})(?=[\s,:.)]|$)/g) || [])
@@ -495,7 +520,17 @@ for (const [key, names] of Object.entries(COMMON_NAMES)) {
 function namesFor(formula) {
   const id = identity(formula);
   if (!id) return [];
-  return [...new Set(NAME_INDEX.get(id) || [])];
+  /* The model answer may ITSELF be a common name — “chloroform”, “propanone”.
+     A name has no molecular formula, so the index found nothing for it and the
+     “different compound” list then rejected the model answer as being a
+     different compound from itself. A name is looked up in both directions. */
+  const names = new Set(NAME_INDEX.get(id) || []);
+  const own = normText(formula);
+  for (const [, group] of NAME_INDEX) {
+    if (!group.some((n) => normText(n) === own)) continue;
+    for (const n of group) names.add(n);
+  }
+  return [...names];
 }
 
 /** names of OTHER compounds — never accepted for a structure answer */
@@ -527,7 +562,10 @@ export function nameMatch(raw, answer) {
   if (accepted.size && [...accepted].some((n) => padded.includes(` ${normText(n)} `) || v === normText(n))) return { ok: true };
   // did they name a different compound of the same family?
   const said = NOT_THIS_ONE.find((n) => has(v, n));
-  if (said && !accepted.has(normText(said))) return { ok: false, said };
+  /* …and it must not be the model answer itself. Without this guard the message
+     read “chloroform is a different compound — this question is asking for
+     chloroform”, which is nonsense, and the correct answer was marked wrong. */
+  if (said && normText(said) !== normText(answer) && !accepted.has(normText(said))) return { ok: false, said };
   return { ok: null };
 }
 
@@ -579,10 +617,6 @@ export function overlap(raw, cur) {
 /**
  * @returns {{ok: boolean, why: string}} verdict plus a one-line reason
  */
-/* An admission of not knowing is not an answer. Saying so is far kinder than
-   "nothing you wrote appears in the model answer". */
-const GIVING_UP = /^(idk|i dk|i dont know|i don't know|dont know|don't know|dk|no idea|not sure|unsure|i have no idea|idts|skip|pass|\?+)$/i;
-
 /* ---------------- a number is a number, however it is spelled --------------- */
 const NUMBER_WORD = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
@@ -617,6 +651,18 @@ export function assertedNumber(raw) {
   if (w && Object.prototype.hasOwnProperty.call(NUMBER_WORD, w[1])) return NUMBER_WORD[w[1]];
   return null;
 }
+
+/* An admission of not knowing is not an answer. Saying so is far kinder than
+   "nothing you wrote appears in the model answer". The second alternative
+   catches the same admission dressed up in a sentence — “I have not studied
+   this chapter yet” — which used to score as a real answer because it happened
+   to share a stray word with the model. */
+const GIVING_UP = new RegExp(
+  '^(idk|i dk|i dont know|i don\'t know|dont know|don\'t know|dk|no idea|not sure|unsure|i have no idea|idts|skip|pass|\\?+)$'
+  + '|\\b(?:have|has|had|did|do)\\s+not\\s+(?:studied|learnt|learned|read|covered|revised|prepared)\\b'
+  + '|\\bnot\\s+(?:studied|learnt|learned|covered)\\b'
+  + '|\\bi\\s+(?:don\'t|dont|do not)\\s+know\\b'
+  + '|\\bno\\s+idea\\b|\\b(?:can\'t|cannot)\\s+remember\\b', 'i');
 
 export function gradeText(cur, raw) {
   const v = normText(raw);
@@ -668,7 +714,15 @@ export function gradeText(cur, raw) {
     if (acc instanceof RegExp) { if (acc.test(String(raw))) return { ok: true, why: 'accepted alternative' }; continue; }
     const n = normText(acc);
     if (!n) continue;
-    if (v === n || (` ${v} `).includes(` ${n} `) || (n.length >= 4 && v.includes(n))) return { ok: true, why: 'accepted alternative' };
+    const ansWords = v.split(/\s+/).filter(Boolean).length;
+    /* A short synonym (“water”, “no”) inside a long sentence does not make that
+       sentence an answer: “sodium reacts with water to give hydrogen” contains
+       “water” and says nothing about a Grignard reagent. Whole-word equality is
+       the only acceptance for a ONE-WORD synonym; a longer phrase may appear
+       inside a sentence, as in “it is a colligative property”. */
+    const whole = v === n || (` ${v} `).includes(` ${n} `);
+    if (whole && (n.includes(' ') || ansWords <= 6)) return { ok: true, why: 'accepted alternative' };
+    if (n.length >= 4 && v.includes(n) && !n.includes(' ') && ansWords <= 6) return { ok: true, why: 'accepted alternative' };
   }
 
   // 2. contradictions the template forbids outright
@@ -677,12 +731,22 @@ export function gradeText(cur, raw) {
     if (rx.test(String(raw))) return { ok: false, why: 'contradicts the answer' };
   }
 
-  // 3. yes / no
+  /* 3. yes / no — but a verdict given WITH ITS REASON is still the verdict.
+     This used to reject anything longer than eight words as “not a yes/no
+     answer”, so “It is negative, because Ea is positive” — a better answer than
+     the one-word version — was marked wrong. The verdict is read from the whole
+     answer now; extra reasoning is a bonus, never a disqualification. */
   if (isYesNo(cur.a)) {
     const want = YESNO[a.split(' ')[0]];
     const words = v.split(' ');
-    if (words.length > 8) return { ok: false, why: 'not a yes/no answer' };
-    for (const w of words.slice(0, 4)) if (YESNO[w]) return { ok: YESNO[w] === want, why: YESNO[w] === want ? 'yes/no matches' : 'yes/no does not match' };
+    for (const w of words) {
+      const key = w.replace(/[^a-z']/g, '');
+      if (!YESNO[key]) continue;
+      // “not spontaneous” is a verdict for “spontaneous”, not a bare “no”
+      const idx = words.indexOf(w);
+      if (key === 'no' && YESNO[words[idx + 1]?.replace(/[^a-z']/g, '')]) continue;
+      return { ok: YESNO[key] === want, why: YESNO[key] === want ? 'yes/no matches' : 'yes/no does not match' };
+    }
     return { ok: false, why: 'no yes/no verdict found' };
   }
 
@@ -725,7 +789,43 @@ export function gradeText(cur, raw) {
   }
 
   // 5. the model answer, said in the student's own words
-  if (a && (v === a || (` ${v} `).includes(` ${a} `))) return { ok: true, why: 'matches the model answer' };
+  /* NEGATION IS PART OF THE ANSWER. “not feasible” and “feasible” are opposite
+     verdicts, and “no hydrogen” is not “hydrogen”. If the model answer carries a
+     negation and the student's answer does not, the student has said the
+     opposite of what was asked — whatever else the two share. */
+  /* A negation has two spellings: a separate word (“not feasible”) and a
+     prefix inside one (“infeasible”, “impossible”, “insoluble”, “non-polar”).
+     Both count as saying the negation — but only when the word really carries
+     it, so this is a small list of the prefixes chemistry actually uses, not
+     “every word beginning with im”. */
+  const NEGATED = /\b(not|no|never|cannot|can't|none|neither|without)\b|\b(?:in|im|un|non|il|ir)(?:feasible|possible|soluble|stable|polar|spontaneous|reactive|coloured|colored|oxidising|oxidizing|reducing|electrolyte|conductor|aromatic|biodegradable)\w*\b/;
+  /* The negation may be spelled inside a word — “infeasible” for “not
+     feasible”, “nonspontaneous” for “not spontaneous”. That is the SAME claim,
+     so it is accepted outright. */
+  const NEG_PREFIX = (neg, pos) => new RegExp(`\\b(?:${neg})${pos}\\w*\\b`);
+  const PREFIXED = { feasible: 'in', possible: 'im', soluble: 'in', stable: 'un', polar: 'non',
+    spontaneous: 'non', reactive: 'un', coloured: 'un', colored: 'un' };
+  if (NEGATED.test(a)) {
+    const bareA = a.replace(NEGATED, ' ').replace(/\s+/g, ' ').trim();
+    for (const [pos, pre] of Object.entries(PREFIXED)) {
+      if (!bareA.split(/\s+/).includes(pos)) continue;
+      if (NEG_PREFIX(pre, pos).test(v)) return { ok: true, why: 'the same negation, spelled inside the word' };
+    }
+  }
+  if (NEGATED.test(a) && !NEGATED.test(v)) {
+    const bare = a.replace(NEGATED, ' ').replace(/\s+/g, ' ').trim();
+    if (bare && (v === bare || (` ${v} `).includes(` ${bare} `) || contentWords(bare).every((w) => v.includes(w)))) {
+      return { ok: false, why: `the model answer says “${String(cur.a).trim()}” — your answer has lost the “not”` };
+    }
+  }
+
+  /* A one-word model answer inside a long sentence: the sentence must actually
+     be ABOUT that word. “Sodium reacts with water to give hydrogen” contains
+     “water” but is not an answer about a Grignard reagent, so the model word has
+     to be a real share of the answer, not a passing mention. */
+  if (a && (v === a || ((` ${v} `).includes(` ${a} `) && (a.includes(' ') || v.split(/\s+/).filter(Boolean).length <= 8)))) {
+    return { ok: true, why: 'matches the model answer' };
+  }
   // without its locants: "tribromophenol" for "2,4,6-tribromophenol"
   const bare = a.replace(/^[0-9,\-.\s]+/, '').trim();
   if (bare && bare !== a && (v === bare || v.includes(bare)) && bare.length >= 5) return { ok: true, why: 'name matches (locants omitted)' };
@@ -783,13 +883,34 @@ export function gradeText(cur, raw) {
   // a single-word model answer ("weak") is shorthand for a whole argument, so a
   // reasoning answer is judged on the IDEAS in the worked solution, not on that
   // one word.
+  /* For a WHY question, the answer must land on what the model answer is
+     actually about — not merely share some vocabulary with the working. The
+     yardstick is the model's own key word: “why does Wurtz fail with tertiary
+     halides?” is answered by ELIMINATION, and an answer that discusses sodium
+     and ether and alkanes without ever saying it has not answered the question.
+     Long answers get the lower vocabulary threshold above, never a lower
+     standard of relevance. */
+  const anchorStems = new Set(contentWords(cur.a).filter((w) => w.length >= 3));
+  const anchorHit = anchorStems.size > 0 && hits.some((h) => anchorStems.has(h));
+  /* A short answer that names the key idea IS the answer — “elimination takes
+     over” is three words and completely correct. A long answer needs the key
+     idea PLUS supporting hits, because length offers no excuse for missing it. */
   const enough = reasoning
-    ? (distinctHits >= 2 || (typed.length <= 6 && distinctHits >= 2) || (typed.length <= 3 && distinctHits >= 1))
+    ? (anchorHit && (distinctHits >= 2 || typed.length <= 4))
     : (multiWord ? distinctHits >= Math.max(2, Math.ceil(anchorWords.length / 2)) : anchorHits.length >= 1);
   const anchored = reasoning
     ? (distinctHits >= 2 || typed.length <= 6)
     : anchorHits.length >= 1;
-  const tidy = ratio >= 0.34;   // most of what they wrote must be on topic
+  /* “Most of what they wrote must be on topic.”
+     A LONG answer necessarily contains words the two-line worked solution never
+     uses — the reason, the mechanism, the consequences — and on a two-line
+     model that made the threshold 0.34 impossible for a full-sentence answer
+     that was completely correct. The share required falls as the answer grows,
+     because there is genuinely more to say than the model says; a keyword
+     puddle still fails on `enough`/`anchored`, and a short answer still has to
+     be almost entirely on topic. */
+  const tidyFloor = typed.length >= 24 ? 0.14 : typed.length >= 12 ? 0.2 : 0.34;
+  const tidy = ratio >= tidyFloor;
   if (enough && anchored && tidy) {
     const opposite = saysOpposite(raw, cur);
     if (opposite) return { ok: false, why: `says the opposite of the model answer (it is ${opposite}, not this)` };
