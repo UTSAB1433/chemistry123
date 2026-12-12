@@ -10,6 +10,7 @@ import {
 } from './engine/state.js';
 import { esc, toast, ring, renderQuestion, unitOf, LETTERS, clearKeys, numericPadHtml, wireNumericPad } from './views/components.js';
 import { CATEGORIES, FORMULAS } from './data/formulas.js';
+import { CHAPTERS, MIXED, sectionIndex, sectionTitle, syllabusCompare } from './data/chapters.js';
 import { drillFor, MASTERY_TARGET, FORMAT_TARGET, FORMAT_LABEL, FORMATS_PER_FORMULA, TEMPLATE_COUNT, sci } from './data/formula-drills.js';
 import { initUi, ui, toggleTheme, wireScreenshotGuard, setTheme } from './engine/ui.js';
 import { SUBJECTS, subjectOf } from './data/subjects.js';
@@ -571,6 +572,43 @@ function wireHome() {
 }
 
 /* ---------------------------------------------------------------- PRACTICE landing */
+/** The sections of one chapter, with what lives in each and how well it is known.
+ *
+ * The chapter page used to be a flat list of every question it held. A chapter
+ * is not a flat list — it is Concept, then the four properties, then the
+ * numericals — and the notes are written that way. This block is the bridge:
+ * the same section headings as the sheet, each with its count and its mastery,
+ * so the student can see WHICH PART of the chapter is weak, then drill just it.
+ */
+function chapterSections(u, qs) {
+  const ch = CHAPTERS.find((c) => c.no === Number(u.no));
+  if (!ch) return '';
+  const rows = [];
+  for (const q of qs) {
+    let r = rows.find((x) => x.id === q.sec);
+    if (!r) { r = { id: q.sec, items: [] }; rows.push(r); }
+    r.items.push(q);
+  }
+  rows.sort((a, b) => sectionIndex(ch.no, a.id) - sectionIndex(ch.no, b.id));
+  if (rows.length < 2) return '';
+  return `<div class="card" style="margin-top:18px;padding:16px 18px">
+    <div class="fblabel" style="margin-bottom:10px">This chapter in the order it is taught</div>
+    ${rows.map((r, i) => {
+      const m = r.items.reduce((acc, q) => acc + mastery(q.id), 0) / r.items.length;
+      const lvl = m >= 0.8 ? 'good' : m >= 0.4 ? 'mid' : 'bad';
+      return `<div class="secrow">
+        <span class="secrow-no">${sectionIndex(ch.no, r.id) + 1}</span>
+        <div style="flex:1;min-width:0">
+          <div class="secrow-t">${esc(sectionTitle(ch.no, r.id) || (r.id === MIXED.id ? MIXED.title : r.id))}</div>
+          <div class="bar" style="margin-top:6px"><i style="width:${Math.round(m * 100)}%;background:${lvl === 'good' ? 'var(--good)' : lvl === 'mid' ? 'var(--warn)' : 'var(--bad)'}"></i></div>
+        </div>
+        <span class="tiny" style="flex:none">${r.items.length} Q</span>
+        <button class="btn ghost" style="flex:none" data-act="start-sec" data-unit="${u.id}" data-sec="${esc(r.id)}">Drill</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
 function viewPractice() {
   const u = route.unit ? UNIT_BY_ID[route.unit] : null;
   if (u) {
@@ -594,8 +632,9 @@ function viewPractice() {
           <button class="btn" id="deck">Study all ${qs.length} in order</button>
         </div>
       </div>
+      ${chapterSections(u, qs)}
       <h2 style="margin-top:26px">Question map</h2>
-      <p style="font-size:13px">Green = locked in (2 correct in a row). Red = still shaky. Tap to see the model answer.</p>
+      <p style="font-size:13px">Green = locked in (2 correct in a row). Red = still shaky. Tap to see the model answer. The map is in the order the chapter is taught, the same order as the notes.</p>
       <div class="grid g2">
         ${qs.map((q) => {
           const r = state.q[q.id] || {};
@@ -648,22 +687,60 @@ function wirePractice() {
   const deck = document.getElementById('deck');
   if (deck && route.unit) {
     deck.onclick = () => {
+      // BANK is already in syllabus order, so the deck now reads like the chapter.
       const ids = BANK.filter((q) => q.unit === route.unit).map((q) => q.id);
       beginRun(ids, { title: `${UNIT_BY_ID[route.unit].name} · full deck`, unit: route.unit });
     };
   }
+  document.querySelectorAll('[data-act="start-sec"]').forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const pool = BANK.filter((q) => q.unit === b.dataset.unit && q.sec === b.dataset.sec);
+      if (!pool.length) return;
+      const ids = pool.slice(0, 12).map((q) => q.id);
+      beginRun(ids, { title: `${UNIT_BY_ID[b.dataset.unit].name} · ${sectionTitle(Number(UNIT_BY_ID[b.dataset.unit].no), b.dataset.sec)}`, unit: b.dataset.unit });
+    };
+  });
   const drill = document.querySelector('[data-act="hero-drill"]');
   if (drill) drill.onclick = () => startAdaptive();
 }
 
 /* ---------------------------------------------------------------- RUN (adaptive drill) */
+/**
+ * A chapter drill, walked in SYLLABUS ORDER.
+ *
+ * The engine's weakness weighting is right for the adaptive drill, but wrong for
+ * a chapter drill: it hopped around the chapter (an occult "order of basicity"
+ * item, then a question from the properties section, then back), so the student
+ * never got the chapter as a sequence. This keeps the weakness weighting only
+ * for WHICH section to favour — the questions themselves are drawn in the order
+ * the notes teach them, one section at a time, so the drill reads like the book.
+ */
 function startUnitRun(unitId) {
+  const pool = BANK.filter((q) => q.unit === unitId);   // already syllabus-sorted
+  if (!pool.length) return;
   const qs = [];
-  for (let i = 0; i < 10; i++) {
-    const q = pick([unitId], { exclude: qs.map((x) => x.id), biasWeak: true });
-    if (!q) break;
-    qs.push(q);
+  const bySec = [];
+  for (const q of pool) {
+    let g = bySec.find((x) => x.id === q.sec);
+    if (!g) { g = { id: q.sec, items: [] }; bySec.push(g); }
+    g.items.push(q);
   }
+  // weak or unseen sections first, but inside each section keep the order
+  const weight = (g) => g.items.reduce((acc, q) => acc + (1 - mastery(q.id)), 0) / g.items.length
+    + (g.items.some((q) => !(state.q[q.id] || {}).seen) ? 0.35 : 0);
+  const secs = bySec.slice().sort((a, b) => (weight(b) - weight(a)) || sectionIndex(UNIT_BY_ID[unitId].no, a.id) - sectionIndex(UNIT_BY_ID[unitId].no, b.id));
+  for (const g of secs) {
+    const ordered = g.items.slice().sort((a, b) => mastery(a.id) - mastery(b.id) || a.pos - b.pos);
+    for (const q of ordered) {
+      if (qs.length >= 10) break;
+      if (!qs.includes(q)) qs.push(q);
+    }
+    if (qs.length >= 10) break;
+  }
+  // fill from anything not yet used, again in syllabus order
+  for (const q of pool) { if (qs.length >= 10) break; if (!qs.includes(q)) qs.push(q); }
+  qs.sort(syllabusCompare);   // one reading order, even after the weak-first pick
   beginRun(qs.map((q) => q.id), { title: `${UNIT_BY_ID[unitId].name} · 10-question drill`, unit: unitId });
 }
 
@@ -1605,7 +1682,7 @@ function wireMistakes() {
 }
 
 /* ---------------------------------------------------------------- FORMULAS */
-const fmState = { cat: 'all', q: '', open: {}, drill: null, masteredOnly: false };
+const fmState = { cat: 'all', q: '', open: {}, drill: null, masteredOnly: false, starredOnly: false };
 // exposed only so the test harness can read the answer it should type
 try { Object.defineProperty(window, '__fmDrill', { get: () => fmState.drill, configurable: true }); } catch { /* ignore */ }
 /* test hook: open a drill on a named format without walking the whole
@@ -1747,7 +1824,7 @@ function formulaCard(f) {
     <div class="fcard ${isOpen ? 'open' : ''} ${done ? 'mastered' : ''}" data-fid="${f.id}">
       <button class="fhead" data-ftoggle="${f.id}">
         <div style="flex:1;min-width:0;text-align:left">
-          <div class="fgroup">${esc(f.group)}</div>
+          <div class="fgroup">${esc(f.group)}${f.star ? ' <span class="star" title="the board asks it almost every year">\\u2605 high-yield</span>' : ''}</div>
           <div class="ftitle">${esc(f.t)}</div>
           <div class="feqline">${esc(String(f.eq).split('\n')[0])}</div>
         </div>
@@ -1797,7 +1874,16 @@ function formulaCard(f) {
           <p class="fwhy">${esc(f.exam)}</p>
         </div>` : ''}
 
-        <div class="fdrill">
+        ${FORMATS_PER_FORMULA(f.id).length === 0 ? `<div class="fdrill">
+          <div style="flex:1;min-width:0">
+            <div class="fblabel">Theory sheet \u2014 nothing to drill</div>
+            <div class="fdrilltext">
+              This entry has no formula to compute with, so it carries no drill. What it carries is what gets asked:
+              the facts, the comparison, the order, the reason \u2014 stated so you can write them straight down.
+              The questions on it live in Chapter ${f.ch}.
+            </div>
+          </div>
+        </div>` : `<div class="fdrill">
           <div style="flex:1;min-width:0">
             <div class="fblabel">Practice till you own it</div>
             <div class="fdrilltext">
@@ -1810,7 +1896,7 @@ function formulaCard(f) {
             </div>
           </div>
           <button class="btn primary" data-fpractice="${f.id}">${done ? 'Practice again' : rec.streak ? 'Resume practice' : 'Practice \u2192'}</button>
-        </div>
+        </div>`}
       </div>
     </div>`;
 }
@@ -1857,9 +1943,9 @@ const CHEM_SYM = {
   '\u0394\u2080': 'the crystal-field splitting of the d orbitals (10 Dq)',
   't\u2082g': 'the lower three d orbitals of an octahedral complex',
   'e\u2089': 'the upper two d orbitals of an octahedral complex',
-  'and': 'and',
   '\u226b': 'much, much greater than \u2014 a difference of several powers of ten',
-  '>': 'greater than \u2014 the order of the ranking, strongest first',
+  '>': 'greater than \u2014 the order of the ranking, strongest first (read from left: strongest or largest first)',
+  '≫': 'much greater than \u2014 this one is not close; it is several powers of ten apart',
   'radii': 'atomic or ionic radius',
   'reducing': 'reducing sugar \u2014 it has a free aldehyde/ketone group and reduces Fehling\u2019s or Tollens\u2019 reagent',
   'non-reducing': 'no free aldehyde/ketone group, so it does not reduce those reagents',
@@ -1942,14 +2028,46 @@ function symbolRows(f) {
     return '<dd class="fsym-none">This entry is a rule or a ranking, not a symbol-based formula \u2014 what to remember is the order it gives and the reason for it.</dd>';
   }
   const own = f.sym && typeof f.sym === 'object' ? f.sym : {};
-  const found = Object.keys(PHYS_SYM).filter((k) => eq.includes(k));
-  if (!found.length) {
-    const only = Object.keys(own).filter((k) => eq.includes(k));
-    if (only.length) return only.map((k) => `<dt>${esc(k)}</dt><dd>${esc(own[k])}</dd>`).join('');
-    return '<dd class="fsym-none">Every quantity here is named in the formula itself.</dd>';
+  /* A theory sheet has no equation whose symbols need a legend — it is prose, a
+     table of observations or an order to remember. Matching PHYS_SYM against its
+     text produced nonsense rows ("t: time in seconds" from the letter t inside a
+     word, "and: and"), so say what the entry is instead of inventing a legend. */
+  if (!f.ex) {
+    return '<dd class="fsym-none">This entry is the theory of the topic \u2014 a comparison, a table of observations, or an order with a reason. There is no formula here whose symbols need a legend; what has to be written is in the theory note below.</dd>';
   }
-  const merged = { ...PHYS_SYM, ...own };
-  return found.slice(0, 5).map((k) => `<dt>${esc(k)}</dt><dd>${esc(merged[k])}</dd>`).join('');
+  /* Same rule as the reaction branch: a key only counts when the entry really uses
+     it, and a single letter only when it stands alone and is not part of a word. */
+  /* A key counts when the entry really uses it. One-letter keys must be a whole
+     token, so the m of "mol" and the C of "C–C" do not invite a legend for
+     molality or conductance; Greek keys (π, κ, ρ) are never part of a word, so
+     they only need to appear. */
+  const GREEK = /^[\u0391-\u03c9\u0394\u03bc\u03bd\u03c0\u03c3\u03bb\u03ba\u03c1\u03b1\u03b2]$/;
+  const uses = (k) => {
+    if (k.length > 1) return eq.includes(k);
+    if (GREEK.test(k)) return eq.includes(k);
+    return new RegExp(`(^|[^A-Za-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Za-z0-9]|$)`).test(eq);
+  };
+  /* Longest key first: "ΔG°" must win over a bare "G" (which would otherwise be
+     explained as CONDUCTANCE in an energy formula), and "E°cell" over "E". */
+  /* A single LATIN letter means something different on every sheet: R is the gas
+     constant in Raoult's law and a resistance in conductance; A is the Arrhenius
+     factor and an area; m is molality in ΔTᵇ = iKᵇm and the order with respect to
+     B in rate = k[A]ⁿ[B]ᵐ; E is a potential in EMF and the equivalent mass in
+     Faraday's second law. A generic glossary cannot know which, so single letters
+     are only explained when the sheet says what they mean (SYM_OWN below).
+     Multi-character keys and Greek letters are unambiguous and stay automatic. */
+  const found = Object.keys(PHYS_SYM)
+    .filter((k) => (k.length > 1 || GREEK.test(k)) && uses(k))
+    .sort((a, b) => b.length - a.length);
+  /* the sheet's own meanings come first, then the unambiguous generic ones */
+  const mine = Object.keys(own).filter((k) => eq.includes(k))
+    .sort((a, b) => eq.indexOf(a) - eq.indexOf(b))
+    .map((k) => `<dt>${esc(k)}</dt><dd>${esc(own[k])}</dd>`);
+  const rest = found.filter((k) => !(k in own))
+    .map((k) => `<dt>${esc(k)}</dt><dd>${esc(PHYS_SYM[k])}</dd>`);
+  const rows = [...mine, ...rest].slice(0, Math.max(6, mine.length)).join('');
+  if (rows) return rows;
+  return '<dd class="fsym-none">Every quantity here is named in the formula itself.</dd>';
 }
 
 function viewFormulas() {
@@ -1958,17 +2076,24 @@ function viewFormulas() {
   const list = FORMULAS.filter((f) => {
     if (fmState.cat !== 'all' && f.cat !== fmState.cat) return false;
     if (fmState.masteredOnly && !fmMastered(f.id)) return false;
+    if (fmState.starredOnly && !f.star) return false;
     if (!q) return true;
     return [f.t, f.eq, f.group, f.why, f.theory || '', f.ex?.q, f.ex?.a, f.hook || ''].join(' ').toLowerCase().includes(q);
   });
   const counts = (id) => FORMULAS.filter((f) => f.cat === id).length;
   const activeCat = CATEGORIES.find((c) => c.id === fmState.cat);
 
+  /* The sheet used to be grouped by category (Physical / Inorganic / Organic),
+     which scattered a chapter across three places and put Aldehydes after
+     Biomolecules because that is the order the entries happened to be written
+     in. It is now grouped the way the notes and the question bank are grouped:
+     chapter 1 to 10, and inside a chapter the sections of that chapter, in the
+     order the topic is actually taught. */
   const groups = [];
-  for (const f of list) {
-    const key = `${f.cat}|${f.group}`;
+  for (const f of list.slice().sort(syllabusCompare)) {
+    const key = `${f.ch}|${f.sec}`;
     let g = groups.find((x) => x.key === key);
-    if (!g) { g = { key, cat: f.cat, group: f.group, items: [] }; groups.push(g); }
+    if (!g) { g = { key, ch: f.ch, sec: f.sec, cat: f.cat, items: [] }; groups.push(g); }
     g.items.push(f);
   }
 
@@ -1986,6 +2111,7 @@ function viewFormulas() {
 
     <div class="fmbar">
       <input class="inp" id="fm-search" placeholder="Search \u2014 try \u201cNernst\u201d, \u201cidoform\u201d, \u201chalf-life\u201d\u2026" value="${esc(fmState.q)}" />
+      <button class="btn ${fmState.starredOnly ? 'primary' : ''}" id="fm-star">${fmState.starredOnly ? '\u2713 high-yield only' : '\u2605 Show high-yield only'}</button>
       <button class="btn ${fmState.masteredOnly ? 'primary' : ''}" id="fm-only">${fmState.masteredOnly ? '\u2713 showing mastered only' : 'Show mastered only'}</button>
     </div>
 
@@ -1997,7 +2123,15 @@ function viewFormulas() {
     ${activeCat ? `<div class="card" style="margin-bottom:18px;padding:15px 18px;border-color:rgba(124,92,255,.3);background:rgba(124,92,255,.07)">
       <div style="font-size:13.5px"><b>${esc(activeCat.name)} chemistry</b> \u2014 ${esc(activeCat.blurb)}</div>
       <div style="font-size:13px;color:var(--muted);margin-top:5px">${esc(activeCat.hint)}</div>
-    </div>` : `<div class="card" style="margin-bottom:18px;padding:15px 18px">
+    </div>` : `<div class="card" style="margin-bottom:18px;padding:15px 18px;border-color:rgba(124,92,255,.3);background:rgba(124,92,255,.05)">
+      <div class="fblabel" style="margin-bottom:8px">How to read these notes</div>
+      <div class="row" style="gap:18px;flex-wrap:wrap;font-size:12.8px;color:var(--muted)">
+        <div style="flex:1;min-width:190px"><b style="color:var(--txt)">Read in chapter order</b><br/>The sheet follows the paper: Chapter 1 Solutions to Chapter 10 Biomolecules, and inside each chapter the topics in the order they are taught. The questions in Practice sit under the same headings, so what you read is what you are asked.</div>
+        <div style="flex:1;min-width:190px"><b style="color:var(--txt)">\\u2605 means every year</b><br/>An entry marked <b class="star">\\u2605 high-yield</b> is one the board asks almost every year. Read it twice, and be able to write it with the card closed.</div>
+        <div style="flex:1;min-width:190px"><b style="color:var(--txt)">Write three things</b><br/>Every reaction needs its condition and must balance. Every "why" needs the reason, not the observation. Every numerical needs the formula, the substitution, then the answer with its unit.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:18px;padding:15px 18px">
       <div class="fblabel" style="margin-bottom:8px">How the practice works</div>
       <div class="row" style="gap:18px;flex-wrap:wrap">
         <div style="flex:1;min-width:180px;font-size:12.8px;color:var(--muted)"><b style="color:var(--txt)">1 \u00b7 Pick a formula</b><br/>Open any card and read the legend, the example and the trap.</div>
@@ -2006,15 +2140,25 @@ function viewFormulas() {
       </div>
     </div>`}
 
-    ${list.length === 0 ? `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">\u{1F50D}</div><h2 style="margin-top:8px">Nothing matched${fmState.q ? ` \u201c${esc(fmState.q)}\u201d` : ''}</h2><p>${fmState.masteredOnly ? 'You have not mastered any formula with this filter yet \u2014 practice one first.' : 'Try a reagent (Nernst, Lucas), a chapter, or a word from the description.'}</p></div>` : ''}
+    ${list.length === 0 ? `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">\u{1F50D}</div><h2 style="margin-top:8px">Nothing matched${fmState.q ? ` \u201c${esc(fmState.q)}\u201d` : ''}</h2><p>${fmState.masteredOnly ? 'You have not mastered any formula with this filter yet \u2014 practice one first.' : fmState.starredOnly ? 'No high-yield entry matches this filter yet \u2014 clear the filter or search a different word.' : 'Try a reagent (Nernst, Lucas), a chapter, or a word from the description.'}</p></div>` : ''}
 
-    ${groups.map((g) => {
-      const cat = CATEGORIES.find((c) => c.id === g.cat);
+    ${groups.map((g, gi) => {
+      const prev = groups[gi - 1];
+      const newChapter = !prev || prev.ch !== g.ch;
+      const chMeta = CHAPTERS.find((c) => c.no === g.ch);
       const hue = g.cat === 'physical' ? '#7c5cff' : g.cat === 'inorganic' ? '#22d3ee' : '#34d399';
-      return `<div class="fsec">
+      const qn = BANK.filter((q) => q.ch === g.ch).length;
+      return `${newChapter ? `<div class="chapband">
+        <div class="chapno" style="color:${hue};border-color:${hue}44;background:${hue}14">${g.ch}</div>
+        <div style="flex:1;min-width:0">
+          <h2 style="margin:0;font-size:19px">${esc(chMeta ? chMeta.name : 'Chapter ' + g.ch)}</h2>
+          <div class="tiny" style="margin-top:3px">${g.items.length === 1 ? '1 sheet' : ''}${chMeta ? '' : ''}${qn} questions filed here · in the order the chapter is taught</div>
+        </div>
+      </div>` : ''}
+      <div class="fsec">
         <div class="fsechead">
-          <span class="fsecchip" style="color:${hue};border-color:${hue}44;background:${hue}18">${cat.emoji} ${esc(cat.name)}</span>
-          <h2 style="margin:0">${esc(g.group)}</h2>
+          <span class="fsecchip" style="color:${hue};border-color:${hue}44;background:${hue}18">${sectionIndex(g.ch, g.sec) + 1}</span>
+          <h2 style="margin:0;font-size:16px">${esc(sectionTitle(g.ch, g.sec) || g.sec)}</h2>
           <span class="tiny">${g.items.length} ${g.items.length === 1 ? 'entry' : 'entries'}</span>
         </div>
         ${g.items.map(formulaCard).join('')}
@@ -2452,6 +2596,8 @@ function wireFormulas() {
       if (chev) chev.textContent = fmState.open[id] ? '\u2212' : '+';
     };
   });
+  const fmStar = document.getElementById('fm-star');
+  if (fmStar) fmStar.onclick = () => { fmState.starredOnly = !fmState.starredOnly; render(); };
   document.querySelectorAll('[data-fpractice]').forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); startFormulaDrill(b.dataset.fpractice); };
   });

@@ -13,13 +13,21 @@ for (const c of CATEGORIES) {
   const n = FORMULAS.filter((f) => f.cat === c.id).length;
   ok(n >= 8, `${c.id}: ${n} entries`);
 }
+// A sheet entry is either PRACTICEABLE (a formula with a worked example you can
+// drill) or PURE THEORY (a chapter topic examined as facts — batteries, VBT/CFT,
+// vitamins — where there is no sum to work). Both must be complete in their own
+// kind; what must never happen is an entry that claims practice it cannot give.
+const theoryOnly = FORMULAS.filter((f) => f.id.startsWith('t-'));
+const practiceable = FORMULAS.filter((f) => !f.id.startsWith('t-'));
 ok(FORMULAS.every((f) => f.eq && f.why && f.hook), 'every entry has equation + explanation + hook');
-ok(FORMULAS.every((f) => f.ex?.q && f.ex?.steps?.length >= 2 && f.ex?.a), 'every entry has a worked example with >=2 steps and an answer');
+ok(theoryOnly.every((f) => f.theory && f.theory.length > 300 && f.exam), `every theory sheet carries the full theory note and how it is asked (${theoryOnly.length})`);
+ok(practiceable.every((f) => f.ex?.q && f.ex?.steps?.length >= 2 && f.ex?.a), 'every practiceable entry has a worked example with >=2 steps and an answer');
 const ids = FORMULAS.map((f) => f.id);
 ok(new Set(ids).size === ids.length, 'no duplicate ids');
 // every organic entry must name actual molecules/reagents, not just "it reacts"
-const organic = FORMULAS.filter((f) => f.cat === 'organic');
-ok(organic.every((f) => /[A-Z][a-z]?\d?|→|→/.test(f.ex.a) || f.ex.a.length > 15), 'organic examples cite real products');
+const organic = FORMULAS.filter((f) => f.cat === 'organic' && f.ex);
+const organicAll = FORMULAS.filter((f) => f.cat === 'organic');
+ok(organic.every((f) => /[A-Z][a-z]?\d?|→/.test(f.ex.a) || f.ex.a.length > 15), 'organic examples cite real products');
 
 console.log('\n--- UI ---');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -45,8 +53,11 @@ ok(!!$('.fcard .fhook'), 'open card shows the trap hook');
 // category filter
 $$('[data-fcat]').find((b) => b.dataset.fcat === 'organic').click();
 const shown = $$('.fcard').length;
-ok(shown === organic.length, `organic tab filters to ${organic.length} organic entries`);
-ok($$('.fsec').every((s) => s.textContent.includes('Organic')), 'only organic sections shown');
+ok(shown === organicAll.length, `organic tab filters to ${organicAll.length} organic entries`);
+// Sections are now named after the TOPIC, not the category — that is the whole
+// point of ordering the sheet by chapter and section. What must hold is that no
+// non-organic card is showing.
+ok($$('.fcard').every((c) => organicAll.some((f) => f.id === c.dataset.fid)), 'only organic cards are shown');
 
 // inorganic
 $$('[data-fcat]').find((b) => b.dataset.fcat === 'inorganic').click();

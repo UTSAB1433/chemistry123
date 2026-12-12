@@ -490,6 +490,18 @@ html[data-theme="dark"] .opt.no .k { color: #ffe4e6; }
 
 .fsec { margin-bottom: 30px; }
 .fsechead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+/* Chapter band above each chapter's sheet sections — the notes' own hierarchy. */
+.chapband { display: flex; align-items: center; gap: 13px; margin: 34px 0 16px; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.chapband:first-of-type { margin-top: 20px; }
+.chapband .chapno { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid; font-size: 19px; font-weight: 900; }
+@media (max-width: 620px) { .chapband { margin: 24px 0 12px; padding: 11px 13px; } .chapband .chapno { width: 38px; height: 38px; font-size: 16px; } }
+.secrow { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-top: 1px solid var(--line); }
+.secrow:first-of-type { border-top: 0; }
+.secrow-no { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; background: rgba(124,92,255,.12); color: var(--brand-2); font-size: 11px; font-weight: 850; }
+.secrow-t { font-size: 13px; font-weight: 640; line-height: 1.35; }
+.secrow .bar { height: 4px; }
+@media (max-width: 620px) { .secrow-t { font-size: 12.5px; } .secrow .btn { padding: 5px 10px; font-size: 12px; } }
+.star { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 850; letter-spacing: .05em; text-transform: uppercase; color: #f5b334; border: 1px solid rgba(245,179,52,.4); background: rgba(245,179,52,.12); vertical-align: 1px; }
 .fsecchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid; font-size: 11px; font-weight: 820; letter-spacing: .04em; text-transform: uppercase; }
 
 .fcard { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); margin-bottom: 9px; overflow: hidden; transition: border-color .16s, background .16s; }

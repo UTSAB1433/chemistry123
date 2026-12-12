@@ -544,7 +544,7 @@ const NOT_THIS_ONE = ['propanal', 'propionaldehyde', 'acetone', 'propanone', 'et
  *   "propanone" for CH3COCH3 → yes; "propanal" for the same → no, it is the one
  *   carbon-shifted isomer and saying so is more useful than "nothing matches".
  */
-export function nameMatch(raw, answer) {
+export function nameMatch(raw, answer, question = '') {
   const v = normText(raw);
   const accepted = new Set();
   for (const n of namesFor(answer)) accepted.add(normText(n));
@@ -565,7 +565,13 @@ export function nameMatch(raw, answer) {
   /* …and it must not be the model answer itself. Without this guard the message
      read “chloroform is a different compound — this question is asking for
      chloroform”, which is nonsense, and the correct answer was marked wrong. */
-  if (said && normText(said) !== normText(answer) && !accepted.has(normText(said))) return { ok: false, said };
+  /* The "wrong compound" complaint only makes sense when the question asks for a
+     COMPOUND. When the model answer is a named TEST or PROCEDURE, a word inside it
+     is part of the answer, not a rival to it: the iodoform TEST is not ruled out
+     because "iodoform" is a compound name, and neither is "Fehling's solution"
+     ruled out by "solution". */
+  const asksForCompound = !/\b(test|reaction|synthesis|reduction|oxidation|hydrolysis|electrolysis|titration|process|method|rule|effect|reagent|condition|principle|theory|order|series|structure of the|name the|give the name)\b/i.test(`${answer} ${question}`);
+  if (said && asksForCompound && normText(said) !== normText(answer) && !accepted.has(normText(said))) return { ok: false, said };
   return { ok: null };
 }
 
@@ -763,7 +769,7 @@ export function gradeText(cur, raw) {
   // 4a. a structure question answered by NAME: "propanone" for CH3COCH3 is
   // right, "propanal" is the one-carbon-shifted isomer and is not
   if ((cur.strict === undefined ? true : cur.strict) && normText(cur.a)) {
-    const named = nameMatch(raw, cur.a);
+    const named = nameMatch(raw, cur.a, cur.q);
     if (named.ok === true) return { ok: true, why: 'named the same compound as the model answer' };
     if (named.ok === false) return { ok: false, why: `${named.said} is a different compound — this question is asking for ${String(cur.a)}` };
   }
