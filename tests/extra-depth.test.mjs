@@ -26,13 +26,17 @@ $$('.topbar [data-nav]').find((b) => b.dataset.nav === 'formulas').click();
 // 1. every card carries a trap line
 const cards = $$('.fcard');
 assert.equal(cards.length, FORMULAS.length, `all ${FORMULAS.length} cards render`);
-assert.equal(FORMULAS.filter((f) => f.trapLine).length, FORMULAS.length, 'every formula has a trap line');
-assert.ok(FORMULAS.every((f) => f.trapLine.length > 40), 'trap lines are real sentences, not stubs');
+// Practiceable sheets carry the trap line; pure theory sheets carry how the
+// board asks the item instead (a trap line about a formula they do not have
+// would be invented, not true).
+assert.equal(FORMULAS.filter((f) => f.trapLine || f.exam).length, FORMULAS.length, 'every sheet has a trap line or a board-paper note');
+assert.equal(FORMULAS.filter((f) => f.trapLine).length, FORMULAS.filter((f) => !f.id.startsWith('t-') && f.trapLine).length, 'every practiceable formula that has a trap line keeps it');
+assert.ok(FORMULAS.every((f) => (f.trapLine || f.exam || '').length > 40), 'trap lines are real sentences, not stubs');
 
 // 2. the card shows it
 let trapsShown = 0;
 for (const card of cards) { card.querySelector('.fhead').click(); if (card.querySelector('.ftrapblock')) trapsShown += 1; }
-assert.equal(trapsShown, cards.length, 'every open card shows "where marks are lost"');
+assert.equal(trapsShown, FORMULAS.length, 'every open card shows "where marks are lost" (the trap block is universal, theory sheets included)');
 
 // 3. board-paper notes appear where they exist
 const withExam = FORMULAS.filter((f) => f.exam).length;

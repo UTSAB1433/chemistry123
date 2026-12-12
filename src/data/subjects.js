@@ -17,7 +17,7 @@ export const SUBJECTS = [
     emoji: '\u{1F9EA}',
     accent: '#7c5cff',
     board: 'ISC Class 12',
-    blurb: '10 chapters · formula sheet · 291 question recipes',
+    blurb: '10 chapters in syllabus order · 91 note sheets · 350 question recipes',
     home: 'home',
   },
   {

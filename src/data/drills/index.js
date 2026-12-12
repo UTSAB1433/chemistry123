@@ -19,9 +19,10 @@ import organic from './organic.js';
 import extra from './extra.js';
 import extra2 from './extra2.js';
 import extra3 from './extra3.js';
+import theory, { WIDE_INSIGHT } from './theory.js';
 
 const MERGED = {};
-for (const src of [solutions, electro, organic, extra, extra2, extra3]) {
+for (const src of [solutions, electro, organic, extra, extra2, extra3, theory]) {
   for (const [id, list] of Object.entries(src)) {
     MERGED[id] = (MERGED[id] || []).concat(list);
   }
@@ -86,7 +87,7 @@ export function drawFor(formulaId, fmt) {
          teaching note, so the feedback can explain WHY and not just repeat the
          answer. Shown only after grading. */
       if (!r.insight) {
-        const core = CORE_INSIGHT[formulaId];
+        const core = CORE_INSIGHT[formulaId] || WIDE_INSIGHT[formulaId];
         if (core) r.insight = typeof core === 'function' ? core(r) : String(core);
       }
       /* When the model answer is itself a chemical formula, the question is

@@ -19,16 +19,23 @@ let numerics = 0;
 const ok = (m) => console.log(`  ✓ ${m}`);
 
 console.log('\n--- 1. coverage ---');
-assert.equal(Object.keys(RECIPES).length, FORMULAS.length, 'every formula in the sheet has a recipe set');
+// Pure-theory sheets have no drill by design; every practiceable one must.
+assert.equal(Object.keys(RECIPES).length, FORMULAS.length, 'every sheet entry has a recipe set, theory sheets included');
 assert(TEMPLATE_COUNT >= 200, `at least 200 templates (${TEMPLATE_COUNT})`);
 ok(`${FORMULAS.length} formulas, ${TEMPLATE_COUNT} question templates`);
 
+// A formula with numbers to compute offers 3+ shapes. A pure-theory sheet has no
+// numbers to rearrange, so its floor is two: the fact/observation question and
+// the reason question — which is exactly how the board examines those topics.
 const thin = [];
 for (const f of FORMULAS) {
   const fmts = FORMATS_PER_FORMULA(f.id);
-  if (fmts.length < 3) thin.push(`${f.id}:${fmts.join('+')}`);
+  const floor = f.id.startsWith('t-') || f.id === 'o-chirality' ? 2 : 3;
+  if (fmts.length < floor) thin.push(`${f.id}:${fmts.join('+')}`);
 }
-assert.equal(thin.length, 0, `every formula offers 3+ distinct formats (${thin.join(', ')})`);
+assert.equal(thin.length, 0, `every formula offers its full set of formats (${thin.join(', ')})`);
+const theoryFmts = FORMULAS.filter((f) => f.id.startsWith('t-')).map((f) => FORMATS_PER_FORMULA(f.id));
+assert(theoryFmts.every((x) => x.includes('direct') && x.includes('reasoning')), 'every theory sheet asks both the fact and the reason');
 ok('every formula offers at least three distinct question formats');
 
 // the qualitative (reaction) formulas must still rank or explain

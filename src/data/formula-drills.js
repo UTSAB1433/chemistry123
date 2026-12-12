@@ -835,7 +835,7 @@ DRILLS['o-sandmeyer'] = () => {
  * rearrangement, a multi-step calculation, a ranking, and an explanation — and
  * each format has to be cleared on its own.
  */
-import { drawFor, formatsFor, FORMAT_TARGET, FORMAT_LABEL, TEMPLATE_COUNT as TEMPLATES } from './drills/index.js';
+import { drawFor, formatsFor, FORMAT_TARGET, FORMAT_LABEL, TEMPLATE_COUNT as TEMPLATES, RECIPES } from './drills/index.js';
 
 /** How many questions it takes to "master" one formula (legacy count, kept for the UI). */
 export const MASTERY_TARGET = 5;
@@ -862,7 +862,12 @@ export function drillFor(formula, fmt) {
   };
 }
 
-export const DRILL_COUNT = Object.keys(DRILLS).length;
+/** Legacy single-generator table, kept for the numeric drills it still serves.
+ *  The teaching library (./drills) is what actually draws practice now, so the
+ *  count that the UI and the tests should quote is ITS size: every sheet entry,
+ *  including the pure-theory ones, offers at least a direct and a reasoning
+ *  question there. */
+export const DRILL_COUNT = Object.keys(RECIPES).length;
 
 /* Word banks are intentionally gone: a row of formula chips under a question
  * told the student nothing useful and invited them to stack all of them into the

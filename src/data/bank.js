@@ -26,6 +26,7 @@ import iscRest from './q-isc-rest.js';
 import iscOrganicRest from './q-isc-organic-rest.js';
 import iscGaps from './q-isc-gaps.js';
 import { EXPLANATIONS } from './explanations.js';
+import { CH_BY_UNIT, sectionFor, syllabusCompare } from './chapters.js';
 
 const RAW = {
   solutions, electro, kinetics, dfblock, coord, halo, alcohol, aldehydes, amines, bio,
@@ -99,14 +100,49 @@ const KEY_ORDER = [
   'solutions', 'electro', 'kinetics', 'dfblock', 'coord', 'halo', 'alcohol', 'aldehydes', 'amines', 'bio',
 ];
 
+/**
+ * THE BANK IS IN SYLLABUS ORDER.
+ *
+ * It used to be "whatever file the question was written in, in whatever order
+ * that file happened to be". A student opening Chapter 4 met the K2Cr2O7
+ * preparation before the configuration rules, then a magnetism item, then back
+ * to dichromate — the opposite of the order the notes teach. Every question is
+ * now filed into a SECTION of its chapter (./chapters.js) from its own topic and
+ * wording, and the bank is sorted by (chapter, section, original position).
+ * The Adaptive drill still shuffles; the chapter view, the deck and every
+ * section list now read like the book.
+ */
 export const BANK = KEY_ORDER.flatMap((unit) =>
-  (unit === 'aldehydes' ? [...(EXTRA[unit] || [])] : [...(RAW[unit] || []), ...(EXTRA[unit] || [])]).map((q) => ({
-    ...q,
-    unit,
-    tag: sourceTag(q.src),
-    e: EXPLANATIONS[q.id] || q.e || '',
-  }))
-);
+  (unit === 'aldehydes' ? [...(EXTRA[unit] || [])] : [...(RAW[unit] || []), ...(EXTRA[unit] || [])]).map((q, i) => {
+    const ch = CH_BY_UNIT[unit];
+    return {
+      ...q,
+      unit,
+      ch: ch ? ch.no : 99,
+      sec: sectionFor(unit, `${q.t || ''} ${q.q || ''}`) || '',
+      pos: i,
+      tag: sourceTag(q.src),
+      e: EXPLANATIONS[q.id] || q.e || '',
+    };
+  })
+).sort(syllabusCompare);
+
+/** The bank re-grouped as the notes are: chapter → section → questions. */
+export const OUTLINE = (() => {
+  const out = [];
+  for (const q of BANK) {
+    let ch = out.find((c) => c.ch === q.ch);
+    if (!ch) {
+      const meta = Object.values(CH_BY_UNIT).find((c) => c.no === q.ch);
+      ch = { ch: q.ch, name: meta ? meta.name : '', unit: q.unit, sections: [] };
+      out.push(ch);
+    }
+    let sec = ch.sections.find((s) => s.id === q.sec);
+    if (!sec) { sec = { id: q.sec, items: [] }; ch.sections.push(sec); }
+    sec.items.push(q);
+  }
+  return out;
+})();
 
 export const BY_ID = Object.fromEntries(BANK.map((q) => [q.id, q]));
 export const BY_UNIT = BANK.reduce((acc, q) => {

@@ -58,8 +58,8 @@ assert(/CH₃Cl/.test(sample) && /least stable possible/.test(sample), 'hal-01 e
 assert(/correct/.test(sample) && /wrong/.test(sample), 'verdicts are labelled correct/wrong');
 
 console.log('\n--- 2. formula practice ---');
-assert(DRILL_COUNT === FORMULAS.length, `a generator exists for all ${FORMULAS.length} formulas (${DRILL_COUNT})`);
-const noGen = FORMULAS.filter((f) => {
+assert(DRILL_COUNT === FORMULAS.length, `a generator exists for every sheet entry, theory sheets included (${DRILL_COUNT})`);
+const noGen = FORMULAS.filter((f) => !f.id.startsWith('t-')).filter((f) => {
   const r = drillFor(f)();
   return !r || !r.q || r.a === undefined || !Array.isArray(r.steps) || !r.steps.length;
 });

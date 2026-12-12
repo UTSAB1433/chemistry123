@@ -7,10 +7,15 @@ import { pick, txt, choice } from './_helpers.js';
 const POSITIVE = /^no reaction$/i;
 const C = (fmt, rows, q, key = 'q', reKey = 're') => () => {
   const r = pick(rows);
-  const out = { fmt, q: typeof q === 'function' ? q(r) : q, a: r.a, steps: [r.why].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : POSITIVE.test(String(r.a)) ? null : new RegExp(String(r.a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
+  // The answer is whichever field the question is about. A row written as
+  // { rx: 'R–ONa + R′X', p: 'R–O–R′' } carries its answer in `p`, and reading
+  // `r.a` produced a question with NO answer at all (three Williamson / Gabriel /
+  // Hoffmann rows) — an unanswerable question is worse than a missing one.
+  const ans = r.a !== undefined ? r.a : r.p !== undefined ? r.p : r[Object.keys(r).find((k) => k !== key && k !== reKey && k !== 'why' && k !== 'steps')];
+  const out = { fmt, q: typeof q === 'function' ? q(r) : q, a: ans, steps: [r.why || (r.rx ? `${r.rx} → ${ans}` : `Answer: ${ans}`)].filter(Boolean), unit: '', check: (v) => (r[reKey] ? r[reKey] : POSITIVE.test(String(ans)) ? null : new RegExp(String(ans).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')).test(String(v)) };
   // a table of 3-6 possible answers IS the option list
   if (rows.length >= 3 && rows.length <= 6) {
-    const uniq = [...new Set(rows.map((x) => String(x.a)).filter(Boolean))];
+    const uniq = [...new Set(rows.map((x) => String(x.a ?? x.p)).filter(Boolean))];
     const ans = String(out.a);
     if (uniq.length >= 3 && uniq.some((o) => o === ans || ans.startsWith(o) || o.startsWith(ans))) out.options = uniq;
   }
