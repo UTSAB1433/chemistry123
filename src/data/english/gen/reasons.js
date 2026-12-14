@@ -17,7 +17,7 @@
  * give them the right section.
  */
 import { defineEng } from '../../../engine/gen.js';
-import { MACBETH_MCQ } from './mcq-macbeth.js';
+import { MACBETH_MCQ, MACBETH_ROWS_BY_ACT } from './mcq-macbeth.js';
 import { PRISM_MCQ } from './mcq-prism-texts.js';
 import { RHAPSODY_MCQ } from './mcq-rhapsody-texts.js';
 
@@ -144,24 +144,11 @@ for (const [unit, rows] of Object.entries(BANKS)) {
   for (const [shapeId, lvl] of SHAPES) make(rows, unit, name, shapeId, lvl);
 }
 
-/* Macbeth is one text but five acts, and the paper files its questions by act,
-   so the reasons are filed the same way rather than all under one chapter. */
-const ACT_OF = [
-  [/Duncan|Cawdor|Glamis|Cumberland|Inverness|witches greet|heath|letter|unsex|milk of human|dagger|Amen|grooms|Porter|knell|bell invites|smoked|thane/i, 'e2-macbeth-1'],
-  [/Banquo('s| is)? (killed|murdered|ghost)|ghost of Banquo|Fleance|banquet|blood will have blood|Hecate|cabined|murderers|table|smear|the body|Macduff discovers|faints|flee|Malcolm and Donalbain/i, 'e2-macbeth-2'],
-  [/apparition|armed head|bloody child|crowned|Birnam|Fife|Lady Macduff|Malcolm test|credulous|Bleed, bleed|pretty ones|England|grace/i, 'e2-macbeth-4'],
-  [/sleepwalk|damned spot|out, damned|wife('s)? death|tomorrow|walking shadow|soldiers|how does Macbeth die|Young Siward|Malcolm becomes|sere, the yellow|doctor|unnatural deeds|last speech|Macduff kills|distemper|caithness/i, 'e2-macbeth-5'],
-];
-const MACBETH_BY_ACT = {};
-for (const row of MACBETH_MCQ) {
-  const body = `${row[2]} ${row[3]} ${(row[4] || []).join(' ')} ${row[5]}`;
-  let unit = 'e2-macbeth-3';
-  for (const [re, u] of ACT_OF) if (re.test(body)) { unit = u; break; }
-  // Acts I and II are not prescribed; their rows are context for Act III
-  if (unit === 'e2-macbeth-1' || unit === 'e2-macbeth-2') unit = 'e2-macbeth-3';
-  (MACBETH_BY_ACT[unit] ||= []).push(row);
-}
-for (const [unit, rows] of Object.entries(MACBETH_BY_ACT)) {
+/* Macbeth is prescribed in Acts III, IV and V only, so its reasons are filed by
+   the act each row belongs to — the databank carries that fact on the row, and
+   the chapters are named after the acts, so no row can be filed into a chapter
+   it is not about. */
+for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
   for (const [shapeId, lvl] of SHAPES) make(rows, unit, 'Macbeth', shapeId, lvl);
 }
 

@@ -28,31 +28,31 @@ const TECHNIQUE = [
   },
   {
     name: 'the supernatural',
-    q: () => 'How does the supernatural machinery shape Macbeth’s choices rather than simply predicting them?',
-    a: 'The witches tell the truth in a form that can only be acted on by doing evil: they name Macbeth king but never say he must murder. The prophecy creates a desire and leaves the method to him, so the supernatural is a temptation rather than a cause. Every later decision — the murder of Banquo, the slaughter at Macduff’s castle — is Macbeth’s own, made worse by his wish to control the prophecy.',
+    q: () => 'How does the supernatural machinery of Acts III–V shape Macbeth’s choices rather than simply predicting them?',
+    a: 'The apparitions tell the truth in a form that can only be acted on by doing evil: nothing of woman born shall harm him, and Birnam Wood cannot walk — so he kills Macduff’s household and trusts a forest. The prophecy creates a false security and leaves the method to him, so the supernatural is a temptation rather than a cause. Every decision after it — the murder of Banquo, the slaughter at Macduff’s castle — is Macbeth’s own, made worse by his wish to control the prophecy.',
     steps: ['Say exactly what the prophecy promises and what it leaves out.', 'Show one choice Macbeth makes without prompting.', 'Conclude: the witches tempt, Macbeth chooses.'],
     why: 'The strong answer refuses the easy line that the witches made him do it; the play keeps insisting that he chose.',
   },
   {
     name: 'imagery of blood',
-    q: () => 'Trace the imagery of blood from the murder of Duncan to the last act. What does the image come to mean?',
-    a: 'Blood begins as guilt that can be washed — “a little water clears us of this deed” — and becomes a stain that cannot be removed, so that Lady Macbeth’s hand-washing in Act V answers her husband’s earlier confidence. By the end blood stands for the irreversible: it marks what has been done and cannot be undone, and the imagery turns a physical liquid into the play’s measure of conscience.',
+    q: () => 'Trace the imagery of blood through Acts III–V. What does the image come to mean?',
+    a: 'In Act III blood is a stain Macbeth cannot step out of — “I am in blood / Stepped in so far” — and by Act V it is a spot on a hand that will not wash. Lady Macbeth’s rubbing of her hands in the sleepwalking scene is the answer to every confident line the couple ever spoke about water. Blood stands for the irreversible: it marks what has been done and cannot be undone, and the imagery turns a physical liquid into the play’s measure of conscience.',
     steps: ['Quote an early use where blood seems washable.', 'Quote a late use where it is not.', 'State the movement: from removable stain to permanent guilt.'],
     why: 'An imagery answer must show a CHANGE across the play; a list of quotations with no movement earns little.',
   },
   {
     name: 'darkness and light',
     q: () => 'How does the play’s pattern of darkness and light carry its moral argument?',
-    a: 'Darkness is what the murderers need — “stars, hide your fires” — and light is what they cannot bear, so the same opposition runs through the whole play. When the natural order is broken the sky itself goes dark, and by Act V the imagery of light belongs to Malcolm’s camp. The pattern teaches that the crime works in the dark but cannot survive being seen.',
+    a: 'Darkness is what the murderers need — the taper at the banquet, the night murder of Banquo — and light is what they cannot bear. Macbeth is king in the dark and cannot eat or sleep in it. By Act V the imagery of light belongs to Malcolm’s camp and Birnam Wood moves in daylight, while Macbeth’s own castle is lit for a siege he cannot win. The pattern teaches that the crime works in the dark but cannot survive being seen.',
     steps: ['Quote a wish for darkness before a murder.', 'Show the natural world responding.', 'Show light returning with the forces that defeat Macbeth.'],
     why: 'Link the image to the moral structure, not just to atmosphere.',
   },
   {
     name: 'equivocation',
-    q: () => 'Explain the theme of equivocation and how the witches and the Porter both illustrate it.',
-    a: 'The witches speak truths that are true only in an unexpected sense — Macbeth will be safe until Birnam Wood moves, and it moves as camouflage. The Porter’s joke about being a porter of hell-gate makes the same point in comedy: language can open a door to something the speaker did not intend. Equivocation is what lets Macbeth act on a promise that turns out to be a trap.',
-    steps: ['Define equivocation: a statement that is true in one sense and misleading in another.', 'Give a witch example.', 'Give the Porter’s parallel, and say why it matters dramatically.'],
-    why: 'The Porter scene is not comic relief only; it states the play’s argument about language.',
+    q: () => 'Explain the theme of equivocation using the Act IV apparitions and the fulfilment in Act V.',
+    a: 'The apparitions speak truths that are true only in an unexpected sense — Macbeth will be safe until Birnam Wood moves, and it moves as camouflage; no man of woman born shall harm him, and Macduff was “untimely ripped”. Macbeth himself reads each promise in the comfortable direction, and the play then keeps the letter of the promise while destroying the man who trusted it. Equivocation is what lets him act on a promise that turns out to be a trap.',
+    steps: ['Define equivocation: a statement that is true in one sense and misleading in another.', 'Give a witch example from the Act IV apparitions.', 'Explain how Act V fulfils the letter of it, and say what that does to Macbeth.'],
+    why: 'Every prophecy is literally true — the mark lies in showing the gap between the literal truth and what Macbeth heard.',
   },
 ];
 
@@ -81,28 +81,33 @@ const ACT_CHAR = [
   ['e2-macbeth-5', 'Act V', 'Malcolm', 'the restoration of order and the language of kingship'],
 ];
 
-defineEng({
-  id: 'e2m-character', unit: 'e2-macbeth-3', marks: 5, kind: 'text', lvl: 3, topic: 'Character study',
-  build: (rnd, t) => {
-    const [unit, act, who, what] = t.pick(ACT_CHAR);
-    return {
-      q: `${act}: what do we learn about ${who} from ${what}? Support your answer with a quoted word or phrase.`,
-      a: `In ${act} ${who} is revealed through ${what}. The passage matters because it shows a change already under way, and the change is stated in the character's own words rather than reported by others. Quote the phrase that carries the change and comment on the exact word that does the work, then link it to the play's wider movement from ambition to ruin.`,
-      steps: [`Place ${who} in the scene — what has just happened.`, 'Quote the words that show the change.', 'Comment on one exact word, not the whole line.', 'Link it to the play’s argument about ambition and conscience.'],
-      why: 'A character answer earns its marks from a quotation plus a comment on a SINGLE exact word, not from a retelling of the plot.',
-      e: `Points: the change, the quotation, the exact word, the wider argument.`,
-    };
-  },
-});
+for (const [unit, act] of [['e2-macbeth-3', 'Act III'], ['e2-macbeth-4', 'Act IV'], ['e2-macbeth-5', 'Act V']]) {
+  const mine = ACT_CHAR.filter((x) => x[0] === unit);
+  defineEng({
+    id: `${unit}-character-moment`, unit, marks: 5, kind: 'text', lvl: 3,
+    topic: `${act}: character study`,
+    vary: [['moment', mine.map((_, i) => i), 'moment']],
+    build: (rnd, t) => {
+      const [, a, who, what] = t.choose('moment', mine);
+      return {
+        q: `${a}: what do we learn about ${who} from ${what}? Support your answer with a quoted word or phrase.`,
+        a: `In ${a} ${who} is revealed through ${what}. The passage matters because it shows a change already under way, and the change is stated in the character's own words rather than reported by others. Quote the phrase that carries the change and comment on the exact word that does the work, then link it to the play's wider movement from ambition to ruin.`,
+        steps: [`Place ${who} in the scene — what has just happened.`, 'Quote the words that show the change.', 'Comment on one exact word, not the whole line.', 'Link it to the play’s argument about ambition and conscience.'],
+        why: 'A character answer earns its marks from a quotation plus a comment on a SINGLE exact word, not from a retelling of the plot.',
+        e: `Points: the change, the quotation, the exact word, the wider argument.`,
+      };
+    },
+  });
+}
 
 /* ------------------------------------------------------- theme questions */
 const THEMES = [
   ['ambition and its consequences', 'Ambition in the play is never simply a vice: it is what makes Macbeth a heroic figure before it destroys him. Trace the moment ambition turns from a possibility into a plan, and show what the play says about the difference.'],
   ['guilt and conscience', 'The play gives guilt a body: a ghost only one man sees, a spot that will not wash out. Show how two characters carry guilt differently, and what the difference says about them.'],
-  ['appearance and reality', '“False face must hide what the false heart doth know.” Show how the gap between what is said and what is meant drives the plot from the first act to the last.'],
-  ['kingship and tyranny', 'Contrast Macbeth as king with Duncan and with Malcolm. What does the play say a good king is, and why does Macbeth fail that test before he fails on the battlefield?'],
+  ['appearance and reality', '“False face must hide what the false heart doth know” is the rule the whole action runs on. Show how the gap between what is said and what is meant drives the plot of Acts III–V.'],
+  ['kingship and tyranny', 'Contrast Macbeth as king with Malcolm, and with what the play says a good king must be. Why does Macbeth fail that test before he fails on the battlefield?'],
   ['fate and free will', 'The witches tell the truth; Macbeth chooses what to do about it. Argue a position on how much of his fall is foretold and how much is chosen, using two moments from the play.'],
-  ['order and the natural world', 'Horses eat each other, the sky darkens, a falcon is killed by an owl. Show how the unnatural deeds in the castle are echoed in the world outside it, and what the play does with the echo at the end.'],
+  ['order and the natural world', '“Unnatural deeds / Do breed unnatural troubles.” Show how the unnatural deeds in the castle are echoed in the world outside it, and what the play does with the echo at the end.'],
 ];
 
 defineEng({
@@ -111,8 +116,8 @@ defineEng({
     const [theme, hint] = t.pick(THEMES);
     return {
       q: `Discuss the theme of ${theme} in Macbeth.`,
-      a: `${hint} Use two moments from different acts and comment on the language of each, so that the essay shows movement rather than a list of examples.`,
-      steps: ['State your position on the theme in one sentence.', 'Choose two moments from different acts.', 'Quote and comment on the language of each.', 'Close by saying what the play finally claims about the theme.'],
+      a: `${hint} Use two moments from different acts of III–V and comment on the language of each, so that the essay shows movement rather than a list of examples.`,
+      steps: ['State your position on the theme in one sentence.', 'Choose two moments from different acts of III–V.', 'Quote and comment on the language of each.', 'Close by saying what the play finally claims about the theme.'],
       why: 'A theme essay needs a position, two textual moments and a comment on language. Narrative summary earns nothing.',
       e: `${hint} Bring two moments from different acts, quote each, and comment on one word in each quotation.`,
     };
@@ -120,36 +125,54 @@ defineEng({
 });
 
 /* ------------------------------------------------------- quotation analysis */
-const QUOTES = [
-  { quote: '“Is this a dagger which I see before me, the handle toward my hand?”', who: 'Macbeth, Act II', what: 'the hallucination before the murder and the way it invites him to act', },
-  { quote: '“Out, damned spot! out, I say!”', who: 'Lady Macbeth, Act V', what: 'the sleepwalking confession and the failure of washing', },
-  { quote: '“Life’s but a walking shadow, a poor player that struts and frets his hour upon the stage.”', who: 'Macbeth, Act V', what: 'the collapse of meaning after Lady Macbeth’s death', },
-  { quote: '“Look like the innocent flower, but be the serpent under’t.”', who: 'Lady Macbeth, Act I', what: 'the advice to disguise intention and the play’s language of concealment', },
-  { quote: '“Fair is foul, and foul is fair.”', who: 'the witches, Act I', what: 'the moral inversion that the play will act out', },
-  { quote: '“Blood will have blood.”', who: 'Macbeth, Act III', what: 'the certainty of consequence and the imagery that carries it', },
-  { quote: '“Nothing in his life became him like the leaving it.”', who: 'Malcolm, Act I', what: 'the executed thane of Cawdor and the measure of a honourable death', },
-  { quote: '“Unsex me here, and fill me from the crown to the toe top-full of direst cruelty.”', who: 'Lady Macbeth, Act I', what: 'the rejection of her own nature in order to act', },
-];
+const QUOTES_BY_ACT = {
+  'e2-macbeth-3': [
+    { quote: '“Blood will have blood.”', who: 'Macbeth, Act III', what: 'the certainty of consequence and the imagery that carries it', },
+    { quote: '“I am in blood / Stepped in so far that, should I wade no more, / Returning were as tedious as go o’er.”', who: 'Macbeth, Act III', what: 'the point of no return reached and then accepted', },
+    { quote: '“It will have blood: they say, blood will have blood.”', who: 'Macbeth, Act III', what: 'the return of consequence on the man who set it loose', },
+    { quote: '“There the grown serpent lies; the worm that’s fled / Hath nature that in time will venom breed.”', who: 'Macbeth, Act III', what: 'the threat divided into a dead father and a living son', },
+    { quote: '“But now I am cabined, cribbed, confined.”', who: 'Macbeth, Act III', what: 'the list of near-synonyms that makes being trapped sound like a fact', },
+  ],
+  'e2-macbeth-4': [
+    { quote: '“All my pretty ones? Did you say all?”', who: 'Macduff, Act IV', what: 'grief broken into questions and the language of total loss', },
+    { quote: '“Bleed, bleed, poor country.”', who: 'Macduff, Act IV', what: 'a nation imagined as a body losing blood', },
+    { quote: '“Be bloody, bold, and resolute; laugh to scorn / The power of man.”', who: 'the bloody child, Act IV', what: 'the apparition whose comfort is the trap', },
+    { quote: '“I’ll make assurance double sure, / And take a bond of fate.”', who: 'Macbeth, Act IV', what: 'a legal image applied to prophecy, and the folly of it', },
+    { quote: '“Angels are bright still, though the brightest fell.”', who: 'Malcolm, Act IV', what: 'the argument that a good name survives the fall of a bad one', },
+  ],
+  'e2-macbeth-5': [
+    { quote: '“Out, damned spot! out, I say!”', who: 'Lady Macbeth, Act V', what: 'the sleepwalking confession and the failure of washing', },
+    { quote: '“Life’s but a walking shadow, a poor player that struts and frets his hour upon the stage.”', who: 'Macbeth, Act V', what: 'the collapse of meaning after Lady Macbeth’s death', },
+    { quote: '“I have lived long enough: my way of life / Is fall’n into the sere, the yellow leaf.”', who: 'Macbeth, Act V', what: 'the weariness of a man who has outlived what he killed for', },
+    { quote: '“Unnatural deeds / Do breed unnatural troubles.”', who: 'the Doctor, Act V', what: 'the play’s theory of moral consequence stated outright', },
+    { quote: '“All the perfumes of Arabia will not sweeten this little hand.”', who: 'Lady Macbeth, Act V', what: 'the whole world’s perfume measured against one stain', },
+  ],
+};
 
-defineEng({
-  id: 'e2m-quote', unit: 'e2-macbeth-4', marks: 4, kind: 'text', lvl: 3, topic: 'Quotation analysis',
-  build: (rnd, t) => {
-    const it = t.pick(QUOTES);
-    return {
-      q: `Comment on the significance of this quotation from ${it.who}: ${it.quote}`,
-      a: `The words matter for ${it.what}. Choose one word in the quotation and show what it does — its sound, its image, or the way it contradicts what the character says elsewhere — and then connect it to the play's larger movement.`,
-      steps: ['Place the quotation in its scene.', `Name what it is doing: ${it.what}.`, 'Pick one exact word and comment on it.', 'Link it to a theme of the play.'],
-      why: 'A quotation answer is judged on whether you comment on the WORDS, not on whether you can remember the scene.',
-      e: `Focus on ${it.what}; comment on a single word, then connect to theme.`,
-    };
-  },
-});
+for (const [unit, list] of Object.entries(QUOTES_BY_ACT)) {
+  const act = { 'e2-macbeth-3': 'Act III', 'e2-macbeth-4': 'Act IV', 'e2-macbeth-5': 'Act V' }[unit];
+  defineEng({
+    id: `${unit}-quote-analysis`, unit, marks: 4, kind: 'text', lvl: 3,
+    topic: `${act}: quotation analysis`,
+    vary: [['quote', list.map((_, i) => i), 'quotation']],
+    build: (rnd, t) => {
+      const it = t.choose('quote', list);
+      return {
+        q: `Comment on the significance of this quotation from ${it.who}: ${it.quote}`,
+        a: `The words matter for ${it.what}. Choose one word in the quotation and show what it does — its sound, its image, or the way it contradicts what the character says elsewhere — and then connect it to the play's larger movement.`,
+        steps: ['Place the quotation in its scene.', `Name what it is doing: ${it.what}.`, 'Pick one exact word and comment on it.', 'Link it to a theme of the play.'],
+        why: 'A quotation answer is judged on whether you comment on the WORDS, not on whether you can remember the scene.',
+        e: `Focus on ${it.what}; comment on a single word, then connect to theme.`,
+      };
+    },
+  });
+}
 
 /* ------------------------------------------------------- the ending */
 const ENDINGS = [
   ['e2-macbeth-5', 'Does the ending of Macbeth restore order, or only replace one ruler with another? Argue your view.'],
   ['e2-macbeth-5', 'Why does Shakespeare let Malcolm speak last? What does his final speech do that Macbeth’s death cannot?'],
-  ['e2-macbeth-4', 'Is Macbeth a tragic hero or a villain? Choose a position and defend it with two moments from the play.'],
+  ['e2-macbeth-4', 'Is Macbeth a tragic hero or a villain? Choose a position and defend it with two moments from Acts III–V.'],
 ];
 
 defineEng({
@@ -178,41 +201,45 @@ const FRAMES = [
   { id: 'change', q: (name) => `How does ${name} mark a change in the character`, lens: 'what the character was and what the character is becoming' },
   { id: 'theme', q: (name) => `How does ${name} develop the play’s central themes`, lens: 'the theme the scene is arranged to argue' },
   { id: 'director', q: (name) => `You are directing ${name}. How would you stage it, and why`, lens: 'the choices a director makes to make the meaning visible' },
-  { id: 'compare', q: (name) => `Compare ${name} with one earlier moment in the play`, lens: 'the contrast between the two moments and what the change reveals' },
+  { id: 'compare', q: (name) => `Compare ${name} with one earlier moment in the play`, lens: 'the contrast between the two moments — both inside Acts III–V — and what the change reveals' },
   { id: 'quote', q: (name) => `Choose the single most important word in ${name} and justify your choice`, lens: 'one word, its associations, and the work it does in the scene' },
 ];
 
 const MOMENTS = [
-  ['Macbeth', 'the dagger soliloquy before the murder', 'e2-macbeth-3', 'Act II'],
   ['Macbeth', 'the banquet scene and Banquo’s ghost', 'e2-macbeth-3', 'Act III'],
+  ['Macbeth', 'the hiring of the murderers and the killing of Banquo', 'e2-macbeth-3', 'Act III'],
   ['Lady Macbeth', 'the sleepwalking scene', 'e2-macbeth-5', 'Act V'],
   ['Macbeth', 'the “tomorrow and tomorrow” speech', 'e2-macbeth-5', 'Act V'],
   ['Macduff', 'the news of his family’s murder', 'e2-macbeth-4', 'Act IV'],
   ['Malcolm', 'the testing of Macduff in England', 'e2-macbeth-4', 'Act IV'],
-  ['Lady Macbeth', 'the “unsex me here” speech', 'e2-macbeth-3', 'Act I'],
-  ['the witches', 'the first prophecy on the heath', 'e2-macbeth-4', 'Act I'],
-  ['the Porter', 'the hell-gate comedy', 'e2-macbeth-3', 'Act II'],
+  ['Macbeth', 'the second visit to the witches and the apparitions', 'e2-macbeth-4', 'Act IV'],
+  ['Lady Macduff', 'the murder of her household', 'e2-macbeth-4', 'Act IV'],
   ['Macbeth', 'the killing of young Siward', 'e2-macbeth-5', 'Act V'],
+  ['Malcolm', 'the final speech and the coronation at Scone', 'e2-macbeth-5', 'Act V'],
 ];
 
-for (const f of FRAMES) {
-  defineEng({
-    id: `e2m-frame-${f.id}`, unit: 'e2-macbeth-3', marks: 5, kind: 'text', lvl: 3, topic: `Macbeth — ${f.id} question`,
-    build: (rnd, t) => {
-      const [who, moment, momentUnit, act] = t.pick(MOMENTS);
-      // the frame writes the instruction; the source line is added separately so
-      // the sentence never ends up with two question marks
-      const body = f.q(`${moment} (${who})`).replace(/\?+$/, '');
-      return {
-        q: `${body}? This is from ${act} — quote from it directly.`,
-        a: `In ${act}, ${moment} is doing work on three levels at once: it tells the audience what ${who} intends, it shows the gap between intention and consequence, and it shifts how we judge the character. The answer should stay with ${f.lens}, quote two or three words exactly, and comment on ONE of them — what the word suggests, its sound, or the way it contradicts what the character says elsewhere. Close by linking the moment to the play's movement from ambition to ruin.`,
-        steps: ['Place the moment in its scene.', `Focus on ${f.lens}.`, 'Quote two or three exact words.', 'Comment on a single word and its effect.', 'Link it to the play’s argument about ambition and conscience.'],
-        why: 'The examiner rewards a quotation plus a comment on one exact word. Plot summary earns nothing however accurate it is.',
-        e: `Stay with ${f.lens}; quote briefly and comment on one word.`,
-        unit: momentUnit,
-      };
-    },
-  });
+for (const [unit, act] of [['e2-macbeth-3', 'Act III'], ['e2-macbeth-4', 'Act IV'], ['e2-macbeth-5', 'Act V']]) {
+  const moments = MOMENTS.filter((m) => m[2] === unit);
+  for (const f of FRAMES) {
+    defineEng({
+      id: `${unit}-frame-${f.id}`, unit, marks: 5, kind: 'text', lvl: 3,
+      topic: `${act}: ${f.id} question`,
+      vary: [['moment', moments.map((_, i) => i), 'moment']],
+      build: (rnd, t) => {
+        const [who, moment, , a] = t.choose('moment', moments);
+        // the frame writes the instruction; the source line is added separately so
+        // the sentence never ends up with two question marks
+        const body = f.q(`${moment} (${who})`).replace(/\?+$/, '');
+        return {
+          q: `${body}? This is from ${a} — quote from it directly.`,
+          a: `In ${a}, ${moment} is doing work on three levels at once: it tells the audience what ${who} intends, it shows the gap between intention and consequence, and it shifts how we judge the character. The answer should stay with ${f.lens}, quote two or three words exactly, and comment on ONE of them — what the word suggests, its sound, or the way it contradicts what the character says elsewhere. Close by linking the moment to the play's movement from ambition to ruin.`,
+          steps: ['Place the moment in its scene.', `Focus on ${f.lens}.`, 'Quote two or three exact words.', 'Comment on a single word and its effect.', 'Link it to the play’s argument about ambition and conscience.'],
+          why: 'The examiner rewards a quotation plus a comment on one exact word. Plot summary earns nothing however accurate it is.',
+          e: `Stay with ${f.lens}; quote briefly and comment on one word.`,
+        };
+      },
+    });
+  }
 }
 
 /* ======================================================================

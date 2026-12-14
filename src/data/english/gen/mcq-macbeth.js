@@ -1,17 +1,18 @@
 // ============ English 2 · Macbeth: the MCQ databank ============
 /**
- * The whole of English Paper 2 could produce thirty-five multiple-choice
- * questions. Section A of the paper is a single MCQ block, and thirty-five is
- * not a paper — it is a quiz.
+ * English Paper 2 could once produce thirty-five multiple-choice questions.
+ * Section A of the paper is a single MCQ block, and thirty-five is not a paper
+ * — it is a quiz.
  *
  * This file is the databank the MCQ generators draw from. Each row is one
- * question in the four shapes the ISC MCQ block actually uses:
+ * question in the shapes the ISC MCQ block actually uses:
  *
  *   detail      a fact about the text (who, where, what)
  *   quote       who says it / what it refers to
  *   device      the literary term being used
  *   inference   what a line implies, or what an audience feels
  *   context     significance, theme, structure
+ *   theme       what the play argues, argued through one image
  *
  * and each row is tagged with a difficulty so the grind can climb:
  *
@@ -20,102 +21,29 @@
  *   3  hard     — a second reading, or the difference between two similar lines
  *   4  board     — the level the ISC Paper 2 MCQ block actually reaches
  *
+ * PRESCRIBED SCOPE. The ISC syllabus prescribes Macbeth Acts III, IV and V
+ * only. Acts I and II are NOT examined, so no row about their material lives
+ * here and no generator can draw one: every row below belongs to a chapter
+ * whose act it is actually about. Questions that used to be "whole play" rows
+ * (imagery, theme, technique) were rewritten so that each is answered out of
+ * the prescribed acts' own scenes.
+ *
  * Every row owns its distractors, so no wrong option is ever generic.
  */
 
 /** rows: [shape, level, question, correct, [wrong1, wrong2, wrong3], explanation] */
-export const MACBETH_MCQ = [
-  /* ------------------------------------------------ Act I */
-  ['detail', 1, 'How many witches appear in the opening of the play?',
-    'Three', ['Two', 'Four', 'One'], 'The opening stage direction is "Thunder and lightning. Enter three Witches" — the number matters because three is the classic witch count of the folklore Shakespeare borrowed.'],
-  ['detail', 1, 'The play opens on a heath in which country?',
-    'Scotland', ['England', 'Ireland', 'Norway'], 'The heath is near Forres in Scotland, and the war being reported is between Scotland and Norway.'],
-  ['quote', 2, 'The witches\' chant in the opening scene is:',
-    '"Fair is foul, and foul is fair"', ['"Foul is fair, and fair is foul"', '"Fair and foul are one and one"', '"What is fair is foul to me"'], 'The line is "Fair is foul, and foul is fair / Hover through the fog and filthy air" — the alliteration of f makes it a formula that Macbeth unknowingly repeats in his first line.'],
-  ['inference', 3, 'The witches are described as looking "not like th\'inhabitants o\'th\'earth". What is being announced about them?',
-    'They belong to a different order of being, so their speech cannot be trusted', ['They are physically invisible to mortals', 'They are the ghosts of dead soldiers', 'They are ordinary women in disguise'], 'Banquo\'s line establishes that their appearance is already a warning: what is unnatural to look at will be unnatural to listen to.'],
-  ['detail', 1, 'Who is with Macbeth when he first meets the witches?',
-    'Banquo', ['Malcolm', 'Macduff', 'Lennox'], 'Banquo is beside him; the witches greet Macbeth with his titles and Banquo as the father of kings, so the pair learn different forecasts in the same scene.'],
-  ['detail', 2, 'What three titles do the witches greet Macbeth with?',
-    'Thane of Glamis, Thane of Cawdor, and king hereafter', ['Thane of Cawdor, Thane of Fife, and king hereafter', 'Thane of Glamis, prince of Cumberland, and king hereafter', 'King, thane of Glamis, and thane of Fife'], 'He already holds Glamis, Cawdor is confirmed moments later by Ross, and the third title is the one the play is about.'],
-  ['inference', 3, 'Why does Shakespeare have Ross confirm the thaneship of Cawdor immediately after the prophecy?',
-    'It makes the third prophecy credible, which is what pushes Macbeth from thinking to acting', ['It shows that Ross is in the plot', 'It establishes Ross as a witness for the court', 'It delays the plot for suspense'], 'One prophecy coming true is a taste, not a proof — and a taste is what makes a man act on the rest.'],
-  ['detail', 1, 'Who is named Prince of Cumberland?',
-    'Malcolm', ['Donalbain', 'Macduff', 'Banquo'], 'Duncan names his elder son Malcolm, and because Cumberland is the heir\'s title Macbeth now sees a literal obstacle between him and the crown.'],
-  ['quote', 2, 'Who says "Stars, hide your fires; let not light see my black and deep desires"?',
-    'Macbeth', ['Lady Macbeth', 'Banquo', 'The Witches'], 'Macbeth asks the dark to conceal his ambition — imagery of hiding from light that runs from here to Lady Macbeth\'s candle in Act V.'],
-  ['context', 3, 'What is significant about Duncan being generous with titles?',
-    'It makes a king of order and legitimacy, which sharpens the unnaturalness of killing him', ['It shows Duncan is weak', 'It shows he distrusts his thanes', 'It shows the throne is elective'], 'Shakespeare deliberately makes Duncan a good king, so that the murder is a crime against order rather than against a rival.'],
-  ['detail', 1, 'Where does Duncan name Malcolm his heir?',
-    'At Inverness, in Macbeth\'s castle', ['At Forres, before the battle', 'At Scone, at a coronation', 'At Fife, at Macduff\'s castle'], 'Duncan does it at Macbeth\'s castle, immediately after the banquet of gratitude — the same room the murder will happen in.'],
-  ['detail', 2, 'How does Lady Macbeth learn what the witches said?',
-    'Macbeth writes her a letter', ['Banquo tells her', 'She overhears the witches herself', 'Ross reports it at court'], 'The letter ("my dearest partner of greatness") is the play\'s first proof that the ambition is shared, which is what makes her the engine of the murder.'],
-  ['inference', 3, 'Lady Macbeth\'s "Thou wouldst be great; Art not without ambition, but without / The illness should attend it" means:',
-    'Macbeth wants the crown but is too scrupulous to do what it takes', ['Macbeth is ill and cannot rule', 'He lacks ambition entirely', 'He is ambitious only for his wife'], '"Illness" here means the willingness to do evil — she sees his conscience as a defect of ambition, which is the play\'s inversion of normal judgement.'],
-  ['context', 3, 'The Porter scene follows the murder of Duncan. What does it do?',
-    'It gives the audience relief that makes the murder land harder, and it turns the castle into hell', ['It removes tension before the final act', 'It introduces a comic subplot that carries on', 'It shows the servants are innocent'], 'Touchstone of comedy before the discovery, plus the Porter\'s talk of a "hell-gate" — the castle has become the gate of hell while the audience was looking the other way.'],
-  ['detail', 1, 'Who kills Duncan?',
-    'Macbeth', ['Lady Macbeth', 'Malcolm', 'Macduff'], 'Lady Macbeth drugs the guards and lays out the daggers, but Macbeth strikes the blow — and cannot say "Amen" afterwards.'],
-  ['detail', 2, 'Why can Macbeth not say "Amen" after the murder?',
-    'He has cut himself off from the grace the word asks for', ['He is still holding the daggers, so he cannot speak properly', 'He is afraid the guards will wake and recognise him', 'He has forgotten the rest of the prayer'], '"I could not say \'Amen\' / When they did say \'God bless us\'" — the inability to pray is the first sign that the murder has cost him something more than safety.'],
-  ['inference', 3, 'Lady Macbeth\'s "These deeds must not be thought / After these ways; so, it will make us mad" foreshadows:',
-    'Her own madness, exactly as she describes it', ['Macbeth\'s death', 'Malcolm\'s return', 'the murder of Banquo'], 'The line names the thing that happens to her four acts later — she is the one who cannot stop thinking the deed.'],
-  ['detail', 1, 'What happens to the grooms guarding Duncan?',
-    'Macbeth kills them, then claims he did it in loyal anger', ['They are executed after a trial', 'They are hanged for the murder', 'They are bribed and escape'], 'Killing them removes the witnesses, realises a line of danger, and makes Banquo privately ask whether there is "a dagger of the mind".'],
-  ['context', 3, 'Who comments "There\'s no art to find the mind\'s construction in the face"?',
-    'Duncan, about the traitor Cawdor', ['Banquo, about Macbeth', 'Malcolm, about his father', 'Macduff, about Malcolm'], 'Duncan says it in Act I about Cawdor, and the line becomes bitter irony once the man he trusted next kills him.'],
-  ['device', 2, '"If it were done when \'tis done, then \'twere well it were done quickly" uses which device most strongly?',
-    'Repetition of "done", which turns a plan into a rhyme and a thing done has consequences', ['Simile', 'Apostrophe', 'Personification'], 'The word repeats until it empties itself out — he cannot make the murder be "done" and finished, which is the point of the sentence.'],
-  ['inference', 3, '"Thus the bell invites me" — Macbeth says this about which sound?',
-    'His wife\'s bell, the signal to kill Duncan', ['The bell of the castle gate', 'The warning bell of the approaching army', 'The bell calling the banquet'], 'The bell is the signal; "Hear it not, Duncan, for it is a knell / That summons thee to heaven or to hell" comes seconds before the murder.'],
-  ['detail', 2, 'What does Lady Macbeth plan to do with the sleeping grooms?',
-    'Drug them with wine and lay the bloody daggers beside them', ['Poison them', 'Promise them money', 'Bind them and put them in the dungeon'], 'Drugged wine, daggers laid on them — she frames the guards, and Macbeth undoes the plan by killing them.'],
-  ['quote', 1, 'Who says "Yet do I fear thy nature"?',
-    'Lady Macbeth, about Macbeth', ['Banquo, about Macbeth', 'Duncan, about Cawdor', 'Malcolm, about Macduff'], 'It is her first soliloquy after reading the letter, and it names exactly the obstacle she then has to push him past.'],
-  ['context', 4, 'Three actors \'appear\' in Act I: the witches, the Porter and the ghost. What do all three do structurally?',
-    'They reveal what the main characters cannot say aloud', ['They carry the comic relief', 'They supply the play\'s historical background', 'They represent the audience'], 'Each is a truth-teller from outside the court — which is why the play can say what its court cannot.'],
 
-  /* ------------------------------------------------ Act II */
-  ['detail', 1, 'What does Macbeth see before him as he delays the murder?',
-    'A floating dagger', ['A ghost', 'A crown', 'A child'], 'The dagger ("Is this a dagger which I see before me?") leads him on, showing that his mind has already committed the deed his hand has not.'],
-  ['device', 2, '"Is this a dagger which I see before me" — the dagger is best described as:',
-    'A hallucination made real on stage, and a symbol of the murder already in his mind', ['A real dagger placed there by Lady Macbeth', 'A dagger of a soldier who slept in the hall', 'A pun on Banquo\'s name'], 'The dagger is the play\'s clearest stage-symbol: it appears because he wants it, not because it exists.'],
-  ['inference', 3, 'Macbeth cannot say "Amen" after Duncan\'s murder. This shows:',
-    'That this is the moment of real estrangement from all communication', ['That he is worried about being caught', 'That he is not religious', 'That he is still holding the daggers'], '"Amen" is stuck in his throat. This night establishes the pattern that will structure the rest of his life.'],
-  ['detail', 2, 'How does Lady Macbeth smear blood on the sleeping guards?',
-    'She takes the daggers herself and smears them by hand', ['She writes the plan and hands it across at the gate', 'She uses a servant, then kills the servant', 'She has the guards smear it themselves'], 'The "smear the eyes of th\'grooms withal" plan is hers — and her unromantic phrase "a little water" famously quarrels with her later suicide by terror.'],
-  ['detail', 1, 'Where is Duncan\'s body found?',
-    'In the chamber where Macbeth pretends to find him', ['In the courtyard', 'In the chapel', 'In the hall'], 'Macduff finds it and carries in the news — one of the act\'s most efficient uses of the word "horror".'],
-  ['inference', 3, 'Why does Macbeth make his long speech about the dead king after the drugged corpses are discovered?',
-    'To seem loyal, and to cover the truth with rhetoric', ['Because he is genuinely overcome with grief', 'Because he has forgotten his lines', 'Because he wants to be banished'], 'Macbeth performs loyalty in an elaborate speech while covered in blood — and the audience reads both layers at once.'],
-  ['detail', 2, 'Who discovers the body of Duncan?',
-    'Macduff', ['Banquo', 'Malcolm', 'Ross'], 'Macduff goes to wake the king and returns sounding the alarm; it is the first of several acts that make him the play\'s agent of judgement.'],
-  ['detail', 2, 'What does Lady Macbeth do to draw attention away from herself?',
-    'She faints', ['She screams', 'She confesses', 'She runs out of the hall'], 'The fainting under the news of the body might be a faint and might be a performance — Shakespeare leaves it open, and the ambiguity is the point.'],
-  ['inference', 3, 'Malcolm and Donalbain flee after the murder. Why is this disastrous for them?',
-    'It makes them suspects and leaves the crown for Macbeth', ['It makes them prisoners of England', 'It proves they killed the king', 'It takes them away from a battle'], 'Their flight is exactly what Macbeth needs to blame the murder on the heirs of the murdered man.'],
-  ['detail', 1, 'Who becomes king after Duncan\'s death?',
-    'Macbeth', ['Malcolm', 'Banquo', 'Donalbain'], 'He is elected because the alternatives have fled, which is why the crown he has killed for is not the assurance he wanted it to be.'],
-  ['quote', 2, 'Who says "Thou hast it now: king, Cawdor, Glamis, all"?',
-    'Banquo, alone', ['Macduff, in Fife', 'Malcolm, in England', 'The first witch'], 'Banquo suspects but does not act — and says almost exactly the witches\' titles back, watching whether the third one will follow.'],
-  ['context', 4, '"Thou hast it now" opens the scene that creates the play\'s worst problem. What is it?',
-    'That Banquo\'s prophecy is still unfinished, which gives Macbeth a reason for a second murder', ['That Banquo is plotting a rebellion', 'That the crown is illegitimate in law', 'That Macbeth\'s neighbours now call in the English'], 'Macbeth is safe from his enemies but not from the witches\' second promise, and that insecurity is what the play uses to generate the rest of its actions.'],
-  ['device', 3, '"A little water clears us of this deed" — the device in her tone is:',
-    'Dramatic irony: the line is contemptuous and calm, and Act V will make the water ineffective', ['Personification of the water', 'An apostrophe to the water', 'A simile'], 'The water will not clear her — "all the perfumes of Arabia" will not do it by Act V. Her confidence in this line is what makes it ironic.'],
-  ['inference', 4, 'Why does Shakespeare use a knocking at the gate rather than a scene of moving between rooms?',
-    'It represents the entry of the outside world\'s order into a place that has become hell', ['It gives the actor time to change costume', 'It tells the audience that the castle is attacked', 'It signals the beginning of the storm'], 'The knocking is the ordinary world demanding entry; the Porter calls the castle "hell-gate" while the audience hears England knocking.'],
-
-  /* ------------------------------------------------ Act III */
+const ACT_III_ROWS = [
   ['detail', 1, 'What does Macbeth plan for Banquo and Fleance?',
     'To have them killed by hired murderers', ['To poison them at the banquet', 'To have them arrested for treason', 'To send them to England'], 'Hired killers for both, because he cannot risk being seen doing it himself — and Fleance escapes.'],
   ['detail', 1, 'Who escapes the murderers sent after Banquo?',
     'Fleance', ['Banquo', 'Donalbain', 'Ross'], 'Fleance escapes in the dark, which means Banquo\'s line lives on and the third prophecy about him is still live.'],
   ['inference', 3, 'Why does Macbeth tell Lady Macbeth to "be innocent of the knowledge, dearest chuck"?',
-    'He is deliberately cutting her out of the planning, which begins the couple\'s drift apart', ['Because she is too ill to help', 'Because he wants to protect Banquo', 'Because she no longer supports him'], 'Through the early acts they plan together; by Act III, the murder of the wife\'s knowledge is a cold, pointed exclusion.'],
+    'He is deliberately cutting her out of the planning, which begins the couple\'s drift apart', ['Because she is too ill to help', 'Because he wants to protect Banquo', 'Because she no longer supports him'], 'Up to this point they plan together; by Act III the husband\'s cold, pointed exclusion of his wife from the knowledge is the first sign of the marriage coming apart.'],
   ['detail', 2, 'What specifically does Macbeth see at the banquet?',
     'The ghost of Banquo, seated in his place', ['A floating dagger', 'The three witches', 'A crown over the table'], 'The ghost is a dramatic answer to the prophecy: the seed of Banquo is at the table and only Macbeth can see him.'],
   ['inference', 4, 'Why does the ghost not speak?',
-    'Macbeth is afraid of and answers to a spectacle he cannot command any more', ['The actor playing Banquo had already left the cast', 'Ghosts in Shakespeare cannot speak in body form', 'Shakespeare wanted to extend the scene\'s run-time'], 'Macbeth has been controlling the stage with his words since Act I; the ghost is the moment that control is gone.'],
+    'Macbeth is afraid of and answers to a spectacle he cannot command any more', ['The actor playing Banquo had already left the cast', 'Ghosts in Shakespeare cannot speak in body form', 'Shakespeare wanted to extend the scene\'s run-time'], 'Macbeth has controlled every scene so far with his words; the ghost is the moment that control is gone.'],
   ['detail', 2, 'How does Lady Macbeth explain Macbeth\'s behaviour at the banquet to the guests?',
     'As a fit he has had since childhood', ['As a sudden illness of the stomach', 'As an accusation from Banquo\'s seat', 'As an effect of drink'], 'She calls it a fit from youth, a cover-story that shows how much she still manages him — and how badly it is now working.'],
   ['quote', 2, 'Who says "It will have blood: they say, blood will have blood"?',
@@ -136,6 +64,11 @@ export const MACBETH_MCQ = [
     'A string of near-synonyms used to lock the speaker in mentally', ['Similes of a ship', 'Puns and repetition of initial consonants', 'Antithesis'], 'The list of confinement words repeats the same idea in different sounds, which makes a feeling of being trapped feel like a fact.'],
 
   /* ------------------------------------------------ Act IV */
+  ['inference', 3, 'The phrase "a barren sceptre" belongs to whom, and what does it mean?',
+    'Macbeth — his kingship will pass to no one', ['Malcolm — his claim to the throne', 'Banquo — the prophecy of kings', 'Macduff — his childlessness'], 'The sceptre will be "wrenched with an unlineal hand" and "no son of mine succeeding" — which is precisely what Banquo\'s line will do instead.'],
+];
+
+const ACT_IV_ROWS = [
   ['detail', 1, 'In what order do the three apparitions appear?',
     'An armed head, a bloody child, a child crowned with a tree in his hand', ['A bloody child, an armed head, a child crowned', 'A child crowned, a bloody child, an armed head', 'An armed head, a child crowned, a bloody child'], 'Armed head warns of Macduff, the bloody child says "none of woman born", the crowned child with the tree says Birnam Wood — three traps for the same man.'],
   ['inference', 3, 'The second apparition seems to promise safety. Why is it deceptive?',
@@ -143,7 +76,7 @@ export const MACBETH_MCQ = [
   ['detail', 2, 'What does the first apparition warn Macbeth about?',
     'Macduff', ['Malcolm', 'Birnam Wood', 'Fleance'], '"Beware Macduff, beware the Thane of Fife" — so Macbeth decides to go after Macduff\'s family, which is what makes Macduff a man of vengeance rather than a man of politics.'],
   ['detail', 1, 'Whose castle does Macbeth have destroyed in Act IV?',
-    'Fife — Macduff\'s', ['Cawdor — his own', 'Inverness — the royal castle', 'Scone — the coronation seat'], 'Fife: Lady Macduff, the children and the whole household — the murder that makes the horror domestic rather than political.'],
+    'Fife — Macduff\'s', ['Dunsinane — his own', 'Scone — the coronation seat', 'Birnam — the wood by the hill'], 'Fife: Lady Macduff, the children and the whole household — the murder that makes the horror domestic rather than political.'],
   ['inference', 4, 'Why does Shakespeare stage Lady Macduff’s murder partly as ordinary household talk with her son?',
     'It makes the horror domestic, so the audience feels an atrocity rather than hears of one', ['To give the child actor a larger role', 'To insert a comic scene', 'To show that the murderers are not serious'], 'The uncles-and-traitors joke between mother and son turns a political murder into a family being erased while it talks.'],
   ['detail', 2, 'Why does Macduff go to England?',
@@ -164,6 +97,23 @@ export const MACBETH_MCQ = [
     'Each promise is literally true and each is fulfilled in a way Macbeth did not imagine', ['Each is a lie that the witches invented', 'Each is fulfilled only after Macbeth\'s death', 'Each cancels the one before it'], 'The play\'s engine is the gap between literal truth and intended meaning — exactly the gap a student has to notice to get the mark.'],
 
   /* ------------------------------------------------ Act V */
+  ['theme', 4, 'Which pair of ideas does the play set against each other most clearly?',
+    'The divine right of kings against the reality of ambition', ['Nature against the supernatural', 'Scotland against England', 'Fate against comedy'], 'A lawful king rules by right; Macbeth rules by murder; the play\'s imaginative structure is the difference between those two kinds of authority.'],
+  ['theme', 3, 'How does Shakespeare use children in the play?',
+    'As the image of the future, alive — and the future is what Macbeth keeps trying to kill', ['As comic relief only', 'As a chorus to comment on the action', 'As Macduff\'s following'], 'A child crowned and a bloody child are the apparitions, and one of the most affecting scenes is a child talking to his mother before being killed.'],
+  ['theme', 4, 'The witches give Macbeth predictions whose words are true. What does the play imply about fate?',
+    'That prophecy is a promise which finds a man exactly where he is weak', ['That nothing is predicted by fate', 'That the witches have no power', 'That fate always speaks plainly'], 'They never force anyone. "Banquo\'s issue kings" is no more determined than "no man of woman born" — the words only work because of the man who hears them.'],
+  ['detail', 2, '"I\'ll make assurance double sure, / And take a bond of fate" — this line shows Macbeth doing what?',
+    'Trying to make the prophecy certain on his own terms', ['Hedging a legal contract', 'Testing a guess about the line of kings', 'Threatening the witches'], '"Bond" is a legal word: he wants a contract with fate, and the play shows that there is no such thing.'],
+  ['detail', 1, 'In the play, a "thane" is:',
+    'A Scottish nobleman who holds land', ['A priest of the old religion', 'A captain of the king\'s guard', 'A prince of the royal blood'], 'Fife and the other thanes\' titles are the currency of the play\'s rise and fall: land held of the king, which is what a murderer can take and cannot keep.'],
+  ['theme', 4, 'How does Shakespeare make the witches credible without making them the cause of the tragedy?',
+    'They predict, and Macbeth chooses — the play keeps the choice and the prophecy separate', ['They are shown to be lying throughout', 'They are treated as hallucinations', 'They disappear before the murders begin'], 'Banquo meets them too and does nothing evil. They are the occasion, not the cause, and that distinction is a whole essay in itself.'],
+  ['device', 4, '"Be bloody, bold, and resolute; laugh to scorn / The power of man" is spoken by:',
+    'The bloody child apparition', ['The First Witch', 'Hecate', 'The armed head'], 'The bloody child — the vision that makes Macbeth\'s fatal confidence possible, since it seems to promise invulnerability.'],
+];
+
+const ACT_V_ROWS = [
   ['detail', 1, 'What is Lady Macbeth seen doing at night in Act V?',
     'Sleepwalking and trying to wash blood from her hands', ['Praying in the chapel', 'Writing a confession', 'Planning to flee to England'], 'The sleepwalking is the answer to "A little water clears us of this deed"; she cannot leave the night, and the night will not leave her.'],
   ['quote', 2, '"Out, damned spot!" is said by whom, and why can no one answer it?',
@@ -171,11 +121,11 @@ export const MACBETH_MCQ = [
   ['inference', 4, 'Why does Lady Macbeth ask "what\'s done cannot be undone"?',
     'She needs the murder to be finished and believes it is, which the play has shown is untrue', ['She is quoting the witches', 'She is asking the doctor a question', 'She means the crown cannot be given back'], 'It echoes Macbeth\'s "If it were done when \'tis done" — and the whole action of the play proves the work of murder is never finished.'],
   ['detail', 1, 'Where does Macbeth hear the news of his wife\'s death?',
-    'At Dunsinane, as the army gathers', ['At Inverness, before the battle', 'At Birnam Wood itself', 'At Scone, with Malcolm'], 'At Dunsinane, and it is the news that breaks his last tie — after it he has no one left to be brave for.'],
+    'At Dunsinane, as the army gathers', ['At Fife, in Macduff\'s castle', 'At Birnam Wood itself', 'At Scone, with Malcolm'], 'At Dunsinane, and it is the news that breaks his last tie — after it he has no one left to be brave for.'],
   ['quote', 2, '"Life\'s but a walking shadow…" completes which comparison?',
     'To a poor player who struts and frets his hour upon the stage', ['To a candle that is snuffed out', 'To a river running to the sea', 'To a tree withering in winter'], 'The shadow and the player make life a performance with no audience — which is how Macbeth now hears his own long speech-making.'],
   ['inference', 4, '"It is a tale told by an idiot, full of sound and fury, signifying nothing" — what has changed in Macbeth?',
-    'Not his grief but his belief in meaning itself: even his own ambition has lost its point', ['He has become afraid of death', 'He has become religious', 'He wishes he had not killed Duncan'], 'This is nihilism rather than rebellion — after this speech he goes out to be killed because there is nothing left to endure for.'],
+    'Not his grief but his belief in meaning itself: even his own ambition has lost its point', ['He has become afraid of death', 'He has become religious', 'He wishes he had never been crowned'], 'This is nihilism rather than rebellion — after this speech he goes out to be killed because there is nothing left to endure for.'],
   ['detail', 2, 'Why does Malcolm tell his soldiers to carry boughs from Birnam Wood?',
     'To conceal their numbers as they approach Dunsinane', ['To build ladders with them', 'To light signal fires from them', 'To block the road behind them'], 'Camouflage — and it makes the third prophecy literally true to the letter, which is how every prophecy in the play works.'],
   ['detail', 1, 'How does Macbeth die?',
@@ -183,7 +133,7 @@ export const MACBETH_MCQ = [
   ['inference', 4, 'Macbeth refuses to fight at first, then changes his mind when Macduff says he was "from his mother\'s womb untimely ripped". Why?',
     'The prophecy has failed, so what he thought was safety has turned out to be the same warning', ['He is finally impressed by Macduff\'s skill', 'Malcolm offers him his life', 'He realises the witches never spoke to him'], '"These juggling fiends … keep the word of promise to our ear and break it to our hope" — his faith in prophecy dies before he does.'],
   ['detail', 1, 'Who becomes king at the end of the play?',
-    'Malcolm', ['Macduff', 'Donalbain', 'Fleance'], 'Malcolm, crowned at Scone — the play ends by restoring the line of Duncan, though the play has also just shown the line of Banquo waiting.'],
+    'Malcolm', ['Macduff', 'Donalbain', 'Fleance'], 'Malcolm, crowned at Scone — the play ends by restoring lawful succession, though it has also just shown the line of Banquo waiting.'],
   ['context', 3, 'Why is Young Siward’s death significant?',
     'He dies fighting face to face, unarmed by prophecy, unlike almost everyone else in the play', ['He is Malcolm\'s only brother', 'He is the last of Banquo\'s line', 'He kills Macbeth\'s only ally'], 'The boy dies in a straight fight with his face to Macbeth — a clean contrast with the assassination that started everything.'],
   ['device', 3, 'Macbeth\'s speech "Tomorrow, and tomorrow, and tomorrow" uses which device to create its effect?',
@@ -199,55 +149,46 @@ export const MACBETH_MCQ = [
   ['inference', 4, '"My way of life is fallen into the sere, the yellow leaf" — what does the image imply?',
     'He feels the whole life of the kingdom has aged with him', ['That the heather has failed this year', 'That the crown has dried out', 'That he will die in autumn'], 'The metaphor turns his own life into a season, and it is the closest the play allows him to sorrow for something other than himself.'],
   ['context', 3, 'How is Lady Macbeth\'s death reported to Macbeth?',
-    'As her having died, without detail, and he barely reacts', ['As a suicide with the knife, at length', 'As a murdered woman found by the guard', 'As dying of the same illness as Duncan'], 'The bare announcement is the point: the news arrives as news, and he has run out of an audience to perform grief for.'],
+    'As her having died, without detail, and he barely reacts', ['As a suicide with the knife, at length', 'As a murdered woman found by the guard', 'As mad with the same illness as her husband'], 'The bare announcement is the point: the news arrives as news, and he has run out of an audience to perform grief for.'],
 
   /* ------------------------------------------------ themes and devices, across the play */
   ['device', 2, 'Blood is used throughout as a symbol of:',
     'Guilt that cannot be washed away, and, earlier, of honour won in battle', ['Sickness', 'Kinship only', 'The crown'], 'It begins as the blood in "unseamed him from the nave to th\'chops" and turns into the blood on the hand that will not come out — a symbol whose meaning flips.'],
   ['device', 3, 'The main use of darkness in the play is to:',
-    'Conceal, and then to reveal, the evil that the day cannot bear', ['Show the Scottish climate', 'Represent the witches alone', 'Signal the start of each act'], 'The "black and deep desires" wish of Act I is answered by Act V, where nobody can see and the truth comes out anyway.'],
+    'Conceal, and then to reveal, the evil that the day cannot bear', ['Show the Scottish climate', 'Represent the witches alone', 'Signal the start of each act'], 'The wish for dark that runs through the murders is answered by Act V, where nobody can see and the truth comes out anyway.'],
   ['device', 2, 'The technique of having a character speak his thoughts to the audience is called:',
     'Soliloquy', ['Aside', 'Apostrophe', 'Monologue to a servant'], 'A soliloquy is alone on stage; an aside is a line to the audience while others are present. The dagger speech and the "tomorrow" speech are soliloquies.'],
-  ['device', 3, 'Lady Macbeth\'s opening soliloquy calls on the spirits to "unsex me here". This is best read as:',
-    'A request to strip away the compassion she believes her sex has given her', ['A request to become a man in body', 'A prayer to the witches', 'A curse against her husband'], '"Take my milk for gall" is the same idea — she is asking to be remade without the conscience she thinks is a woman\'s weakness.'],
-  ['theme', 4, 'Which pair of ideas does the play set against each other most clearly?',
-    'The divine right of kings against the reality of ambition', ['Nature against the supernatural', 'Scotland against England', 'Fate against comedy'], 'Duncan is a king by legitimacy; Macbeth is a king by murder; the play\'s imaginative structure is the difference between those two kinds of authority.'],
   ['theme', 4, 'The play is often called a tragedy of conscience. What does that mean?',
     'Macbeth is destroyed by the conscience he ignores, not by his enemies', ['He has no conscience, so he feels nothing', 'His conscience saves him in the end', 'He confesses and is forgiven'], 'The prophecy and the army are only the instrument; what actually kills him is what he knows he has done.'],
-  ['theme', 3, 'How does Shakespeare use children in the play?',
-    'As the image of the future, alive — and the future is what Macbeth keeps trying to kill', ['As comic relief only', 'As a chorus to comment on the action', 'As Macduff\'s following'], 'A child crowned and a bloody child are the apparitions, and one of the most affecting scenes is a child talking to his mother before being killed.'],
-  ['theme', 4, 'The witches give Macbeth predictions whose words are true. What does the play imply about fate?',
-    'That prophecy is a promise which finds a man exactly where he is weak', ['That nothing is predicted by fate', 'That the witches have no power', 'That fate always speaks plainly'], 'They never force anyone. "Banquo\'s issue kings" is no more determined than "no man of woman born" — the words only work because of the man who hears them.'],
-  ['theme', 4, '"Fair is foul, and foul is fair" and "nothing is but what is not" are both about:',
-    'The confusion of value the play\'s worldview becomes once morality is broken', ['The weather on the heath', 'The witches\' hatred of Macbeth', 'Malcolm\'s claim to the throne'], 'Language itself begins to invert in the play — a soldier is a hero and a murderer, a king is a traitor, and only the words to tell them apart are left standing.'],
-  ['detail', 2, '"I\'ll make assurance double sure, / And take a bond of fate" — this line shows Macbeth doing what?',
-    'Trying to make the prophecy certain on his own terms', ['Hedging a legal contract', 'Testing a guess about the line of kings', 'Threatening the witches'], '"Bond" is a legal word: he wants a contract with fate, and the play shows that there is no such thing.'],
   ['detail', 2, 'The doctor tells Macbeth "More needs she the divine than the physician". What is being said?',
     'Lady Macbeth needs absolution rather than medicine', ['She needs a different doctor', 'She is pretending to be ill', 'She should be sent abroad'], 'The Doctor knows the illness is moral, not physical — a judgement no physician can act on, which is why he leaves.'],
-  ['detail', 1, 'In the play, a "thane" is:',
-    'A Scottish nobleman who holds land', ['A priest of the old religion', 'A captain of the king\'s guard', 'A prince of the royal blood'], 'Cawdor, Glamis and Fife are thanes\' titles — it is the currency of the play\'s rise and fall.'],
   ['detail', 1, '"Dunsinane" is:',
     'Macbeth\'s castle in Act V', ['The wood near the castle', 'The coronation site of Scotland', 'The witches\' heath'], 'Dunsinane is the castle, Birnam Wood is the forest, and the two names are the play\'s final trap.'],
-  ['inference', 3, 'Why does Shakespeare make Lady Macbeth talk about "the milk of human kindness"?',
-    'It is the quality she is asking the spirits to strip from her and make into gall', ['It shows her childhood', 'It is a pun on Banquo\'s dairy', 'It describes the food at the banquet'], '"Full of the milk of human kindness" is how she describes her husband — kindness as milk, which no one can rule Scotland with.'],
-  ['quote', 2, 'Who says "Come, thick night, / And pall thee in the dunnest smoke of hell"?',
-    'Lady Macbeth', ['Macbeth', 'Hecate', 'The First Witch'], 'It is Lady Macbeth\'s invocation before the murder of Duncan — she wants the night itself to hide the deed.'],
-  ['inference', 3, 'The phrase "a barren sceptre" belongs to whom, and what does it mean?',
-    'Macbeth — his kingship will pass to no one', ['Malcolm — his claim to the throne', 'Banquo — the prophecy of kings', 'Macduff — his childlessness'], 'The sceptre will be "wrenched with an unlineal hand" and "no son of mine succeeding" — which is precisely what Banquo\'s line will do instead.'],
-  ['theme', 4, 'How does Shakespeare make the witches credible without making them the cause of the tragedy?',
-    'They predict, and Macbeth chooses — the play keeps the choice and the prophecy separate', ['They are shown to be lying throughout', 'They are treated as hallucinations', 'They disappear before the murders begin'], 'Banquo meets them too and does nothing evil. They are the occasion, not the cause, and that distinction is a whole essay in itself.'],
-  ['inference', 4, '"If chance will have me king, why, chance may crown me / Without my stir" is what Macbeth thinks in Act I. How does what happens relate to that line?',
-    'He stops waiting for chance almost at once, which is what the play has been showing all along', ['He never thinks that; it is Banquo\'s line', 'He keeps waiting and is crowned without the murder', 'The line is spoken by Duncan'], 'This is the moment the play makes its drama: the man who could wait is the man who will not.'],
-
-  /* ------------------------------------------------ harder board-level rows */
-  ['device', 4, '"Be bloody, bold, and resolute; laugh to scorn / The power of man" is spoken by:',
-    'The bloody child apparition', ['The First Witch', 'Hecate', 'The armed head'], 'The bloody child — the vision that makes Macbeth\'s fatal confidence possible, since it seems to promise invulnerability.'],
   ['quote', 4, 'Whose head does Macduff present at the end?',
     'Macbeth\'s', ['Banquo\'s', 'Donalbain\'s', 'The Second Murderer\'s'], 'Macbeth\'s: the words "Hail, King!" mark the healing of Scotland.'],
-  ['inference', 4, '"I dare do all that may become a man; / Who dares do more is none." What does Macbeth argue here, and how is it answered?',
-    'He argues that killing a king exceeds what a man may do; Lady Macbeth answers by redefining manhood as daring anything', ['He argues that he is too weak to be king, and she agrees', 'He argues that manhood means violence, and Macduff proves it', 'He argues that the crime is illegal, and the law agrees'], 'The manhood argument is the hinge of the whole first act: he defines manhood and she redefines it.'],
-  ['detail', 3, 'Which of these lines comes from Macbeth, not Banquo?',
-    '"My thought, whose murder yet is but fantastical"', ['"Can the devil speak true?"', '"I fear thou play\'dst most foully for\'t"', '"The earth hath bubbles, as the water has"'], 'The first line is Macbeth, in an aside, immediately after the witches vanish — the first appearance of the word "murder".'],
-  ['context', 4, 'How does the play use Scotland\'s natural world?',
-    'It marks the unnaturalness of the deed — horses eating each other, an owl killing a falcon', ['It is only decoration between scenes', 'It provides the play\'s comic relief', 'It shows what the weather was like in the year'], 'The macrocosm answers the microcosm: a murder at the top of society is answered by disorder in nature all the way down.'],
 ];
+
+export const MACBETH_MCQ = [...ACT_III_ROWS, ...ACT_IV_ROWS, ...ACT_V_ROWS];
+
+/** chapter → the rows that chapter is about (the acts are prescribed; the
+ *  chapters are named after them, so the filing is the same fact twice) */
+export const MACBETH_ROWS_BY_ACT = {
+  'e2-macbeth-3': ACT_III_ROWS,
+  'e2-macbeth-4': ACT_IV_ROWS,
+  'e2-macbeth-5': ACT_V_ROWS,
+};
+
+export const MACBETH_UNITS = {
+  'e2-macbeth-3': ['Act III'],
+  'e2-macbeth-4': ['Act IV'],
+  'e2-macbeth-5': ['Act V'],
+};
+
+const ACT_INDEX = new Map();
+for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) for (const row of rows) ACT_INDEX.set(row, unit);
+
+/** which chapter a bank row belongs to, or null if it is not a Macbeth row */
+export const actFor = (row) => ACT_INDEX.get(row) || null;
+
+/** the acts that are actually prescribed — a question outside these is a defect */
+export const PRESCRIBED_MACBETH_UNITS = ['e2-macbeth-3', 'e2-macbeth-4', 'e2-macbeth-5'];
