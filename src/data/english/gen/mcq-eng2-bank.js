@@ -12,7 +12,7 @@
  * a statement about a prescribed text that can be checked against it.
  */
 import { defineEng } from '../../../engine/gen.js';
-import { MACBETH_MCQ } from './mcq-macbeth.js';
+import { MACBETH_MCQ, MACBETH_ROWS_BY_ACT } from './mcq-macbeth.js';
 import { PRISM_MCQ } from './mcq-prism-texts.js';
 import { RHAPSODY_MCQ } from './mcq-rhapsody-texts.js';
 
@@ -168,75 +168,88 @@ defineEng({
   },
 });
 
-/* ------------------------------------------------------- Macbeth, five ways */
-for (const order of ORDERS) {
+/* ------------------------------------------------------------ Macbeth, by act
+ * The prescribed text is Acts III, IV and V. Each act is a chapter of its own,
+ * so its five phrasings, its reverse pass, its exam phrasing and its two-mark
+ * questions all draw from THAT act's rows only. The filing comes from the row
+ * itself (MACBETH_ROWS_BY_ACT), not from a keyword guess, so an Act IV fact
+ * cannot turn up in an Act III chapter.
+ */
+const MACBETH_ACT_LABEL = { 'e2-macbeth-3': 'Act III', 'e2-macbeth-4': 'Act IV', 'e2-macbeth-5': 'Act V' };
+
+for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
+  const act = MACBETH_ACT_LABEL[unit];
+  const idx = rows.map((_, i) => i);
+  for (const order of ORDERS) {
+    defineEng({
+      id: `${unit}-bank-${order.id}`, unit, marks: 1, kind: 'mcq', lvl: 2,
+      topic: `MCQ · Macbeth, ${act} (${order.id})`,
+      vary: [['row', idx, 'question']],
+      build: (rnd, t) => {
+        const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
+        return {
+          q: `${order.id === 'straight' ? '' : `From your reading of Macbeth, ${act}: `}${stem}`,
+          key: stem,
+          ...t.mcq(right, wrongs.slice(0, 3)), e: why, why, lvl,
+        };
+      },
+    });
+  }
+
+  /* the reverse pass: the reason is given and the fact must be named */
   defineEng({
-    id: `e2-macbeth-bank-${order.id}`, unit: 'e2-macbeth-3', marks: 1, kind: 'mcq', lvl: 2,
-    topic: `MCQ · Macbeth, whole play (${order.id})`,
-    vary: [['row', MACBETH_MCQ.map((_, i) => i), 'question']],
+    id: `${unit}-bank-reverse`, unit, marks: 1, kind: 'mcq', lvl: 3,
+    topic: `MCQ · Macbeth, ${act} — match the reason to the fact`,
+    vary: [['row', idx, 'question']],
     build: (rnd, t) => {
-      const [, lvl, stem, right, wrongs, why] = t.choose('row', MACBETH_MCQ);
+      const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
       return {
-        q: `${order.id === 'straight' ? '' : 'From your reading of Macbeth: '}${stem}`,
+        q: `Which statement about Macbeth is explained this way: “${clean(why)}”?`,
+        key: stem,
+        ...t.mcq(right, wrongs.slice(0, 3)),
+        e: `The explanation belongs to the statement “${clean(stem)}”.`,
+        why: 'Naming the fact from its reason is the reverse of explaining a fact — the paper does both.',
+        lvl: Math.min(4, lvl + 1),
+      };
+    },
+  });
+
+  /* and the order that mirrors the way the paper phrases its stems */
+  defineEng({
+    id: `${unit}-bank-exam`, unit, marks: 1, kind: 'mcq', lvl: 3,
+    topic: `MCQ · Macbeth, ${act}, exam phrasing`,
+    vary: [['row', idx, 'question']],
+    build: (rnd, t) => {
+      const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
+      return {
+        q: `Choose the correct completion: ${clean(stem)}`,
         key: stem,
         ...t.mcq(right, wrongs.slice(0, 3)), e: why, why, lvl,
       };
     },
   });
-}
 
-/* the reverse pass, so a Macbeth fact can be asked from the reason backwards too */
-defineEng({
-  id: 'e2-macbeth-bank-reverse', unit: 'e2-macbeth-5', marks: 1, kind: 'mcq', lvl: 3,
-  topic: 'MCQ · Macbeth — match the reason to the fact',
-  vary: [['row', MACBETH_MCQ.map((_, i) => i), 'question']],
-  build: (rnd, t) => {
-    const [, lvl, stem, right, wrongs, why] = t.choose('row', MACBETH_MCQ);
-    return {
-      q: `Which statement about Macbeth is explained this way: “${clean(why)}”?`,
-      key: stem,
-      ...t.mcq(right, wrongs.slice(0, 3)),
-      e: `The explanation belongs to the statement “${clean(stem)}”.`,
-      why: 'Naming the fact from its reason is the reverse of explaining a fact — the paper does both.',
-      lvl: Math.min(4, lvl + 1),
-    };
-  },
-});
-
-/* and one order that mirrors the way the paper actually phrases its stems */
-defineEng({
-  id: 'e2-macbeth-bank-exam', unit: 'e2-macbeth-4', marks: 1, kind: 'mcq', lvl: 3,
-  topic: 'MCQ · Macbeth, exam phrasing',
-  vary: [['row', MACBETH_MCQ.map((_, i) => i), 'question']],
-  build: (rnd, t) => {
-    const [, lvl, stem, right, wrongs, why] = t.choose('row', MACBETH_MCQ);
-    return {
-      q: `Choose the correct completion: ${clean(stem)}`,
-      key: stem,
-      ...t.mcq(right, wrongs.slice(0, 3)), e: why, why, lvl,
-    };
-  },
-});
-
-for (const shape of ['reveal', 'support', 'significance']) {
-  defineEng({
-    id: `e2-macbeth-short-${shape}`, unit: 'e2-macbeth-3', marks: 2, kind: 'text', lvl: 2,
-    topic: `2 marks · Macbeth, whole play (${shape})`,
-    vary: [['row', MACBETH_MCQ.map((_, i) => i), 'question']],
-    build: (rnd, t) => {
-      const [, lvl, stem, right, , why] = t.choose('row', MACBETH_MCQ);
-      const a = shape === 'significance'
-        ? `The answer is ${lowerFirst(clean(right))}. Its significance is that ${lowerFirst(clean(why))}.`
-        : `${clean(right)}. This matters because ${lowerFirst(clean(why))}.`;
-      return {
-        q: `${shape === 'support' ? 'Answer with support from the play: ' : ''}${clean(stem)}`,
-        key: stem,
-        a, e: a, accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
-        steps: ['Answer in the first sentence.', 'Then say what it shows — that is the second mark.'],
-        why: 'Two marks = the fact, then its significance. Stop after the fact and you have half the marks.', lvl,
-      };
-    },
-  });
+  /* two marks: the fact, then what it shows */
+  for (const shape of ['reveal', 'support', 'significance']) {
+    defineEng({
+      id: `${unit}-bank-short-${shape}`, unit, marks: 2, kind: 'text', lvl: 2,
+      topic: `2 marks · Macbeth, ${act} (${shape})`,
+      vary: [['row', idx, 'question']],
+      build: (rnd, t) => {
+        const [, lvl, stem, right, , why] = t.choose('row', rows);
+        const a = shape === 'significance'
+          ? `The answer is ${lowerFirst(clean(right))}. Its significance is that ${lowerFirst(clean(why))}.`
+          : `${clean(right)}. This matters because ${lowerFirst(clean(why))}.`;
+        return {
+          q: `${shape === 'support' ? 'Answer with support from the play: ' : ''}${clean(stem)}`,
+          key: stem,
+          a, e: a, accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
+          steps: ['Answer in the first sentence.', 'Then say what it shows — that is the second mark.'],
+          why: 'Two marks = the fact, then its significance. Stop after the fact and you have half the marks.', lvl,
+        };
+      },
+    });
+  }
 }
 
 export { BANKS };

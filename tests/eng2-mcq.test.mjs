@@ -33,7 +33,7 @@ const { ENG2_QUESTIONS } = await import('../src/data/english/bank.js');
 const { buildExam } = await import('../src/engine/exam.js');
 const { PRISM_MCQ } = await import('../src/data/english/gen/mcq-prism-texts.js');
 const { RHAPSODY_MCQ } = await import('../src/data/english/gen/mcq-rhapsody-texts.js');
-const { MACBETH_MCQ } = await import('../src/data/english/gen/mcq-macbeth.js');
+const { MACBETH_MCQ, MACBETH_ROWS_BY_ACT, actFor, PRESCRIBED_MACBETH_UNITS } = await import('../src/data/english/gen/mcq-macbeth.js');
 
 const log = (...a) => console.log(...a);
 const problems = [];
@@ -211,6 +211,49 @@ log('\n--- practising a text never serves a question on a different text ---');
     }
   }
   if (!leaks) ok('every chapter card keeps its promise: the question is about its own text');
+}
+
+/* ------------------- 7b. Macbeth is Acts III–V only, in every chapter ---- */
+log('\n--- a Macbeth chapter asks only about its own prescribed act ---');
+{
+  const ACT_CHAPTERS = { 'e2-macbeth-3': 'Act III', 'e2-macbeth-4': 'Act IV', 'e2-macbeth-5': 'Act V' };
+  // facts that only Acts I and II contain. None of them may appear in a Macbeth
+  // question, its options or its explanation: those acts are not prescribed.
+  const OFF_SYLLABUS = /(witches appear in the opening|play opens on a heath|Prince of Cumberland|Stars, hide your fires|unsex me here|milk of human kindness|the Porter|knell|grooms guarding|Cawdor|Glamis|Inverness|Macduff discovers|dagger which I see|Fair is foul|thane of Glamis|the opening scene)/i;
+  let leaks = 0;
+  let draws = 0;
+  for (const [unit, chapter] of Object.entries(ACT_CHAPTERS)) {
+    // the bank itself: only prescribed rows exist, and each is filed by its act
+    const rows = MACBETH_ROWS_BY_ACT[unit];
+    if (!rows || !rows.length) fail(`${unit}: no rows filed under ${chapter}`);
+    for (const row of rows) {
+      if (actFor(row) !== unit) fail(`${unit}: a row is filed under the wrong act — “${row[2].slice(0, 60)}”`);
+    }
+    // every generator in the chapter, drawn many times
+    for (const d of defsOf(unit)) {
+      if (d.id.includes('-cross-text')) continue;
+      for (let i = 0; i < 15; i += 1) {
+        const q = drawQuestion(d, (i + 1) * 6151 + unit.length * 97);
+        if (!q) continue;
+        draws += 1;
+        const text = [q.q, q.e, q.why, ...(q.o || []), q.a || ''].join(' ');
+        if (OFF_SYLLABUS.test(text)) {
+          leaks += 1;
+          if (leaks <= 4) fail(`${unit} ${d.id} asks Act I–II material: “${q.q.slice(0, 90)}”`);
+        }
+        if (/whole play/i.test(d.topic || '')) fail(`${d.id}: topic still claims the whole play`);
+      }
+    }
+  }
+  // and the fixed written bank for the three chapters carries no Act I–II fact
+  for (const q of ENG2_QUESTIONS.filter((x) => String(x.unit).startsWith('e2-macbeth'))) {
+    const text = [q.q, q.e, q.a, q.why, ...(q.o || [])].join(' ');
+    if (OFF_SYLLABUS.test(text)) {
+      leaks += 1;
+      if (leaks <= 6) fail(`${q.id} in the written bank asks Act I–II material: “${q.q.slice(0, 80)}”`);
+    }
+  }
+  if (!leaks) ok(`${draws} Macbeth draws and the written bank: Acts ${PRESCRIBED_MACBETH_UNITS.length} chapters, no Act I–II fact anywhere`);
 }
 
 /* ------------------------------- 8. the grind climbs, and does not loop ---- */
