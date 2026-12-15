@@ -66,6 +66,14 @@ const ACT_III_ROWS = [
   /* ------------------------------------------------ Act IV */
   ['inference', 3, 'The phrase "a barren sceptre" belongs to whom, and what does it mean?',
     'Macbeth — his kingship will pass to no one', ['Malcolm — his claim to the throne', 'Banquo — the prophecy of kings', 'Macduff — his childlessness'], 'The sceptre will be "wrenched with an unlineal hand" and "no son of mine succeeding" — which is precisely what Banquo\'s line will do instead.'],
+  /* Last Minute Revision (Act III) — the Banquo-plot beats and Angus's verdict */
+  ['quote', 2, 'Who says “To be thus is nothing, but to be safely thus”?', 'Macbeth', ['Banquo', 'Lady Macbeth', 'Lennox'], 'Act III Scene i: the crown is worthless unless secure — the line opens his plot against Banquo.'],
+  ['quote', 2, 'Banquo’s dying words urge Fleance to:', 'fly, and one day revenge his father', ['hide in the castle', 'fetch the other thanes', 'tell Macbeth at once'], 'Act III Scene iii: “Fly, good Fleance, fly… Thou mayst revenge” — Fleance escapes, and the murder is only half done.'],
+  ['detail', 2, 'The “third murderer” who joins the ambush is:', 'a man sent by Macbeth to keep the first two honest', ['Banquo returned in disguise', 'Fleance come back', 'a spy of Macduff’s'], 'Act III Scene iii: paranoia — even his own killers need watching; the hired pair complain they were double-counted.'],
+  ['quote', 3, '“Naught’s had, all’s spent, where our desire is got without content” is said by:', 'Lady Macbeth, about the emptiness of having got the crown', ['Macbeth, about the murder', 'Banquo, about the prophecy', 'Lennox, about the feast'], 'Act III Scene ii: power gained brings no satisfaction — her first admission that the crime bought nothing.'],
+  ['device', 3, 'In “Come, seeling night”, the word seeling means:', 'blinding — as a young hawk’s eyes are sewn shut', ['silent', 'gentle', 'murderous'], 'Act III Scene ii: Macbeth calls on night to blind the world to the deed; the falconry image makes darkness an accomplice.'],
+  ['inference', 3, '“Things bad begun make strong themselves by ill” means:', 'evil must be completed by further evil — each crime demands the next', ['crime always succeeds', 'good can return by itself', 'the murderers will be paid'], 'Act III Scene ii: his justification for the next murder — having begun, the only way on is through.'],
+  ['inference', 2, 'Macbeth’s “Your spirits shine through you. Within this hour at most I will advise you where to plant yourselves” shows that:', 'he is calm and calculating with the murderers — the manager of violence', ['he is afraid of them', 'he will do the killing himself', 'he has changed his mind'], 'Act III Scene i: he directs hired killers like a general; the composure is the horror.'],
 ];
 
 const ACT_IV_ROWS = [
@@ -166,6 +174,12 @@ const ACT_V_ROWS = [
     'Macbeth\'s castle in Act V', ['The wood near the castle', 'The coronation site of Scotland', 'The witches\' heath'], 'Dunsinane is the castle, Birnam Wood is the forest, and the two names are the play\'s final trap.'],
   ['quote', 4, 'Whose head does Macduff present at the end?',
     'Macbeth\'s', ['Banquo\'s', 'Donalbain\'s', 'The Second Murderer\'s'], 'Macbeth\'s: the words "Hail, King!" mark the healing of Scotland.'],
+  /* Last Minute Revision (Act V) — the rebel commanders' verdict on the reign */
+  ['quote', 2, 'Who says “like a giant’s robe upon a dwarfish thief” about Macbeth?', 'Angus', ['Caithness', 'Menteith', 'Lennox'], 'Act V Scene 2: the rebels’ verdict — the kingship is a garment too big for the man who stole it.'],
+  ['detail', 2, 'In Act V Scene 2, the Scottish nobles march to join:', 'Malcolm, Siward and Macduff near Birnam Wood', ['Duncan’s ghost at Forres', 'the English king in London', 'Fleance on the borders'], 'Act V Scene 2: Menteith, Caithness, Angus and Lennox converge on Birnam Wood to close the net on the tyrant.'],
+  ['context', 3, 'Caithness says Macbeth “cannot buckle his distempered cause within the belt of rule” because:', 'his government has fallen into disorder he can no longer control even by force', ['his armour no longer fits', 'he has quarrelled with Lady Macbeth', 'the witches have abandoned him'], 'Act V Scene 2: the swollen-body image — tyranny has made ruling impossible; the belt of rule cannot hold it.'],
+  ['inference', 2, 'Lennox’s “To dew the sovereign flower and drown the weeds” casts the rebellion as:', 'tending Scotland — Malcolm the flower watered, Macbeth’s line the weeds drowned', ['a battle that will drown the country', 'a wedding celebration', 'a funeral for Duncan'], 'Act V Scene 2: gardening imagery — rightful rule is cultivation, tyranny the weed to be pulled.'],
+  ['detail', 1, 'Who confirms in Act V Scene 2 that Donalbain plays no part in the rebellion?', 'Lennox', ['Caithness', 'Angus', 'Menteith'], 'Act V Scene 2: Lennox’s one line about Donalbain keeps the political map clear while the army marches.'],
 ];
 
 export const MACBETH_MCQ = [...ACT_III_ROWS, ...ACT_IV_ROWS, ...ACT_V_ROWS];

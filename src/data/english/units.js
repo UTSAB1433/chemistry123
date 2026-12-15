@@ -39,9 +39,9 @@ export const ENG2_UNITS = [
   },
   {
     id: 'e2-prism-4', no: 7, weight: 8, name: 'Prism — Indigo', emoji: '\u{1F33F}', accent: '#14b8a6',
-    book: 'Prism · M.C. Chagla / Louis Fischer (as prescribed)',
-    tag: 'The Champaran indigo sharecropping system, Gandhi’s intervention, the tinkathia arrangement, the civil disobedience trial, the landlord’s surrender, the teaching of self-reliance',
-    blurb: 'The chapter’s real argument: not English officials defeated, but Indian people in motion.',
+    book: 'Prism · Satyajit Ray (as prescribed)',
+    tag: 'Aniruddha Bose’s unplanned night in the dak bungalow, the planter’s letter dated 27 April 1868, the mirror that shows another face, the shooting of Rex, the uncanny return to normal at dawn',
+    blurb: 'A rational man spends one night in a dead planter’s bungalow — and writes a dead man’s letter.',
   },
   {
     id: 'e2-prism-5', no: 8, weight: 8, name: 'Prism — The Medicine Bag', emoji: '\u{1F5FF}', accent: '#0e7490',
@@ -100,7 +100,7 @@ export const ENG1_UNITS = [
   {
     id: 'e1-writing', no: 3, weight: 12, name: 'Writing formats', emoji: '\u{1F4DD}', accent: '#be185d',
     book: 'ISC Paper 1 · Question 4',
-    tag: 'Formal and informal letters, emails, notice, circular, report, proposal, article, magazine feature, speech, debate, story, review, advertisement',
+    tag: 'Formal and informal letters, emails, notice, circular, report, proposal, article, magazine feature, speech, debate, story, review, advertisement, blog (2027 onwards)',
     blurb: 'The format is the marks. Learn the skeleton once and apply it to every topic.',
   },
   {
