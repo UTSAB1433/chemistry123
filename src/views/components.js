@@ -530,8 +530,8 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
     const st = storeOf(q);
     const before = recOf(q) || {};
     const wasNew = !before.seen;
-    if (st) st.record(q.id, res.ok, res.partial);
-    else record(q.id, res.ok, res.partial);
+      if (st) st.record(q.id, res.ok, res.partial, q);
+      else record(q.id, res.ok, res.partial);
     const after = recOf(q) || {};
     // XP is earned here, where a real question was just answered — one place,
     // so no subject can quietly stop paying out
@@ -546,7 +546,7 @@ export function renderQuestion(host, q, { onDone, index, total, autoFocus = true
   host.querySelector('#skip').onclick = () => {
     if (answered) return;
     const st0 = storeOf(q);
-    if (st0) st0.record(q.id, false, false); else record(q.id, false, false);
+    if (st0) st0.record(q.id, false, false, q); else record(q.id, false, false);
     const awardSkip = awardAnswer({ subject: q.subject || 'chem', ok: false });
     finish(false, false, 'Skipped. Learn the model answer, then it comes back.', undefined);
     paintXpPop(host, awardSkip);
