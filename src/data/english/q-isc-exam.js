@@ -275,6 +275,38 @@ export const qGrammarSets = [
     e: 'The passive needs was + past participle: he was shoved — the narration of the scene is in the simple past throughout.',
     src: 'ISC PAPER 1 · Q3(iii) · 2026',
   },
+  {
+    id: 'isc-e1g-14', t: 'Grammar · sentence rewriting', lvl: 1, type: 'mcq',
+    q: 'Rewrite starting with “Had”: It was too hot. We could not practise our game.',
+    o: ['Had it not been so hot, we could have practised our game.', 'Had it been so hot, we could practise our game.', 'It was too hot, had we not practised our game.', 'We could not practise had it not too hot.'],
+    c: 0,
+    e: 'The inversion drops “if”: Had + subject + past participle … could have + past participle — Had it not been so hot, we could have practised our game.',
+    src: 'Practice paper · Q3(a)',
+  },
+  {
+    id: 'isc-e1g-15', t: 'Grammar · sentence rewriting', lvl: 1, type: 'mcq',
+    q: 'Rewrite starting with “Despite”: He was late. He was admitted.',
+    o: ['Despite being late, he was admitted.', 'Despite he was late, he was admitted.', 'Despite of being late, he was admitted.', 'Despite late, he was admitted.'],
+    c: 0,
+    e: 'Despite takes a gerund — neither a finite clause nor “of”: Despite being late, he was admitted.',
+    src: 'Practice paper · Q3(a)',
+  },
+  {
+    id: 'isc-e1g-16', t: 'Grammar · sentence rewriting', lvl: 1, type: 'mcq',
+    q: 'Rewrite starting with “So”: Riyaaz was so terrified of being left alone in the house that he started screaming.',
+    o: ['So terrified of being left alone in the house was Riyaaz that he started screaming.', 'So terrified Riyaaz was that he started screaming.', 'So Riyaaz was terrified of the house he started screaming.', 'So terrified was started screaming Riyaaz that.'],
+    c: 0,
+    e: 'Fronting “so … that” inverts subject and verb — So terrified … was Riyaaz that … — while the that-clause stays intact.',
+    src: 'Practice paper · Q3(a)',
+  },
+  {
+    id: 'isc-e1g-17', t: 'Grammar · sentence rewriting', lvl: 1, type: 'mcq',
+    q: 'Rewrite beginning with “Marium must”: Unless Marium takes care of her health, she will not be able to look after her family.',
+    o: ['Marium must take care of her health, otherwise she will not be able to look after her family.', 'Marium must take care of her health, so she will look after her family.', 'Marium must not take care of her health to look after her family.', 'Marium must take care unless she looks after her family.'],
+    c: 0,
+    e: 'Unless … not becomes the positive obligation plus the negative consequence: Marium must take care of her health, otherwise she will not …',
+    src: 'Practice paper · Q3(a)',
+  },
 ];
 
 /* ---------------- Paper 1 · Q4 comprehension, as the paper splits it ---------------- */

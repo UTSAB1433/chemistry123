@@ -144,6 +144,33 @@ export const qPrism = [
     why: 'A “discuss the statement” question is marked on judgement plus references: state the verdict, then prove it with incidents.',
     src: 'ISC 2026',
   },
+  {
+    id: 'e2p2-04', t: 'Recapturing youth · notes', lvl: 3, type: 'text',
+    q: 'Describe the theme of human desire to recapture lost vitality and youth in “The Cookie Lady”.',
+    a: 'The story is built on Mrs Drew’s desperate attempt to win back what time has taken. She lures Bubber with cookies and cold milk — not for his company but for the youth she can draw from him. Every visit works a partial transformation: her grey hair thickens and darkens, her mottled flesh fills out, her wrinkles soften — but it lasts only while the boy sits beside her, and the moment he leaves she is old again, “eyes deep-set in a withered face”, tears blurring her eyes. On the last visit she closes the distance — chair next to the couch, hand on his arm — and the transfer becomes full and permanent: she blooms into a strong young woman while Bubber shrinks to “a dead white” husk, a bundle of weeds and rags blown away by the wind. The theme is the horror of that appetite: age feeding on innocence, and the cost of a wish the world was never meant to grant.',
+    steps: ['The bait: cookies and milk — desire disguised as hospitality.', 'The partial gift: she grows young each visit, old again each departure.', 'The last visit: touch makes it permanent — and drains the boy to nothing.'],
+    e: 'Trace the mechanism — lure, transfer, permanence — and land on the appetite beneath it.',
+    why: 'A theme answer needs the evidence of the transformations in order, then the judgement about desire.',
+    src: 'Cookie Lady · notes',
+  },
+  {
+    id: 'e2p2-05', t: 'Meaning underneath · notes', lvl: 3, type: 'text',
+    q: 'Does the story “The Cookie Lady” carry any meaning underneath? What is it?',
+    a: 'Yes — beneath the horror-fantasy surface the story speaks about people in society. Bubber’s abnormal craving for cookies stands for the greed and desire that carry people to disastrous ends. The innocent boy represents the vulnerable — children and trusting people who are victimised by the selfish, cunning and exploitative. Mrs Drew is the predator that society hides: the lonely old surface of kindness covering an appetite that feeds on the young. Even the setting works symbolically — the shabby grey house, the weeds along its front, the withered woman rustling like dry stalks — all of it saying that what looks merely neglected is actually dangerous. The meaning underneath is the transaction itself: innocence offered up, exploited, and blown away, while the exploiter walks away renewed.',
+    steps: ['Surface: a supernatural tale of cookies and stolen youth.', 'Symbol: greed, vulnerability, predation in ordinary social dress.', 'The weeds and the grey house carry the same meaning in setting.'],
+    e: 'Answer the two-part question: yes, then name the meanings with one symbol as evidence.',
+    why: '“Meaning underneath” marks on the gap between plot and symbol — show what each figure stands for.',
+    src: 'Cookie Lady · notes',
+  },
+  {
+    id: 'e2p2-06', t: 'The moved furniture · completion', lvl: 1, type: 'text',
+    q: 'Complete: In “The Cookie Lady”, Mrs Drew removes the table and lamp from between herself and Bubber because …',
+    a: 'She wants her chair right up next to the couch where the boy reads — every inch she closes between them brings her nearer to the flow of his youth, and on this last visit the transfer must be complete.',
+    steps: ['The furniture is the only distance left between them.', 'She moves it to sit beside him, not opposite.', 'The closeness serves the draining — proximity is the mechanism.'],
+    e: 'Distance closed = energy drawn: the reason is the transfer she intends to finish.',
+    why: 'A detail completion wants the motive behind a physical action — the plan hidden in the furniture.',
+    src: 'Lit practice paper · Act III',
+  },
 ];
 
 export default qPrism;
