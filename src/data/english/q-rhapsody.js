@@ -7,7 +7,7 @@ export const qRhapsody = [
     steps: ['The euphemisms: “dark”, “light”, “how dark”, “sepia”, “brunette”.', 'The self-congratulation: “I am broad-minded”, “not prejudiced”.', 'The commodity language: colours priced and compared like wallpaper.', 'Effect: the reader is made to hear the racism inside the manners.'],
     e: 'Quote the colour words and the phrase “press button B” style comedy to show how the poem works by tone, not by argument.',
     why: 'The question is about language, so quote the actual words and analyse them, not the landlady’s opinions in general.',
-    src: 'ISC Paper 2 · Rhapsody',
+    src: 'Practice · Rhapsody',
   },
   {
     id: 'e2r1-02', t: 'Tone', lvl: 3, type: 'text',
@@ -16,7 +16,7 @@ export const qRhapsody = [
     steps: ['Opening: flat, practical, ironic.', 'Middle: exaggerated comedy — the speaker performs his own colour.', 'Turn: anger in “see for yourself”.', 'Close: the silence after the receiver is put down, and the poem’s bitterness.'],
     e: 'Four shifts, each with a quotation. Tone questions are marked on the adjectives plus the evidence.',
     why: 'Tone is the whole poetic method here; an answer without quotations for each shift cannot score.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2r1-03', t: 'Theme', lvl: 2, type: 'text',
@@ -25,7 +25,7 @@ export const qRhapsody = [
     steps: ['The medium: voice without a body.', 'The consequence: colour becomes a verbal description.', 'The absurdity: she asks him to classify himself.', 'The argument: prejudice needs categories, not faces.'],
     e: 'Link the title to the mechanism — the phone is why the poem can happen at all.',
     why: 'Title questions require you to connect the form of the poem with its content.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2r2-01', t: 'Tithonus', lvl: 3, type: 'text',
@@ -34,7 +34,7 @@ export const qRhapsody = [
     steps: ['The gift and its omission: immortality without youth.', 'The imagery of decay: “wrinkled east”, “white-hair’d shadow”.', 'The contrast with Aurora, who is renewed daily.', 'The paradox: death is desired as the only remaining change.'],
     e: 'Quote at least three phrases of decay and one of renewal — the answer lives in that contrast.',
     why: 'This is the most examined question on the poem and it rewards close quotation.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2r2-02', t: 'Imagery', lvl: 2, type: 'text',
@@ -43,7 +43,7 @@ export const qRhapsody = [
     steps: ['Images drawn from landscape and weather.', 'Images of the body: wrinkled, white-haired, shadowy.', 'Images of insubstantiality: dream, shadow, vapour.', 'Effect: decay without drama, which makes it endless.'],
     e: 'Group the images rather than listing them, and end on the effect.',
     why: 'Imagery questions want categories and a conclusion about what the images do.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2r2-03', t: 'Relationship', lvl: 3, type: 'text',
@@ -52,7 +52,7 @@ export const qRhapsody = [
     steps: ['Who they are: the goddess of dawn and her mortal lover.', 'The asymmetry: she renews, he decays.', 'The tone: tenderness mixed with reproach.', 'The effect: love becomes a form of torture.'],
     e: 'Both the affection and the reproach must appear, with quotations of address.',
     why: 'Relationship questions want the dynamic, not two separate character sketches.',
-    src: 'ISC 2021',
+    src: 'Practice',
   },
   {
     id: 'e2r3-01', t: 'The prescribed poem', lvl: 2, type: 'text',
@@ -61,7 +61,7 @@ export const qRhapsody = [
     steps: ['Name the central image and quote the lines that build it.', 'Say what it is compared to and what emotional charge that carries.', 'Show where the image changes or reverses.', 'Connect the image to the poem’s overall argument or theme.'],
     e: 'Use the exact words of the poem: two short quotations, analysed, beat a long paraphrase with none.',
     why: 'Editions of Rhapsody differ, so the safe method is the four-step image analysis above.',
-    src: 'ISC Paper 2 · Rhapsody',
+    src: 'Practice · Rhapsody',
   },
   {
     id: 'e2r4-01', t: 'Small Towns and the River', lvl: 2, type: 'text',
@@ -70,7 +70,7 @@ export const qRhapsody = [
     steps: ['The river as constant movement against the town’s stillness.', 'The river as a carrier of the dead and of memory.', 'The speaker’s return: belonging mixed with grief.', 'Effect: the landscape holds the community’s history.'],
     e: 'Quote the river imagery and the words of loss, then say what the pairing does.',
     why: 'The poem is short and densely imaged; the answer must work with the images, not summarise.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2r4-02', t: 'Theme', lvl: 3, type: 'text',
@@ -79,7 +79,7 @@ export const qRhapsody = [
     steps: ['Evidence of loss: death, absence, decline in the town.', 'Evidence of continuity: the river, the repeated return, the poem itself.', 'The tension between them, held rather than resolved.', 'Conclusion: the poem is the continuity it describes.'],
     e: 'For a “discuss” question, take a position and use the poem’s own imagery for both halves of the claim.',
     why: 'This is the standard essay question on the poem and it needs both halves or it loses half the marks.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2r5-01', t: 'Death be not proud', lvl: 2, type: 'text',
@@ -88,7 +88,7 @@ export const qRhapsody = [
     steps: ['The argument of the poem: death as a sleep, then waking.', 'The insults: “slave to fate”, “poison, war and sickness”.', 'The paradox: death dies because it ends.', 'The tone: triumphant but reasoned, not merely defiant.'],
     e: 'Name the paradox and then unpack the reasoning that produces it; a bare quotation earns little.',
     why: 'The question tests the poem’s argument, which is the most examined feature of a metaphysical sonnet.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2r5-02', t: 'Form', lvl: 3, type: 'text',
@@ -97,7 +97,7 @@ export const qRhapsody = [
     steps: ['The rhyme scheme and the octave/sestet shape.', 'The absence of a sharp turn: the argument is continuous.', 'The couplet as the verdict.', 'Effect: the poem persuades as much as it defies.'],
     e: 'Mention the rhyme scheme and the couplet by name; form questions need the technical vocabulary.',
     why: 'Form questions are often the highest-scoring in the paper because most candidates ignore them.',
-    src: 'ISC 2021',
+    src: 'Practice',
   },
   {
     id: 'e2r5-03', t: 'Tone', lvl: 2, type: 'text',
@@ -106,7 +106,7 @@ export const qRhapsody = [
     steps: ['Adjectives: confident, mocking, intimate.', 'Techniques: apostrophe, personification, rhetorical question.', 'Paradox as the engine of the mockery.', 'Source of confidence: religious belief.'],
     e: 'Name the techniques properly: apostrophe, personification, paradox, rhetorical question.',
     why: '“Tone” answers are marked on technique words plus quotation.',
-    src: 'ISC 2018',
+    src: 'Practice',
   },
   {
     id: 'e2r1-04', t: 'The speaker · exam', lvl: 3, type: 'text',

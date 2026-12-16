@@ -72,6 +72,15 @@ function logoImg(size = 40, cls = '', compact = false) {
   return `<img src="${src}" alt="AllChemist" class="${cls}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;flex:0 0 auto" />`;
 }
 
+/* The AllChemist flask belongs to Chemistry alone. Every other subject shows
+   its own emoji in its own accent where the logo would have been. */
+function sectionLogo(size = 34) {
+  if (route.subject === 'chem') return logoImg(size, '', true);
+  const s = subjectOf(route.subject);
+  const r = Math.round(size * 0.6);
+  return `<span aria-hidden="true" style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:${r}px;border-radius:9px;background:${s.accent}1f;border:1px solid ${s.accent}44;line-height:1">${s.emoji}</span>`;
+}
+
 const route = { name: 'home', unit: null, session: null, subject: 'chem' };
 
 const NAV_CHEM = [
@@ -147,10 +156,10 @@ function shell(inner) {
   return `
     <header class="topbar">
       <div class="brand" data-nav="home" style="cursor:pointer" title="${esc(subjectOf(route.subject).short)} \u00b7 ${BRAND.name} \u00b7 Class 12">
-        ${logoImg(34, '', true)}
+        ${sectionLogo(34)}
         <span>
           <span class="bname">${esc(subjectOf(route.subject).short)}</span>
-          <small>${route.subject === 'chem' ? BRAND.chemLabel : BRAND.name} \u00b7 Class 12</small>
+          <small>${route.subject === 'chem' ? BRAND.chemLabel : esc(subjectOf(route.subject).name)} \u00b7 Class 12</small>
         </span>
       </div>
       <div class="subj-switch" role="tablist" aria-label="Subjects">
@@ -170,7 +179,7 @@ function shell(inner) {
     <div class="grind-strip">${grindHudHtml()}</div>
     <main class="shell" id="view">${inner}</main>
     <footer class="foot">
-      ${logoImg(38, '', true)}
+      ${sectionLogo(38)}
       <div style="flex:1;min-width:180px">
         <div style="font-size:13px;font-weight:700;color:var(--txt)">${BRAND.name} — ${BRAND.tagline}</div>
         <div class="tiny" style="margin-top:2px">Notes, question banks and papers by Arijit Sir. This trainer is built directly from them.</div>

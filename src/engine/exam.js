@@ -166,6 +166,10 @@ export function buildExam(subject, { seed = Math.floor(Math.random() * 2 ** 31),
   if (!bp) return null;
   const rnd = makeRng(seed);
   const used = new Set();
+  // one generated ROW can arrive through several shape-defs (reason,
+  // reason-easy and reason-hard share a topic and a key), so def-ids alone
+  // are not identity — a paper must never ask the same text twice
+  const usedText = new Set();
   const slots = [];
   let n = 0;
 
@@ -216,6 +220,7 @@ export function buildExam(subject, { seed = Math.floor(Math.random() * 2 ** 31),
         guard += 1;
         const q = drawOne(sec, marks);
         if (!q) break;
+        if (usedText.has(q.q)) continue;
         // where the board offers an internal choice, the slot carries a real
         // alternative: either question is worth full marks, and a student who
         // attempts both is not rewarded twice
@@ -224,8 +229,10 @@ export function buildExam(subject, { seed = Math.floor(Math.random() * 2 ** 31),
         if (isChoice) {
           choiceLeft -= 1;
           alt = drawOne(sec, marks);
-          if (alt && alt.id === q.id) alt = drawOne(sec, marks);
+          if (alt && (alt.id === q.id || alt.q === q.q || usedText.has(alt.q))) alt = drawOne(sec, marks);
         }
+        usedText.add(q.q);
+        if (alt) usedText.add(alt.q);
         slots.push({ n: n + 1, section: sec.key, marks, q, alt, choose: isChoice });
         n += 1;
         placed += 1;
