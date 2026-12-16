@@ -17,6 +17,22 @@ import { PRISM_MCQ } from './mcq-prism-texts.js';
 import { RHAPSODY_MCQ } from './mcq-rhapsody-texts.js';
 
 const lowerFirst = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+// Lower-case a reason only when its first word is a common opener; reasons
+// that begin with a name or a term (“Act III…”, “Bubber…”, “Personification”)
+// must keep their capital, or the explanation reads “act iii” / “bubber”.
+const COMMON_OPENERS = new Set([
+  'The', 'A', 'An', 'It', 'Its', 'He', 'She', 'His', 'Her', 'Their', 'This',
+  'That', 'These', 'Those', 'What', 'When', 'Where', 'Who', 'Why', 'How',
+  'In', 'On', 'At', 'By', 'For', 'With', 'From', 'As', 'If', 'There',
+  'Nothing', 'Something', 'Everything', 'Anything', 'One', 'Two', 'Both',
+  'Each', 'Every', 'No', 'Not', 'None', 'All', 'To', 'Because', 'Is', 'Was',
+  'Are', 'Were', 'And', 'But', 'Or', 'So', 'After', 'Before', 'Until',
+  'While', 'Though', 'Although', 'Only', 'Even', 'Still', 'Then', 'Once',
+]);
+export const softLower = (s) => {
+  const w = String(s).trim().split(/\s+/)[0] || '';
+  return COMMON_OPENERS.has(w.replace(/[^A-Za-z]/g, '')) ? lowerFirst(s) : s;
+};
 const clean = (s) => String(s).replace(/\.$/, '');
 
 /** text → [unit, display name, rows] */
@@ -81,10 +97,14 @@ for (const [unit, { rows }] of Object.entries(BANKS)) {
     build: (rnd, t) => {
       const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
       return {
-        q: `Which statement about “${name}” is explained this way: ${/^[“"]/.test(clean(why)) ? clean(why) : `“${clean(why)}”`}?`,
+        // The options to this shape are facts (nouns from the row), so the stem
+        // must ask for a FACT, not a “statement” — a bare noun is not a
+        // sentence, and “explained this way:” wrongly implies the reason is a
+        // quotation from the text when it is the examiner’s note.
+        q: `Which fact about “${name}” is explained by this reason: ${clean(why)}?`,
         key: stem,
         ...t.mcq(right, wrongs.slice(0, 3)),
-        e: `The explanation belongs to the statement “${clean(stem)}”.`,
+        e: `The fact is “${clean(right)}”: ${softLower(clean(why))}.`,
         why: 'Matching a reason to its fact is the same operation a two-mark answer performs in reverse.',
         lvl: Math.min(4, lvl + 1),
       };
@@ -96,17 +116,17 @@ for (const [unit, { rows }] of Object.entries(BANKS)) {
     {
       id: 'reveal',
       q: (s) => `In two or three sentences, answer and then explain: ${clean(s)}`,
-      a: (right, why) => `${clean(right)}. This matters because ${lowerFirst(clean(why))}.`,
+      a: (right, why) => `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())}. This matters because ${softLower(clean(why))}.`,
     },
     {
       id: 'support',
       q: (s, n) => `Answer with support from “${n}”: ${clean(s)}`,
-      a: (right, why) => `${clean(right)}. Support it with the detail that ${lowerFirst(clean(why))}.`,
+      a: (right, why) => `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())}. Support it with the detail that ${softLower(clean(why))}.`,
     },
     {
       id: 'significance',
       q: (s, n) => `State the answer and its significance, with reference to “${n}”: ${clean(s)}`,
-      a: (right, why) => `The answer is ${lowerFirst(clean(right))}. Its significance is that ${lowerFirst(clean(why))}.`,
+      a: (right, why) => `The answer is ${lowerFirst(clean(right))}. Its significance is that ${softLower(clean(why))}.`,
     },
   ];
   for (const shape of SHORTS) {
@@ -161,7 +181,7 @@ defineEng({
     return {
       q: `Which prescribed text does this belong to — “${clean(right)}”?`,
       ...t.mcq(NAMES[unit], others),
-      e: `It belongs to “${NAMES[unit]}”: ${lowerFirst(clean(why))}.`,
+      e: `It belongs to “${NAMES[unit]}”: ${softLower(clean(why))}.`,
       why: 'The paper mixes its texts; a fact only scores if it is filed under the right one.',
       lvl: Math.min(4, lvl + 1),
     };
@@ -204,10 +224,10 @@ for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
     build: (rnd, t) => {
       const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
       return {
-        q: `Which statement about Macbeth is explained this way: “${clean(why)}”?`,
+        q: `Which fact about Macbeth is explained by this reason: ${clean(why)}?`,
         key: stem,
         ...t.mcq(right, wrongs.slice(0, 3)),
-        e: `The explanation belongs to the statement “${clean(stem)}”.`,
+        e: `The fact is “${clean(right)}”: ${softLower(clean(why))}.`,
         why: 'Naming the fact from its reason is the reverse of explaining a fact — the paper does both.',
         lvl: Math.min(4, lvl + 1),
       };
@@ -238,8 +258,8 @@ for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
       build: (rnd, t) => {
         const [, lvl, stem, right, , why] = t.choose('row', rows);
         const a = shape === 'significance'
-          ? `The answer is ${lowerFirst(clean(right))}. Its significance is that ${lowerFirst(clean(why))}.`
-          : `${clean(right)}. This matters because ${lowerFirst(clean(why))}.`;
+          ? `The answer is ${lowerFirst(clean(right))}. Its significance is that ${softLower(clean(why))}.`
+          : `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())}. This matters because ${softLower(clean(why))}.`;
         return {
           q: `${shape === 'support' ? 'Answer with support from the play: ' : ''}${clean(stem)}`,
           key: stem,
@@ -306,9 +326,11 @@ for (const [unit, { rows }] of Object.entries(BANKS)) {
         q,
         ...t.mcq(AR_OPTIONS[correct], [AR_OPTIONS[1 - correct], ...AR_OPTIONS.slice(2)]),
         e: linked
-          ? `Linked. The reason given in Statement II is exactly why Statement I holds: ${lowerFirst(clean(why))}.`
+          ? `Linked. The reason given in Statement II is exactly why Statement I holds: ${softLower(clean(why))}.`
           : 'Both statements are true of the text, but the second is a separate fact — the reason for the first is '
-            + `“${lowerFirst(clean(why))}”.`,
+            // a reason that already opens with a quotation must not be wrapped
+            // again — ““Like” marks the comparison” reads as a typo
+            + (/[“"]/.test(why) ? `${softLower(clean(why))}.` : `“${softLower(clean(why))}”.`),
         why: 'Assertion–reason items fail students who only check that both statements are true; the mark turns on whether one causes the other.',
         lvl: Math.min(4, lvl + 1),
       };
@@ -325,12 +347,12 @@ for (const [unit, { rows }] of Object.entries(BANKS)) {
       const [, lvl, , , , why] = row;
       const others = t.shuffle(rows.filter((r) => r[5] !== why)).slice(0, 3).map((r) => clean(r[5]));
       const said = statementOf(row, name);
-      const quoted = /^[“"]/.test(said) ? said : `“${said}”`;
+      const quoted = /[“"]/.test(said) ? said : `“${said}”`;
       return {
         q: `Which of these explains the statement: ${quoted}?`,
         key: statementOf(row, name),
         ...t.mcq(clean(why), others),
-        e: `It is explained by this: ${lowerFirst(clean(why))}. The other options explain different moments in the text.`,
+        e: `It is explained by this: ${softLower(clean(why))}. The other options explain different moments in the text.`,
         why: 'A reason belongs to one fact, not to the story in general — this is the skill a two-mark answer needs.',
         lvl: Math.min(4, lvl + 1),
       };
@@ -356,7 +378,7 @@ for (let i = 0; i < CROSS_ORDERS.length; i += 1) {
       return {
         q: CROSS_ORDERS[i](clean(right)),
         ...t.mcq(NAMES[unit], others),
-        e: `It belongs to “${NAMES[unit]}”: ${lowerFirst(clean(why))}.`,
+        e: `It belongs to “${NAMES[unit]}”: ${softLower(clean(why))}.`,
         why: 'The paper mixes its eleven texts in Section A; a fact scores only if it is filed under the right one.',
         lvl: Math.min(4, lvl + 1),
       };

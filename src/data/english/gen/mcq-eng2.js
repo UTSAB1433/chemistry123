@@ -16,6 +16,7 @@
  */
 import { defineEng } from '../../../engine/gen.js';
 import { MACBETH_ROWS_BY_ACT, MACBETH_UNITS } from './mcq-macbeth.js';
+import { softLower } from './mcq-eng2-bank.js';
 
 const L2 = 2;
 
@@ -58,26 +59,24 @@ const TWO_MARK_SHAPES = [
   {
     id: 'reveal',
     ask: (q) => `What does this reveal — ${q.replace(/\?$/, '')}? Answer in two sentences: the fact, then what it shows.`,
-    answer: (row) => `${String(row[3]).replace(/\.$/, '')}. This matters because ${lowerFirst(String(row[5]).replace(/\.$/, ''))}.`,
+    answer: (row) => `${String(row[3]).replace(/\.$/, '').replace(/^([a-z])/, (c) => c.toUpperCase())}. This matters because ${softLower(String(row[5]).replace(/\.$/, ''))}.`,
   },
   {
     id: 'significance',
     ask: (q) => `State the answer to this and give its significance: ${q.replace(/\?$/, '')}`,
-    answer: (row) => `The answer is ${lowerFirst(String(row[3]).replace(/\.$/, ''))}. Its significance is that ${lowerFirst(String(row[5]).replace(/\.$/, ''))}.`,
+    answer: (row) => `The answer is ${softLower(String(row[3]).replace(/\.$/, ''))}. Its significance is that ${softLower(String(row[5]).replace(/\.$/, ''))}.`,
   },
   {
     id: 'explain',
     ask: (q) => `Explain briefly, in two sentences, so that the point is clear: ${q.replace(/\?$/, '')}`,
-    answer: (row) => `${String(row[3]).replace(/\.$/, '')}. Put plainly, ${lowerFirst(String(row[5]).replace(/\.$/, ''))}.`,
+    answer: (row) => `${String(row[3]).replace(/\.$/, '').replace(/^([a-z])/, (c) => c.toUpperCase())}. Put plainly, ${softLower(String(row[5]).replace(/\.$/, ''))}.`,
   },
   {
     id: 'evidence',
     ask: (q) => `Answer briefly and support it with detail from the play: ${q.replace(/\?$/, '')}`,
-    answer: (row) => `${String(row[3]).replace(/\.$/, '')}. Support it with the detail that ${lowerFirst(String(row[5]).replace(/\.$/, ''))}.`,
+    answer: (row) => `${String(row[3]).replace(/\.$/, '').replace(/^([a-z])/, (c) => c.toUpperCase())}. Support it with the detail that ${softLower(String(row[5]).replace(/\.$/, ''))}.`,
   },
 ];
-
-const lowerFirst = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
   if (!rows.length) continue;
