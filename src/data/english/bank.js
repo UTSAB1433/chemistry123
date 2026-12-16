@@ -6,6 +6,7 @@ import qMacbeth, { qMacbeth3, qMacbeth4, qMacbeth5 } from './q-macbeth.js';
 import qPrism from './q-prism.js';
 import qRhapsody from './q-rhapsody.js';
 import { qComposition, qDirected, qGrammarSets, qComprehensionParts, qLitSectionA } from './q-isc-exam.js';
+import { qIscPast, qIscCfq } from './q-isc-past.js';
 
 const shape = (list, unit, subject) => list.map((q) => ({
   ...q,
@@ -62,6 +63,22 @@ const ENG2_DECKS = {
 
 export const ENG2_QUESTIONS = [
   ...Object.entries(ENG2_DECKS).flatMap(([unit, list]) => shape(list, unit, 'eng2')),
+  // past-paper Section A and Section B from the current-syllabus improvement
+  // papers — same treatment: unit carried on the item, subject stamped here
+  ...qIscPast.map((q) => ({
+    ...q,
+    subject: 'eng2',
+    type: q.type || 'text',
+    e: q.e || '',
+    tag: (q.src || 'PAPER 2').toUpperCase(),
+  })),
+  ...qIscCfq.map((q) => ({
+    ...q,
+    subject: 'eng2',
+    type: q.type || 'text',
+    e: q.e || '',
+    tag: (q.src || 'PAPER 2').toUpperCase(),
+  })),
   // Section A items carry their own unit, so each one strengthens its own text
   ...qLitSectionA.map((q) => ({
     ...q,
