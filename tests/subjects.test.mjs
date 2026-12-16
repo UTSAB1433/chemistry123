@@ -198,6 +198,36 @@ $('[data-subj="chem"]').click();
 $$('.navrow [data-nav]').find((n) => n.dataset.nav === 'practice').click();
 A($$('[data-act="open-unit"]').length === 10, 'chemistry still lists its ten chapters');
 
+log('\n--- generated misses are stored, shown and re-drillable ---');
+const { makePractice } = await import('../src/engine/practice.js');
+const missStore = makePractice('eng2-miss-test.v1', () => ({ questions: ENG2_QUESTIONS, formulas: [], units: [] }));
+const genMiss = {
+  id: 'gen:e2-prism-2:theme:pattern-42', subject: 'eng2', unit: 'e2-prism-2', type: 'mcq',
+  t: 'Theme', q: 'Which idea does the table scene most directly carry?',
+  o: ['Greed', 'Loyalty', 'Fear', 'Pride'], c: 0,
+  e: 'The table scene turns greed into a public verdict.', why: 'Greed is staged, not hidden.',
+};
+missStore.record(genMiss.id, false, false, genMiss);
+const missList = missStore.mistakes();
+A(missList.some((q) => q.id === genMiss.id), 'a wrong generated question lands on the mistakes list');
+A((missList.find((q) => q.id === genMiss.id) || {}).q === genMiss.q, 'the listed copy carries the wording, not a blank');
+A(missStore.missedById(genMiss.id)?.e === genMiss.e, 'missedById serves the copy a re-drill needs');
+const shot = missStore.snapshot();
+A(!!(shot.missed && shot.missed[genMiss.id]), 'snapshot() carries stashed misses across sync');
+const missStore2 = makePractice('eng2-miss-test-b.v1', () => ({ questions: ENG2_QUESTIONS, formulas: [], units: [] }));
+missStore2.merge(shot);
+A(missStore2.mistakes().some((q) => q.id === genMiss.id), 'merge() restores them on the other side');
+const bankMiss = ENG2_QUESTIONS[10];
+missStore.record(bankMiss.id, false, false, bankMiss);
+A(missStore.mistakes().some((q) => q.id === bankMiss.id), 'bank misses still land on the list');
+missStore.record(genMiss.id, true, false, genMiss);
+A(!missStore.mistakes().some((q) => q.id === genMiss.id), 'answering it right clears it again');
+const { eng2Subject } = await import('../src/views/subject/english.js');
+const { subjectMistakes } = await import('../src/views/subject/hub.js');
+eng2Subject.store.record(genMiss.id, false, false, genMiss);
+A(subjectMistakes(eng2Subject).includes(genMiss.q), 'the mistakes page renders the generated question');
+eng2Subject.store.record(genMiss.id, true, false, genMiss);
+
 log(`\n=== errors: ${errors.length} ===`);
 if (errors.length) {
   errors.slice(0, 12).forEach((e) => log('  ! ' + e));

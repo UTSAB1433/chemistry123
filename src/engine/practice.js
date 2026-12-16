@@ -54,6 +54,7 @@ export function makePractice(key, bankFn) {
     ...loadJson(key, () => ({})),
   };
   state.q ||= {};
+  state.missed ||= {};
   state.runs ||= [];
 
   const bank = () => bankFn();
@@ -75,7 +76,16 @@ export function makePractice(key, bankFn) {
     return (state.q[id] ||= { seen: 0, right: 0, wrong: 0, streak: 0, last: 0, lvl: 0 });
   }
 
-  function record(id, ok, partial = false) {
+  /**
+   * Record an answer. A correct answer CLEARS the miss, so the mistakes page
+   * only ever holds what is genuinely unresolved.
+   *
+   * `question` is the card itself. A GENERATED question exists nowhere but on
+   * that card, so without a copy the mistakes page could count the miss yet
+   * never show or re-drill it — which is exactly how generated English misses
+   * used to vanish.
+   */
+  function record(id, ok, partial = false, question = null) {
     const r = rec(id);
     r.seen += 1;
     r.last = Date.now();
@@ -85,14 +95,35 @@ export function makePractice(key, bankFn) {
       r.streak += 1;
       r.lvl = Math.min(3, r.lvl + 1);
       state.streak += 1;
+      delete state.missed[id];
     } else {
       r.wrong += 1;
       r.streak = 0;
       r.lvl = partial ? Math.max(0, r.lvl - 1) : 0;
       if (!partial) state.streak = 0;
+      const q = question && question.id === id ? question : null;
+      if (q) {
+        const last = q.e ? String(q.e).split('. ').slice(-1)[0] : '';
+        if (last) r.why = last;
+        // a bank question can always be rebuilt from code; a generated one cannot
+        if (!byId()[id]) stash(q);
+      }
     }
     save();
     try { globalThis.dispatchEvent(new Event('allchemist:activity')); } catch { /* ignore */ }
+  }
+
+  /** keep a JSON-safe copy of a generated question so it can be shown and re-drilled later */
+  function stash(q) {
+    try {
+      const copy = JSON.parse(JSON.stringify(q));
+      if (!copy || !copy.id) return;
+      state.missed ||= {};
+      state.missed[copy.id] = copy;
+      // localStorage is one shared, capped shelf: the newest misses win
+      const ids = Object.keys(state.missed);
+      if (ids.length > 400) delete state.missed[ids[0]];
+    } catch { /* a question that cannot round-trip is simply not stashed */ }
   }
 
   /** 0…1: accuracy, recency of consecutive right answers, minus a miss penalty */
@@ -204,22 +235,41 @@ export function makePractice(key, bankFn) {
     save();
   }
 
+  /**
+   * Every question still unresolved: the bank's wrong ones, plus generated
+   * questions whose stashed copy survived — they are not in the bank, so the
+   * copy is the only thing the mistakes page can show or re-drill.
+   */
   function mistakes() {
     const m = byId();
-    return bank().questions
+    const out = bank().questions
       .filter((q) => (state.q[q.id]?.wrong || 0) > 0)
-      .sort((a, b) => (state.q[b.id].wrong - state.q[b.id].right) - (state.q[a.id].wrong - state.q[a.id].right))
       .map((q) => m[q.id] || q);
+    for (const [id, snap] of Object.entries(state.missed || {})) {
+      if (m[id]) continue; // the bank copy is the better copy
+      if ((state.q[id]?.wrong || 0) <= 0) continue;
+      out.push(snap);
+    }
+    return out.sort((a, b) => {
+      const ra = state.q[a.id] || {};
+      const rb = state.q[b.id] || {};
+      return ((rb.wrong || 0) - (rb.right || 0)) - ((ra.wrong || 0) - (ra.right || 0));
+    });
+  }
+
+  /** the stashed copy of a generated miss — lets a re-drill resolve an id the bank has never heard of */
+  function missedById(id) {
+    return (state.missed || {})[id] || null;
   }
 
   function reset() {
     for (const k of Object.keys(state)) delete state[k];
-    Object.assign(state, { created: Date.now(), q: {}, runs: [], streak: 0, lastDay: new Date().toDateString(), dailyCount: 0 });
+    Object.assign(state, { created: Date.now(), q: {}, missed: {}, runs: [], streak: 0, lastDay: new Date().toDateString(), dailyCount: 0 });
     save(true);
   }
 
   function snapshot() {
-    return { q: { ...state.q }, runs: state.runs.slice(0, 60), streak: state.streak, created: state.created };
+    return { q: { ...state.q }, missed: { ...(state.missed || {}) }, runs: state.runs.slice(0, 60), streak: state.streak, created: state.created };
   }
 
   function merge(remote) {
@@ -233,6 +283,15 @@ export function makePractice(key, bankFn) {
       const b = (r.right || 0) + (r.wrong || 0);
       if (b > a || (b === a && (r.last || 0) > (mine.last || 0))) { state.q[id] = { ...r }; touched = true; }
     }
+    // stashed generated misses travel with the records, or a synced device
+    // would count them (via q) while showing an empty card
+    if (remote.missed && typeof remote.missed === 'object') {
+      state.missed ||= {};
+      for (const id of Object.keys(remote.missed)) {
+        const snap = remote.missed[id];
+        if (snap && snap.id === id && !state.missed[id]) { state.missed[id] = snap; touched = true; }
+      }
+    }
     if (Array.isArray(remote.runs) && remote.runs.length) {
       const seen = new Set(state.runs.map((x) => `${x.at}|${x.title}`));
       const add = remote.runs.filter((x) => !seen.has(`${x.at}|${x.title}`));
@@ -244,7 +303,7 @@ export function makePractice(key, bankFn) {
 
   return {
     key, state, save, rec, record, mastery, unitMastery, overallMastery, weakUnits,
-    unresolvedCount, pick, shuffled: shuffle, stats, logRun, mistakes, reset, snapshot, merge, byId,
+    unresolvedCount, pick, shuffled: shuffle, stats, logRun, mistakes, missedById, reset, snapshot, merge, byId,
   };
 }
 

@@ -988,7 +988,10 @@ function wireSubRun() {
     return;
   }
   const gen = (ses.generated || []).find((g) => g.id === ses.ids[ses.i]);
-  const q = byId[ses.ids[ses.i]] || gen;
+  // a re-drill of generated misses resolves from the store's stashed copies
+  const q = byId[ses.ids[ses.i]]
+    || gen
+    || (s.store.missedById && s.store.missedById(ses.ids[ses.i]));
   const host = document.getElementById('qhost');
   if (!host || !q) return;
   renderQuestion(host, q, {
@@ -3527,7 +3530,7 @@ function boardSubmit(auto) {
     if (run.subject === 'chem') record(asked.id, r.ok, r.partial);
     else {
       const s = descriptor(run.subject);
-      if (s) s.store.record(asked.id, r.ok, r.partial);
+      if (s) s.store.record(asked.id, r.ok, r.partial, asked);
     }
   }
   // finishing a full paper is the single biggest thing a student can do here

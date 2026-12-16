@@ -348,7 +348,7 @@ export function runView(s, session) {
         ${session.mistakes.length ? `<div style="text-align:left;max-width:680px;margin:34px auto 0">
           <h2>Missed items, with the full working</h2>
           ${session.mistakes.map((id) => {
-            const q = byId[id] || {};
+            const q = byId[id] || (s.store.missedById && s.store.missedById(id)) || {};
             return `<div class="mistake"><div class="mnum">${esc(q.t || '')}</div><div>
               <div style="font-size:13.5px;color:var(--txt);line-height:1.55">${esc(q.q || '')}</div>
               <div style="font-size:12.8px;color:var(--good);margin-top:8px;line-height:1.65">✓ ${esc(q.e || q.a || '')}</div>
