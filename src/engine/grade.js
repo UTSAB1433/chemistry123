@@ -328,20 +328,34 @@ function stem(w) {
 
 export function checkText(q, raw) {
   const answer = String(raw ?? '').trim();
-  if (answer.length === 0) return { ok: false, partial: false, score: 0, note: 'Nothing written.' };
-
-  // key-phrase recall
-  const keys = (q.keys ?? []).map(norm);
-  const mine = norm(answer);
-  let hit = 0;
-  for (const k of keys) {
-    const pieces = k.split(' ').filter(Boolean);
-    const found = pieces.every((p) => mine.includes(p.length > 3 ? p.slice(0, Math.max(4, p.length - 2)) : p));
-    if (found) hit += 1;
+  if (answer.length === 0) {
+    return { ok: false, partial: false, score: 0, hits: 0, total: 0, note: 'Nothing written.' };
   }
-  const keyScore = keys.length ? hit / keys.length : 0;
 
-  // vocabulary overlap with the model answer
+  const words = answer.split(/\s+/).filter(Boolean);
+  const mine = norm(answer);
+
+  /* forbidden claims — statements the text itself contradicts. One hit and
+     the answer cannot pass, however many other keywords it contains: this is
+     what stops a wrong answer that merely quotes the right vocabulary. */
+  const bads = (q.bad ?? []).map(norm).filter(Boolean);
+  const badHit = bads.find((b) => mine.includes(b)) || null;
+
+  /* key points: each entry is a phrase, or a group of alternatives where any
+     one member counts. Coverage of the GROUPS is what is scored, so listing
+     a few shared nouns cannot reach the pass line on its own. */
+  const groups = (q.keys ?? []).map((k) => (Array.isArray(k) ? k : [k]).map(norm).filter(Boolean));
+  let hit = 0;
+  const missed = [];
+  for (const g of groups) {
+    const found = g.some((k) =>
+      k.split(' ').filter(Boolean).every((p) => mine.includes(p.length > 3 ? p.slice(0, Math.max(4, p.length - 2)) : p)));
+    if (found) hit += 1;
+    else missed.push(g[0]);
+  }
+  const keyScore = groups.length ? hit / groups.length : null;
+
+  /* vocabulary overlap with the model answer */
   const model = tokens(q.a);
   const mineT = new Set(tokens(answer).map(stem));
   const modelSet = [...new Set(model.map(stem))];
@@ -349,27 +363,57 @@ export function checkText(q, raw) {
   for (const m of modelSet) if (mineT.has(m)) overlap += 1;
   const vocScore = modelSet.length ? overlap / modelSet.length : 0;
 
-  // expression / equation presence
+  /* expression / equation presence (kept for the sciences) */
   const hasEq = /[=\u2192\u21cc]|->|\bce\{/.test(answer) || /\d+\s*[a-z]?\s*\+/.test(answer);
-  const lengthOk = answer.split(/\s+/).length >= Math.min(8, (q.a || '').split(/\s+/).length * 0.34);
 
-  const score = Math.round((0.62 * keyScore + 0.38 * vocScore) * 100);
-  const pass = score >= 62 && lengthOk;
+  /* structure: full sentences, and enough of them for an answer of this size.
+     A correct claim written as three words in a row is not an answer. */
+  const modelWords = (q.a || '').split(/\s+/).filter(Boolean).length;
+  const minWords = Math.max(8, Math.min(24, Math.round(modelWords * 0.22)));
+  const sentences = (answer.match(/[.!?]+(\s|$)/g) || []).length;
+  const structOk = words.length >= minWords && sentences >= (words.length >= 35 ? 2 : 1);
+
+  /* keyword stuffing: a bare list of words with no sentence around it */
+  const stuffing = words.length < 12 && sentences === 0;
+
+  let score;
+  if (keyScore !== null) {
+    score = Math.round((0.5 * keyScore + 0.28 * vocScore + 0.22 * (structOk ? 1 : 0)) * 100);
+  } else {
+    /* no key points supplied: fall back to vocabulary + structure, which a
+       real sentence can still reach (the old formula could never pass) */
+    score = Math.round((0.62 * vocScore + 0.38 * (structOk ? 1 : 0)) * 100);
+  }
+  if (stuffing) score = Math.min(score, 45);
+  if (badHit) score = Math.min(score, 30);
+
+  const coverageOk = keyScore === null || keyScore >= 0.5;
+  const pass = score >= 62 && structOk && coverageOk && !badHit && !stuffing;
   const partial = !pass && score >= 34;
+
+  const note = badHit
+    ? `This contradicts the text: “${badHit}”. Correct that claim — the rest cannot be marked until it is.`
+    : pass
+      ? (groups.length
+        ? 'Estimated as correct — the key points, full sentences and vocabulary all match.'
+        : 'Estimated as correct — full sentences that match the model answer.')
+      : stuffing
+        ? 'That reads as a list of words, not an answer. Write it in full sentences — the examiner gives marks for the argument, not for the vocabulary.'
+        : partial
+          ? `Partly there (${hit}/${groups.length || 0} key points${missed.length ? `, missing: ${missed.slice(0, 2).join('; ')}` : ''}). Build full sentences around the missing points.`
+          : groups.length
+            ? `Too far from the expected answer — ${groups.length - hit} key point(s) missing${missed.length ? ` (${missed.slice(0, 2).join('; ')})` : ''}. Use the listed key points, in full sentences.`
+            : 'Too far from the expected answer — rewrite it in full sentences using the standard keywords.';
 
   return {
     ok: pass,
     partial,
     score,
     hits: hit,
-    total: keys.length,
+    total: groups.length,
     hasEq,
-    lengthOk,
-    note: pass
-      ? 'Estimated as correct — matches the expected key points.'
-      : partial
-        ? `Partly there (${hit}/${keys.length} key points). Add the missing keywords/equation.`
-        : 'Too far from the expected answer — rewrite using the standard keywords.',
+    lengthOk: structOk,
+    note,
   };
 }
 

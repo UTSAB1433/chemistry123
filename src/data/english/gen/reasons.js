@@ -143,6 +143,8 @@ function make(rows, unit, name, shapeId, lvlCap) {
       return {
         q: completion,
         key: stem,
+        keys: [String(right).trim(), reason],
+        bad: (wrongs || []).filter((w) => String(w).split(/\s+/).length >= 3 && !/^(all|both|none)\b/i.test(String(w))).slice(0, 4),
         a: `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())} — because ${lowerFirst(reason)}`,
         e: `The sentence finishes with the fact; the REASON is what earns the mark. ${reason}`,
         accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
