@@ -56,6 +56,24 @@ export const qMacbeth3 = [
     why: 'This is the play’s political barometer, and the question is really asking whether you have noticed the court is watching.',
     src: 'ISC 2019',
   },
+  {
+    id: 'e2m3-07', t: 'Banquo’s ghost · exam', lvl: 2, type: 'text',
+    q: 'How do the repeated appearances of Banquo’s Ghost impact the banquet and Macbeth in Act III Scene iv?',
+    a: 'The ghost comes twice, and each visit takes something from Macbeth. At the first appearance he starts back, cries “Thou canst not say I did it”, and begs the shape not to shake its gory locks at him; it returns just as he is hypocritically drinking to the health of the absent Banquo, and he shouts at it to be gone and hide in the earth. The effect is ruinous: his wild speech to an empty stool destroys his royal dignity before the whole court, Lady Macbeth passes it off as an old illness and breaks up the feast, and the thanes leave with their suspicions confirmed. Macbeth, shaken but hardened, resolves that “blood will have blood”.',
+    steps: ['The ghost appears twice — at “Thou canst not say I did it” and during the toast to Banquo.', 'His public breakdown destroys his royal dignity before the court.', 'Lady Macbeth covers for him, but the feast is broken up and the thanes leave suspicious.', 'Effect on Macbeth: shaken but hardened — “blood will have blood”.'],
+    e: 'Both appearances and their consequences: dignity lost in public, the feast ended, a hardened resolve — that is the impact the mark scheme wants.',
+    why: 'A 5-mark exam paragraph needs both appearances and the effect on both the banquet and Macbeth, not just a retelling of the ghost.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2m3-08', t: 'Banquet scene · PYQ', lvl: 3, type: 'text',
+    q: 'Give a vivid account of the banquet scene. Why is it the turning point of Macbeth’s fortunes?',
+    a: 'Macbeth enters the banquet the confident host, crown won and nobles honoured — but the news that Fleance escaped has already revived the witches’ threat, and when the ghost takes his own seat the mask comes off in public. He shouts at an empty stool, Lady Macbeth can only call it an old fit and dismiss the lords without ceremony, and the court leaves knowing something is wrong with the king. From this scene his policy changes: he stops repairing appearances and chooses open violence — consulting the witches again and ordering the slaughter of Macduff’s family. The feast that was meant to display his power becomes the scene that proves him unfit to rule, and his fortunes turn from precarious security to committed tyranny.',
+    steps: ['Confident host beneath — the prophecy’s threat already revived by Fleance’s escape.', 'The ghost’s seat: public breakdown, the feast broken up by Lady Macbeth.', 'The court leaves with its suspicions confirmed — his authority is damaged.', 'After it he chooses open violence: the witches again, then Macduff’s family.'],
+    e: 'Turning point means before and after: name what changes at the scene — appearance-repair giving way to open tyranny — and quote the evidence.',
+    why: 'The 20-mark version asks for vivid account AND significance; every plot detail must carry the argument that this is where his fortunes turn.',
+    src: 'ISC Specimen 2011',
+  },
 ];
 
 export const qMacbeth4 = [
@@ -103,6 +121,24 @@ export const qMacbeth4 = [
     e: 'Quote and then explain the wording, not just the event. “Too”, “all”, “at one fell swoop” are the three words to work on.',
     why: 'Language questions want quotation plus analysis, not paraphrase.',
     src: 'ISC 2021',
+  },
+  {
+    id: 'e2m4-06', t: 'Macduff · PYQ', lvl: 3, type: 'text',
+    q: 'Describe with examples the character and importance of Macduff in the play.',
+    a: 'Macduff is the instrument of justice the play has been saving. He is the one noble Lennox names as living in “disgrace” for staying away from Macbeth’s feast — the first open mark of resistance inside Scotland. In England he refuses to be comforted until Malcolm’s test proves his loyalty, and when the news of his family’s murder reaches him his grief is public and unguarded: “All my pretty ones? Did you say all?” — the rebuke to himself for leaving them turns sorrow into resolve. In Act V he alone will not spend his sword on hired soldiers, hunts Macbeth out, and with the revelation that he was “from his mother’s womb untimely ripped” fulfils the apparition’s loophole, kills the tyrant and hails Malcolm king. Shakespeare sets him as Macbeth’s mirror: where Macbeth buys the crown with murder, Macduff pays for Scotland with his family.',
+    steps: ['Scotland: the disgrace of absenting himself from the tyrant’s banquet.', 'England and the test: loyalty proved, then grief at the news of his family.', 'Act V: the fight, “untimely ripped”, the tyrant’s head, Malcolm raised.', 'Importance: the instrument of retribution and Macbeth’s moral opposite.'],
+    e: 'Character plus importance needs acts, not adjectives — one paragraph per act, then the judgement.',
+    why: 'Ten marks: evidence from what he does, then what his actions mean for the play’s argument about legitimacy.',
+    src: 'ISC Previous Year · Macduff',
+  },
+  {
+    id: 'e2m4-07', t: 'Malcolm · PYQ', lvl: 3, type: 'text',
+    q: 'Describe with examples the character and importance of Malcolm in the play.',
+    a: 'Malcolm is the play’s model of kingship, and Shakespeare makes him earn the crown before he wears it. Fleeing after his father’s murder, he gathers his case in England and there tests Macduff: he blackens his own character, claiming vices he does not possess, until Macduff’s despair at the “treacherous” Scotland proves the thane’s loyalty — then Malcolm reveals his true nature and turns England’s forces toward the Scots. In Act V he leads the army that closes on Dunsinane, and after Macduff’s victory he is crowned at Scone with “thanks to to all at once”, restoring the order the usurper destroyed. His importance is structural: Scotland’s future is placed in a cautious, truthful prince while Macbeth’s rests on one lie after another — legitimacy is the play’s answer to tyranny, and Malcolm embodies it.',
+    steps: ['The flight and the gathering of an army in England.', 'The test of Macduff — self-accusation as the proof of another’s loyalty.', 'Act V: leads the restoring army, crowned at Scone.', 'Importance: legitimate, patient kingship as the answer to Macbeth’s tyranny.'],
+    e: 'The test scene is the centre — quote the pretence and the reveal — then the crown as the play’s restoration of order.',
+    why: 'Importance questions want the character’s function in the plot, evidenced by what he does.',
+    src: 'ISC Previous Year · Malcolm',
   },
 ];
 
@@ -160,6 +196,33 @@ export const qMacbeth5 = [
     e: 'Do not argue fate. The witches predict; Macbeth acts. Every “discuss” answer must take a side and hold it.',
     why: 'The free-will versus fate question is the standing essay, and the mark scheme looks for evidence of choice in each act.',
     src: 'ISC 2019',
+  },
+  {
+    id: 'e2m5-07', t: 'Final confrontation · exam', lvl: 2, type: 'text',
+    q: 'Referring to Act V, describe the final confrontation between Macbeth and Macduff — Macbeth’s unwillingness to fight and Macduff’s revelations.',
+    a: 'Macduff hunts Macbeth over the field alone, refusing to waste his sword on hired soldiers. When they meet, Macbeth tells him to go back: of all men he has avoided Macduff, whose soul is already too charged with the blood of his family — he would rather not fight the one man he has wronged most. Macduff answers that his voice is in his sword, and they fight. Macbeth then boasts that he bears a charmed life, which must not yield to one of woman born; the answer destroys him: Macduff was “from his mother’s womb untimely ripped”. Macbeth’s courage collapses and he curses the juggling fiends who palter in a double sense — yet he will not yield to be baited by the rabble, and dies fighting. Macduff returns with the tyrant’s head and hails Malcolm king.',
+    steps: ['Macduff seeks him out alone; Macbeth tries to send him away — the avoidance.', 'The boast: a charmed life, none of woman born.', 'The revelation: untimely ripped — the prophecy’s loophole.', 'Macbeth curses the fiends but dies fighting; the head goes to Malcolm.'],
+    e: 'Both bullets of the question: his unwillingness, then the revelation and its consequence — one paragraph each.',
+    why: 'The confrontation turns on one hollow promise — show the turn from boast to ruin.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2m5-08', t: 'Inner guilt · exam', lvl: 3, type: 'text',
+    q: 'How do the actions and mental states of Macbeth and Lady Macbeth reveal their inner guilt? (Acts III–V)',
+    a: 'Guilt in this play is never argued; it is shown in what the two do and what happens to their minds. Macbeth’s turns outward: he hires murderers for his friend, then cannot keep his own feast — the ghost he alone sees is his conscience displayed to the court — and he admits his mind is “full of scorpions” while planning the next slaughter, Macduff’s family. Sleeplessness, suspicion and spies are his punishment, and by Act V he has to argue himself into feeling anything: “Tomorrow, and tomorrow, and tomorrow” drains life of meaning because he has drained himself of everything that gave it meaning. Lady Macbeth’s turns inward. She carries the hostess’s part in Act III, but once the crown gains her nothing she is left alone with her memory, and the sleepwalking releases what she held down: “Out, damned spot!”, the smell of blood that all the perfumes of Arabia cannot sweeten, and her death follows. He becomes brutal because he cannot face the guilt; she collapses because she will not stop feeling it.',
+    steps: ['Macbeth: the murderers, the ghost at his own feast, “full of scorpions”, the slaughter of Macduff’s family.', 'Lady Macbeth: “innocent of the knowledge”, shut out of his plans, then the sleepwalking release.', 'Contrast: his guilt turns outward into violence, hers inward into breakdown.', 'Both end destroyed — the verdict on the crime they share.'],
+    e: 'Two characters, two directions of guilt — keep the paragraphs separate, one quoted line each, every point anchored in an act.',
+    why: '“Actions AND mental states” means every claim needs an act and a line, not a generalisation about conscience.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2m5-09', t: 'Symbols · PYQ', lvl: 3, type: 'text',
+    q: 'How does Shakespeare use symbols — blood, clothing and the feast — to carry the play’s themes of guilt, ambition and legitimacy?',
+    a: 'Blood is the play’s first symbol of guilt and it never washes off: “blood will have blood” names the logic that each crime demands the next, and in Act V Lady Macbeth rubs an imagined stain the perfumes of Arabia cannot sweeten — guilt made tactile. Clothing carries legitimacy: Angus’s “giant’s robe upon a dwarfish thief” says the kingship is a garment too big for the man who stole it, so Macbeth’s crown hangs loose while Malcolm’s will fit. The feast itself is a symbol of rule — Macbeth’s banquet should display ordered sovereignty, and instead the ghost’s empty seat at the table shows the disorder at the centre of his government. Each symbol does the same work: it makes an inner truth — guilt, usurpation, decay — visible on the stage.',
+    steps: ['Blood: “blood will have blood”, the sleepwalking stain — guilt as something physical.', 'Clothing: the giant’s robe — kingship as a garment that does not fit the thief.', 'The feast: the empty seat — the ruler’s inner disorder made public.', 'Shared work: inner truths made visible for the audience.'],
+    e: 'Three symbols, one theme each, quoted — the essay’s argument is that Shakespeare makes abstract guilt and illegitimacy visible.',
+    why: 'Symbol questions mark on the link between the image and the theme — never list a symbol without saying what it argues.',
+    src: 'ISC Previous Year · Symbols',
   },
 ];
 

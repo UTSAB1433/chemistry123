@@ -35,14 +35,14 @@ const STORY = [
     model: 'The house is described in exhaustive detail precisely because the family is gone; the reader is made to notice a routine that has no one left to serve. The routine becomes elegiac because it continues perfectly and pointlessly, and the shadow on the wall is the only trace of the people. When nature returns at the end, the story suggests that the world will carry on without us — and that our machines will not notice the difference.',
   },
   {
-    unit: 'e2-prism-4', name: 'Indigo', author: 'Louis Fischer (as prescribed)',
-    ideas: ['civil disobedience', 'self-reliance', 'the sharecropping system', 'leadership that teaches rather than rules'],
+    unit: 'e2-prism-4', name: 'Indigo', author: 'Satyajit Ray',
+    ideas: ['the supernatural', 'loss of control over one’s own body', 'the unsettled past', 'colonial guilt'],
     qs: [
-      'Why was the Champaran episode a turning point for Gandhi, and for India?',
-      'How does Gandhi’s method in Champaran work as an argument rather than a protest?',
-      'What does the chapter say the real victory at Champaran was?',
+      'Why does Ray keep Aniruddha conscious while his body obeys someone else?',
+      'How does the letter turn a ghost story into an indictment of the planter?',
+      'What does the hundredth anniversary do to the story’s sense of time?',
     ],
-    model: 'Champaran mattered less for the indigo settlement than for the method: Gandhi arrived alone, collected evidence, courted arrest, and then taught the villagers to run their own schools and clinics. The victory was not that the British relented but that the peasants discovered they could act for themselves. The chapter argues that self-reliance, once demonstrated, cannot be withdrawn by an official order.',
+    model: 'Ray makes a rational, modern man the witness: Aniruddha knows who he is throughout, which makes every change — the silk shirt, the pale hands, the English voice — evidence rather than dream. The letter then speaks in the planter’s own voice, confessing greed for indigo, cruelty to the workers and guilt over Rex, so the haunting becomes an indictment: the past is not finished with the room. The hundredth anniversary collapses time — one night holds a death a century old — and the story ends with everything normal, which is exactly what leaves it unexplained.',
   },
   {
     unit: 'e2-prism-5', name: 'The Medicine Bag', author: 'Virginia Driving Hawk Sneve',
@@ -115,7 +115,7 @@ const PER_STORY = {
   'e2-prism-1': ['The Guest (Atithi)', 'Rabindranath Tagore'],
   'e2-prism-2': ['The Cookie Lady', 'Philip K. Dick'],
   'e2-prism-3': ['There Will Come Soft Rains', 'Ray Bradbury'],
-  'e2-prism-4': ['Indigo', 'Louis Fischer'],
+  'e2-prism-4': ['Indigo', 'Satyajit Ray'],
   'e2-prism-5': ['The Medicine Bag', 'Virginia Driving Hawk Sneve'],
 };
 
@@ -243,21 +243,21 @@ const STORY_DETAIL = {
     ],
   },
   'e2-prism-4': {
-    name: 'Indigo', author: 'Louis Fischer',
+    name: 'Indigo', author: 'Ray',
     moments: [
-      ['Gandhi arriving alone in Champaran', 'the method: evidence first, confrontation later'],
-      ['the tinkathia arrangement explained', 'the legal machinery that made the exploitation look like a contract'],
-      ['Gandhi courting arrest at the courthouse', 'civil disobedience as an argument addressed to the law itself'],
-      ['the villagers opening their own schools', 'the real victory — self-reliance, which cannot be withdrawn by an order'],
-      ["the peasants' fear of the planters", 'the intimidation that the law is supposed to prevent and instead enables'],
-      ['the negotiations over the tinkathia refunds', 'how a settlement is reached without either side admitting what it was'],
-      ["Gandhi refusing the planters' money", 'how a moral position is kept separate from a settlement'],
-      ['the crowd outside the courthouse', 'numbers turning a private protest into a public fact'],
+      ['Aniruddha deciding to stop at the dak bungalow', 'the ordinary decision that walks him into the extraordinary — the story begins in daylight realism'],
+      ['the scratching and howling at the door at midnight', 'the first intrusion: something is outside, and the sound is what wakes the plot'],
+      ['the wristwatch, torch and suitcase gone', 'the removal of his own things — the room starts ceasing to be his'],
+      ['the mirror showing the planter’s face', 'the moment of recognition: he sees what he has become while still knowing who he is'],
+      ['the letter dated 27 April 1868', 'the past speaking in his hand — the planter’s last day, written a hundred years late'],
+      ['the planter’s confession of greed and cruelty', 'the haunting turns into evidence: the man was never at peace with what he did'],
+      ['Aniruddha shooting Rex in a trance', 'the body committing an act the mind only watches — loss of control made irreversible'],
+      ['everything back to normal at dawn', 'the refusal of explanation: normality returns, which is what makes the night impossible to dismiss'],
     ],
-    argument: 'Fischer argues that Champaran’s importance was not the indigo settlement but the demonstration that ordinary people could act for themselves.',
+    argument: 'Ray argues that the past is not past: colonial guilt keeps its shape and returns to the room that remembers it, while a rational modern man can only witness what he cannot explain.',
     quotes: [
-      'the moment Gandhi refuses to leave the district',
-      'the detail of the schools and the clinics the peasants ran',
+      'the mirror showing a face that is not his own',
+      'the letter dated 27 April 1868',
     ],
   },
   'e2-prism-5': {

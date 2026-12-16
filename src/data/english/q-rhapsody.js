@@ -108,6 +108,42 @@ export const qRhapsody = [
     why: '“Tone” answers are marked on technique words plus quotation.',
     src: 'ISC 2018',
   },
+  {
+    id: 'e2r1-04', t: 'The speaker · exam', lvl: 3, type: 'text',
+    q: 'What do you infer about the speaker in “Telephone Conversation”, and could the landlady and the speaker have come to a mutual understanding?',
+    a: 'The speaker is educated, self-aware and witty — a man who answers insult with invention. When the landlady reduces him to shades (“How dark? Are you light or very dark?”), he does not retreat: he offers “West African sepia”, then the outrageous “peroxide blond” palms and soles and the “raven black” bottom, turning her paint-chart prejudice into farce. What we infer is a man who has met this before and chooses ridicule over rage — his sarcasm is armour, and it also shows he feels the need to defend a dignity the call was never going to grant. Could they have understood each other? Not on these terms. She has priced him before seeing him; he has already answered a question she has not finished asking. The telephone itself — the poem’s symbol of disconnection — lets nothing pass between them but categories. Mutual understanding would need the silence after the colour questions, and the poem ends before either is willing to break it.',
+    steps: ['Inference: educated, self-aware, wounded enough to fight back with humour.', 'Evidence: sepia, peroxide blond, raven black — ridicule as armour.', 'The landlady: categories before person; the speaker: dignity before apology.', 'Verdict: no — the medium and the prejudice both block it.'],
+    e: 'Take a side on the second half and prove it; the inferences need quoted language, not adjectives.',
+    why: 'Inference questions mark what the poem shows without saying — anchor each inference in a line.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2r2-04', t: 'Boon and curse · exam', lvl: 2, type: 'text',
+    q: 'How does a boon become a curse for Tithonus?',
+    a: 'Tithonus, loved by Eos, goddess of the dawn, asked for immortality and she granted it; he forgot to ask for eternal youth, and the strong Hours were free to waste him. So the boon became a curse. Around him the woods decay and fall, and man comes, tills the field and lies beneath it; he alone cannot die. He is left a white-haired shadow roaming like a dream at the quiet limit of the world. The implications are bitter: he can no longer match the goddess’s eternal beauty, and he sees her weep each morning over a lover she cannot restore; he is shut out from the company of men, who have the mercy of the grave, and the daily dawn only reminds him of what he has lost. He begs her to take back her gift, admitting that happiness lies in keeping within the limits fixed for mankind.',
+    steps: ['The boon: immortality granted, eternal youth forgotten.', 'The curse: the strong Hours waste him — the woods decay, he cannot.', 'Implications: no match for Aurora, shut out from men, the dawn as daily reminder.', 'The plea: take it back — limits are what make life happy.'],
+    e: 'The reversal is the question: what was asked, what was granted, what followed — the woods and the shadow are the evidence.',
+    why: '5-mark: name the gift and the flaw in it, then the consequences in the order the poem gives them.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2r3-02', t: 'Beethoven · exam', lvl: 3, type: 'text',
+    q: 'The poem Beethoven illustrates Beethoven’s determination and his ability to adapt himself to circumstances to create divine music. Justify the statement with close references to the poem.',
+    a: 'The poem presents genius as something manufactured under pressure. Beethoven’s father set out to mould him into a prodigy through violence, verbal abuse and relentless demands for perfection — the mantra “not good enough” beating a standard into the boy that his music would carry for life. Determination is what he does with that pressure: he meets impossible standards again and again, and the struggle for perfection defines both his music and his persona. Adaptation is what he does when circumstances refuse to cooperate: rather than abandon the work he changes how he serves it, holding the standard in whatever conditions he finds himself. Divine music, the poem argues, is the product of that pair — the refusal to lower the standard and the willingness to bend everything else to keep reaching it. His adaptability is not compromise; it is the means by which the determination survives.',
+    steps: ['The making: an abusive father, the “not good enough” mantra.', 'Determination: impossible standards met again and again.', 'Adaptation: changing how he serves the work when circumstances block it.', 'The claim proved: divine music manufactured, not gifted.'],
+    e: 'A justify question is a checklist: every adjective in the statement — determination, adapt, divine — needs its evidence from the poem.',
+    why: 'The statement you are justifying names three things; a full answer proves each in turn.',
+    src: 'ISC 2026',
+  },
+  {
+    id: 'e2r5-04', t: 'Challenging Death · exam', lvl: 2, type: 'text',
+    q: 'How does Donne challenge Death in “Death be not proud”? Give his reason for negating Death and any two instances of the challenge.',
+    a: 'Donne challenges Death by treating it as a person and then stripping it of all its power. His reason for negating it is that it does not really kill: those whom it thinks it has overthrown do not die, and it cannot kill the poet either — Death is only a picture of rest and sleep, and if sleep gives pleasure, death must give more. Two instances of the challenge stand out. First, Death is no king but a slave — to fate, chance, kings and desperate men — and must keep company with poison, war and sickness. Secondly, poppy and charms can make us sleep as well as Death’s stroke, and better. The poem ends in defiance: after one short sleep we wake eternally, and “Death, thou shalt die.”',
+    steps: ['Reason for negating: it does not really kill — the dead live on, and sleep proves it.', 'Instance one: a slave to fate, chance, kings and desperate men; poison, war and sickness as company.', 'Instance two: poppy and charms sleep as well.', 'Close: one short sleep, then eternity — “Death, thou shalt die.”'],
+    e: 'The two bullets are the two challenges — slave-company and poppy — framed by the sleep argument.',
+    why: 'A challenge question wants the argument Donne uses to deflate Death, quoted, not a summary of the poem’s mood.',
+    src: 'ISC 2026',
+  },
 ];
 
 export default qRhapsody;
