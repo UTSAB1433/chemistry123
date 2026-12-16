@@ -371,7 +371,11 @@ function finish(def, out, extra) {
   if (def.kind === 'mcq') {
     q.o = out.o;
     q.c = out.c;
-    q.e = out.e ? `${out.o[out.c]}. ${out.e}` : `${out.o[out.c]}`;
+    // don't stack a second full stop when the chosen option already ends with
+    // one (the assertion–reason options are whole sentences) — “I.. Linked”
+    q.e = out.e
+      ? `${out.o[out.c]}${/\.$/.test(out.o[out.c]) ? '' : '.'} ${out.e}`
+      : `${out.o[out.c]}`;
   } else if (def.kind === 'expr') {
     q.a = out.a;
     q.expr = true;

@@ -307,10 +307,15 @@ for (const [unit, d] of Object.entries(STORY_DETAIL)) {
       build: (rnd, t) => {
         const [moment, meaning] = t.pick(d.moments);
         const body = task.q(d, moment).replace(/\?+$/, '');
+        // the model answer is built from fragments that each carry their own
+        // full stop — join them without stacking periods (“happened.. Anchor”),
+        // and don't print the argument twice when the focus IS the argument
+        const focus = task.focus(d, moment, meaning);
+        const head = (focus === d.argument ? focus : `${d.argument} ${focus}`).replace(/[.\s]+$/, '');
         return {
           q: `${body}?`,
-          a: `${d.argument} ${task.focus(d, moment, meaning)}. Anchor the answer in this moment — ${moment} — and comment on the exact words the writer uses rather than paraphrasing them.`,
-          steps: ['Answer directly in the first sentence.', `Use the moment: ${moment}.`, `Say what it means: ${meaning}.`, 'Close on the story’s argument.'],
+          a: `${head}. Anchor the answer in this moment — ${moment} — and comment on the exact words the writer uses rather than paraphrasing them.`,
+          steps: ['Answer directly in the first sentence.', `Use the moment: ${moment}.`, `Say what it means: ${String(meaning).replace(/[.\s]+$/, '')}.`, 'Close on the story’s argument.'],
           why: 'A story answer earns its marks from one specific moment plus a comment on the language; a plot summary earns nothing.',
           e: `${d.argument} Anchor it in ${moment}.`,
           accept: [d.argument.split(' ').slice(0, 4).join(' ')],

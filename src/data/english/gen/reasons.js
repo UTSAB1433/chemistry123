@@ -37,7 +37,7 @@ const clean = (s) => String(s).replace(/\.$/, '');
  * (Macbeth, Tarapada, Aurora, Act, Prism…) and keeps its capital wherever it
  * appears. Everything else is an ordinary word and is lower-cased.
  */
-const NAMES = new Set(['I']);
+const NAMES = new Set(['I', 'Act', 'Scene']);
 /** words that are capitalised for grammatical reasons, never because they name */
 const NEVER_A_NAME = new Set(('The That This These Those It Its What Which Who How Why When While After Before '
   + 'There Then Thus So And But Or If As Not No Yes One Two Three Many Most Some All Both Each Every Another Other '
@@ -61,7 +61,7 @@ for (const rows of [...Object.values({ ...PRISM_MCQ, ...RHAPSODY_MCQ }), MACBETH
 const lowerFirst = (s) => {
   if (!s) return s;
   const head = s.split(/\s+/)[0];
-  const word = head.replace(/[^A-Za-z']+$/, '').replace(/^[^A-Za-z']+/, '');
+  const word = head.replace(/[^A-Za-z']+$/, '').replace(/^[^A-Za-z']+/, '').replace(/'s$/i, '');
   if (!word || !/^[A-Z]/.test(word)) return s;
   if (NAMES.has(word)) return s;
   return s.charAt(0).toLowerCase() + s.slice(1);
@@ -90,13 +90,19 @@ function asCompletion(stem, answer) {
   if (/:$/.test(s) && !/\bbecause\b/i.test(s)) {
     return `${s.replace(/:$/, '')} ${a}, because ……`;
   }
-  return `Complete the sentence and give the reason: “${s.replace(/\?$/, '')}” — the answer is ${a}, because ……`;
+  // a stem that already carries quotations (a title, a line) gets no second
+  // pair of quote marks around it
+  const said = /[“"]/.test(s) ? s.replace(/\?$/, '') : `“${s.replace(/\?$/, '')}”`;
+  return `Complete the sentence and give the reason: ${said} — the answer is ${a}, because ……`;
 }
 
 /** the reason a marker is looking for — the row's own explanation, in one sentence */
 const reasonFor = (why) => {
   const first = clean(why).split(/(?<=\.)\s/)[0];
-  return `${lowerFirst(first)}.`;
+  // the first sentence usually carries its own full stop — adding another
+  // prints “does nothing evil..” — and its capital must survive, because the
+  // explanation prints it at the start of a sentence
+  return /\.$/.test(first) ? first : `${first}.`;
 };
 
 const BANKS = { ...PRISM_MCQ, ...RHAPSODY_MCQ };
@@ -137,7 +143,7 @@ function make(rows, unit, name, shapeId, lvlCap) {
       return {
         q: completion,
         key: stem,
-        a: `${clean(right)} — because ${lowerFirst(reason)}`,
+        a: `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())} — because ${lowerFirst(reason)}`,
         e: `The sentence finishes with the fact; the REASON is what earns the mark. ${reason}`,
         accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
         steps: [
