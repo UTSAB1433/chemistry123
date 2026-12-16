@@ -70,15 +70,33 @@ defineEng({
 
 /* ------------------------------------------------------- character in an act */
 const ACT_CHAR = [
-  ['e2-macbeth-3', 'Act III', 'Macbeth', 'his growing tyranny and the first signs that he cannot rest'],
-  ['e2-macbeth-3', 'Act III', 'Lady Macbeth', 'her collapse from authority into doubt'],
-  ['e2-macbeth-3', 'Act III', 'Banquo', 'his suspicion and the irony of his hope for his children'],
-  ['e2-macbeth-4', 'Act IV', 'Macbeth', 'his return to the witches and his decision to act on the worst reading'],
-  ['e2-macbeth-4', 'Act IV', 'Malcolm', 'his testing of Macduff and what it shows about kingship'],
-  ['e2-macbeth-4', 'Act IV', 'Macduff', 'the murder of his family and the grief that turns into resolve'],
-  ['e2-macbeth-5', 'Act V', 'Lady Macbeth', 'the sleepwalking scene and what her unconscious reveals'],
-  ['e2-macbeth-5', 'Act V', 'Macbeth', 'the “tomorrow and tomorrow” speech and his loss of meaning'],
-  ['e2-macbeth-5', 'Act V', 'Malcolm', 'the restoration of order and the language of kingship'],
+  ['e2-macbeth-3', 'Act III', 'Macbeth', 'his growing tyranny and the first signs that he cannot rest',
+    'Macbeth hires murderers the day after his crown and measures human life in jobs to be done. Yet he cannot rest: he envies the sleep of dogs and cats, and at the banquet a ghost only he can see takes his seat. The act shows tyranny beginning and conscience keeping pace with it — the crown gives him everything and sleep from nothing.',
+    'hires murderers after his crown'],
+  ['e2-macbeth-3', 'Act III', 'Lady Macbeth', 'her collapse from authority into doubt',
+    'Lady Macbeth enters the banquet as the hostess who can cover any crisis — “My lord is often thus,” she tells the guests, and clears the room with a story about a momentary illness. The same composure fails at home: her commands to her terrified husband no longer work, and the act ends with her alone with what they have done. Authority turns into doubt in public and in private at once.',
+    'the hostess who covers the crisis'],
+  ['e2-macbeth-3', 'Act III', 'Banquo', 'his suspicion and the irony of his hope for his children',
+    'Banquo hears the witches and says so — “oftentimes, to win us to our harm, the instruments of darkness tell us truths” — and he suspects Macbeth even while riding to dine with him. He warns Fleance to revenge him when the time comes. The irony is exact: his fear is right and his hope is prophetic, for the man who does nothing to win the crown ensures that his line inherits it.',
+    'the instruments of darkness tell us truths'],
+  ['e2-macbeth-4', 'Act IV', 'Macbeth', 'his return to the witches and his decision to act on the worst reading',
+    'Macbeth goes back to the witches not for guidance but for reassurance, and when the apparitions answer with riddles he takes the worst reading of each: Birnam Wood can move, no woman born can kill him, and he treats both as licences. He answers the prophecies with the slaughter of Macduff’s family, choosing to make the future safe by committing the crime that makes his ruin certain.',
+    'takes the worst reading of each riddle'],
+  ['e2-macbeth-4', 'Act IV', 'Malcolm', 'his testing of Macduff and what it shows about kingship',
+    'Malcolm tests Macduff by offering himself as the worse Scotsman — “black Macbeth,” ambitious, lustful, a king who would strip his country bare — and watches whether the thane will sell his nation for preferment. Macduff passes by refusing the bargain. The scene defines kingship by contrast: a good king is proved by what he will not do, and Malcolm’s fraud is the first act of a ruler.',
+    'offers himself as the worse Scotsman'],
+  ['e2-macbeth-4', 'Act IV', 'Macduff', 'the murder of his family and the grief that turns into resolve',
+    'Macduff learns of his family’s death in a line that breaks into questions — “All my pretty ones? Did you say all?” — grief refusing the plural until Ross is forced to repeat it. Malcolm answers with a duty: “Dispute it like a man.” Macduff then divides grief from action and unites them — he must feel it as a man — and personal loss becomes Scotland’s cause, the hand that ends the tyranny.',
+    'grief that turns into resolve'],
+  ['e2-macbeth-5', 'Act V', 'Lady Macbeth', 'the sleepwalking scene and what her unconscious reveals',
+    'Lady Macbeth walks at night and replays the murder in fragments daylight would never allow: “Out, damned spot,” the smell of blood no perfume of Arabia can sweeten, an old Thane of Fife dead a hundred years ago. Her conscious defences are exactly what the unconscious keeps undoing. The scene reveals that the will which carried the crime has been carrying the guilt too, and the doctor’s “unblessed her hands” marks where her power ends.',
+    '“Out, damned spot” replayed at night'],
+  ['e2-macbeth-5', 'Act V', 'Macbeth', 'the “tomorrow and tomorrow” speech and his loss of meaning',
+    'After Lady Macbeth’s death, Macbeth measures life as “a tale told by an idiot, full of sound and fury, signifying nothing.” The speech is his last clarity: he can still reason, but the reasoning has turned against everything — yesterday’s news, tomorrow’s appointment, a candle’s brief span. It is not remorse; it is the philosophy of a man who has already lost the reason he killed for, and the war outside now matters less than the emptiness inside.',
+    'a tale told by an idiot'],
+  ['e2-macbeth-5', 'Act V', 'Malcolm', 'the restoration of order and the language of kingship',
+    'Malcolm speaks last, and that is Shakespeare’s verdict: he gathers the thanes, promises to make them even with him, and names the honours — “the first that ever Scotland in such an honour named.” His language is plain, plural and royal, where Macbeth’s was private and circular. Kingship in the play’s final lines is simply the ability to give other men their titles back, and the play ends with a court, not a corpse.',
+    'gives other men their titles back'],
 ];
 
 for (const [unit, act] of [['e2-macbeth-3', 'Act III'], ['e2-macbeth-4', 'Act IV'], ['e2-macbeth-5', 'Act V']]) {
@@ -88,10 +106,11 @@ for (const [unit, act] of [['e2-macbeth-3', 'Act III'], ['e2-macbeth-4', 'Act IV
     topic: `${act}: character study`,
     vary: [['moment', mine.map((_, i) => i), 'moment']],
     build: (rnd, t) => {
-      const [, a, who, what] = t.choose('moment', mine);
+      const [, a, who, what, model, k] = t.choose('moment', mine);
       return {
         q: `${a}: what do we learn about ${who} from ${what}? Support your answer with a quoted word or phrase.`,
-        a: `In ${a} ${who} is revealed through ${what}. The passage matters because it shows a change already under way, and the change is stated in the character's own words rather than reported by others. Quote the phrase that carries the change and comment on the exact word that does the work, then link it to the play's wider movement from ambition to ruin.`,
+        a: model,
+        keys: [what, k],
         steps: [`Place ${who} in the scene — what has just happened.`, 'Quote the words that show the change.', 'Comment on one exact word, not the whole line.', 'Link it to the play’s argument about ambition and conscience.'],
         why: 'A character answer earns its marks from a quotation plus a comment on a SINGLE exact word, not from a retelling of the plot.',
         e: `Points: the change, the quotation, the exact word, the wider argument.`,
@@ -117,6 +136,7 @@ defineEng({
     return {
       q: `Discuss the theme of ${theme} in Macbeth.`,
       a: `${hint} Use two moments from different acts of III–V and comment on the language of each, so that the essay shows movement rather than a list of examples.`,
+      keys: [theme, hint.split(/(?<=\.)\s/)[0]],
       steps: ['State your position on the theme in one sentence.', 'Choose two moments from different acts of III–V.', 'Quote and comment on the language of each.', 'Close by saying what the play finally claims about the theme.'],
       why: 'A theme essay needs a position, two textual moments and a comment on language. Narrative summary earns nothing.',
       e: `${hint} Bring two moments from different acts, quote each, and comment on one word in each quotation.`,
@@ -160,6 +180,7 @@ for (const [unit, list] of Object.entries(QUOTES_BY_ACT)) {
       return {
         q: `Comment on the significance of this quotation from ${it.who}: ${it.quote}`,
         a: `The words matter for ${it.what}. Choose one word in the quotation and show what it does — its sound, its image, or the way it contradicts what the character says elsewhere — and then connect it to the play's larger movement.`,
+        keys: [it.quote.replace(/[“”]/g, '').split(/[,.;/]/)[0].trim(), it.what],
         steps: ['Place the quotation in its scene.', `Name what it is doing: ${it.what}.`, 'Pick one exact word and comment on it.', 'Link it to a theme of the play.'],
         why: 'A quotation answer is judged on whether you comment on the WORDS, not on whether you can remember the scene.',
         e: `Focus on ${it.what}; comment on a single word, then connect to theme.`,

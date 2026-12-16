@@ -10,7 +10,7 @@
 import { esc, ring } from '../components.js';
 import { defsFor, drawQuestion } from '../../engine/gen.js';
 import { grindProgress, remainingFormats } from '../../engine/grind.js';
-import { ENG2_NOTES } from '../../data/english/notes.js';
+import { ENG2_NOTES, FIGURES_OF_SPEECH } from '../../data/english/notes.js';
 
 const pct = (x) => Math.round(x * 100);
 // how many generators back one chapter — shown so the card is honest about its size
@@ -162,7 +162,8 @@ export function subjectPractice(s) {
       ${s.mistakes !== false ? `<button class="btn big ghost" data-p="sub-go" data-to="${s.id}-mistakes">Mistakes</button>` : ''}
       <span class="chip">${st.attempted}/${st.total} attempted · ${pct(st.accuracy)}% accuracy</span>
     </div>
-    ${chapterBlocksHtml(s)}`;
+    ${chapterBlocksHtml(s)}
+    ${ENG2_NOTES && s.units.some((u) => ENG2_NOTES[u.id]) ? `<div class="card" style="margin-top:18px;font-size:13px;line-height:1.7;color:var(--muted)">📚 <b style="color:var(--muted)">Notes</b> — every chapter card above opens onto its own notes: summary, tone &amp; theme, scene-by-scene (Macbeth) or stanza-by-stanza (poems), characters and exam points.</div>${figuresCard()}` : ''}`;
 }
 
 /** the chapter grid on the practice hub — grouped under real unit headings for maths */
@@ -216,25 +217,70 @@ function practiceCard(s, u) {
   </div>`;
 }
 
-/** the chapter's study notes — summary, every character, exam points — if written */
+/** one labelled block inside the chapter notes, empty when the field is absent */
+function noteBlock(title, body, acc) {
+  if (!body) return '';
+  return `<b style="display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-top:18px">${title}</b>${body}`;
+}
+
+/** the chapter's study notes — summary, tone & theme, scenes or stanzas,
+ *  every character, exam points — if written */
 function chapterNotes(unitId, acc) {
   const n = ENG2_NOTES[unitId];
   if (!n) return '';
+  const tt = (n.tone || n.theme)
+    ? `<div style="display:grid;gap:9px;margin-top:14px">
+        ${n.tone ? `<div style="border-left:3px solid ${acc}66;padding-left:11px"><b style="font-size:12.5px">Tone</b><div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(n.tone)}</div></div>` : ''}
+        ${n.theme ? `<div style="border-left:3px solid ${acc}66;padding-left:11px"><b style="font-size:12.5px">Theme</b><div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(n.theme)}</div></div>` : ''}
+      </div>`
+    : '';
+  const scenes = n.scenes
+    ? `<div style="display:grid;gap:10px;margin-top:9px">${n.scenes.map((sc) => `<div style="border-left:3px solid ${acc}44;padding-left:11px">
+        <b style="font-size:12.8px">${esc(sc.s)}</b>
+        <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(sc.d)}</div>
+      </div>`).join('')}</div>`
+    : '';
+  const stanzas = n.stanzas
+    ? `<div style="display:grid;gap:10px;margin-top:9px">${n.stanzas.map((sc) => `<div style="border-left:3px solid ${acc}44;padding-left:11px">
+        <b style="font-size:12.8px">${esc(sc.s)}</b>
+        <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(sc.d)}</div>
+      </div>`).join('')}</div>`
+    : '';
+  const characters = `<div style="display:grid;gap:11px;margin-top:9px">
+      ${n.characters.map((c) => `<div style="border-left:3px solid ${acc}66;padding-left:11px">
+        <b style="font-size:13px">${esc(c.n)}</b>
+        <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(c.d)}</div>
+      </div>`).join('')}
+    </div>`;
+  const exam = `<ul style="margin:9px 0 0;padding-left:19px;font-size:13px;line-height:1.7;color:var(--muted)">
+      ${n.exam.map((p) => `<li style="margin-bottom:7px">${esc(p)}</li>`).join('')}
+    </ul>`;
+  const kind = n.scenes ? 'scene-by-scene' : n.stanzas ? 'stanza-by-stanza' : '';
   return `<details class="card" style="padding:0;margin-top:14px;overflow:hidden">
-    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;font-size:13.5px;color:${acc};list-style:none">📖 Chapter notes, characters &amp; exam points</summary>
+    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;font-size:13.5px;color:${acc};list-style:none">📖 Notes — summary, tone &amp; theme${kind ? `, ${kind}` : ''}, characters &amp; exam points</summary>
     <div style="padding:2px 18px 18px">
-      <p style="font-size:13.5px;line-height:1.75;color:var(--muted);margin:4px 0 16px">${esc(n.summary)}</p>
-      <b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)">Characters</b>
-      <div style="display:grid;gap:11px;margin-top:9px">
-        ${n.characters.map((c) => `<div style="border-left:3px solid ${acc}66;padding-left:11px">
-          <b style="font-size:13px">${esc(c.n)}</b>
-          <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(c.d)}</div>
-        </div>`).join('')}
-      </div>
-      <b style="display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-top:18px">Exam points for long answers</b>
-      <ul style="margin:9px 0 0;padding-left:19px;font-size:13px;line-height:1.7;color:var(--muted)">
-        ${n.exam.map((p) => `<li style="margin-bottom:7px">${esc(p)}</li>`).join('')}
-      </ul>
+      <p style="font-size:13.5px;line-height:1.75;color:var(--muted);margin:4px 0 4px">${esc(n.summary)}</p>
+      ${tt}
+      ${scenes ? noteBlock('Scene by scene', scenes, acc) : ''}
+      ${stanzas ? noteBlock('Stanza by stanza', stanzas, acc) : ''}
+      ${noteBlock('Characters', characters, acc)}
+      ${noteBlock('Exam points for long answers', exam, acc)}
+    </div>
+  </details>`;
+}
+
+/** the figures-of-speech reference — every device with an example from the
+ *  prescribed texts — shown once, on the English 2 practice page */
+function figuresCard() {
+  if (!FIGURES_OF_SPEECH || !FIGURES_OF_SPEECH.length) return '';
+  return `<details class="card" style="padding:0;margin-top:18px;overflow:hidden">
+    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;font-size:13.5px;list-style:none">📐 Figures of speech — every device with examples from Macbeth, the stories and the poems</summary>
+    <div style="padding:2px 18px 18px;display:grid;gap:13px">
+      ${FIGURES_OF_SPEECH.map((f) => `<div style="border-left:3px solid var(--acc, #14b8a6)55;padding-left:12px">
+        <b style="font-size:13.5px">${esc(f.n)}</b>
+        <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(f.w)}</div>
+        ${f.ex.map((e) => `<div style="font-size:12.6px;line-height:1.6;color:var(--dim);margin-top:5px"><b style="color:var(--muted)">${esc(e.w)}:</b> ${esc(e.t)}</div>`).join('')}
+      </div>`).join('')}
     </div>
   </details>`;
 }

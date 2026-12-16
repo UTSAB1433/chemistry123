@@ -33,6 +33,13 @@ export const softLower = (s) => {
   const w = String(s).trim().split(/\s+/)[0] || '';
   return COMMON_OPENERS.has(w.replace(/[^A-Za-z]/g, '')) ? lowerFirst(s) : s;
 };
+
+/** Wrong options that are real false claims — forbidden in a written answer,
+    so an answer that parrots a distractor fails on sight. */
+export const badFromWrongs = (wrongs) => (wrongs || [])
+  .map((w) => String(w).trim())
+  .filter((w) => w.split(/\s+/).length >= 3 && !/^(all|both|none|neither)\b/i.test(w))
+  .slice(0, 4);
 const clean = (s) => String(s).replace(/\.$/, '');
 
 /** text → [unit, display name, rows] */
@@ -141,6 +148,8 @@ for (const [unit, { rows }] of Object.entries(BANKS)) {
           q: shape.q(stem, name),
           key: stem,
           a,
+          keys: [String(right).trim(), clean(why).split(/(?<=\.)\s/)[0]],
+          bad: badFromWrongs(wrongs),
           e: a,
           accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
           steps: [
@@ -256,14 +265,17 @@ for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
       topic: `2 marks · Macbeth, ${act} (${shape})`,
       vary: [['row', idx, 'question']],
       build: (rnd, t) => {
-        const [, lvl, stem, right, , why] = t.choose('row', rows);
+        const [, lvl, stem, right, wrongs, why] = t.choose('row', rows);
         const a = shape === 'significance'
-          ? `The answer is ${lowerFirst(clean(right))}. Its significance is that ${softLower(clean(why))}.`
+          ? `The answer is ${softLower(clean(right))}. Its significance is that ${softLower(clean(why))}.`
           : `${clean(right).replace(/^([a-z])/, (c) => c.toUpperCase())}. This matters because ${softLower(clean(why))}.`;
         return {
           q: `${shape === 'support' ? 'Answer with support from the play: ' : ''}${clean(stem)}`,
           key: stem,
-          a, e: a, accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
+          a,
+          keys: [String(right).trim(), clean(why).split(/(?<=\.)\s/)[0]],
+          bad: badFromWrongs(wrongs),
+          e: a, accept: [String(right).split(/[,;:.]/)[0].trim()].filter(Boolean),
           steps: ['Answer in the first sentence.', 'Then say what it shows — that is the second mark.'],
           why: 'Two marks = the fact, then its significance. Stop after the fact and you have half the marks.', lvl,
         };

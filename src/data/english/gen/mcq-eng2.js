@@ -16,7 +16,7 @@
  */
 import { defineEng } from '../../../engine/gen.js';
 import { MACBETH_ROWS_BY_ACT, MACBETH_UNITS } from './mcq-macbeth.js';
-import { softLower } from './mcq-eng2-bank.js';
+import { softLower, badFromWrongs } from './mcq-eng2-bank.js';
 
 const L2 = 2;
 
@@ -92,6 +92,8 @@ for (const [unit, rows] of Object.entries(MACBETH_ROWS_BY_ACT)) {
           q: shape.ask(q),
           key: q,
           a: shape.answer(row),
+          keys: [String(right).replace(/\.$/, '').trim(), String(why).split(/(?<=\.)\s/)[0]],
+          bad: badFromWrongs(wrongs),
           steps: ['Answer the question in the first sentence — no preamble.', 'Then say what it shows, in one more sentence.', 'That second sentence is where the second mark lives.'],
           why,
           e: shape.answer(row),

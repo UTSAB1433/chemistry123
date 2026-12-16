@@ -363,6 +363,10 @@ function finish(def, out, extra) {
     // scientific form; resolve it here, where every other answer is resolved
     e: (typeof out.e === 'function' ? String(out.e()) : out.e) || '',
     why: out.why || '',
+    // key points and forbidden claims travel with a generated text question —
+    // the estimated checker scores against them
+    ...(Array.isArray(out.keys) && out.keys.length ? { keys: out.keys } : {}),
+    ...(Array.isArray(out.bad) && out.bad.length ? { bad: out.bad } : {}),
     src: `Generated · ${def.topic || def.id}`,
     marks: def.marks || 2,
     generated: true,

@@ -151,6 +151,384 @@ for (const [unit, [name, author]] of Object.entries(PER_STORY)) {
 }
 
 /* --------------------------------------------------- the same story, many tasks */
+
+/* Frame answers: every frame of every story gets its OWN model, so eight
+   questions on one story never return the same paragraph. Each entry carries
+   the key points the checker demands and, where the story invites a standard
+   false claim, the forbidden phrases that fail the answer on sight. */
+const STORY_FRAME_ANSWERS = {
+  "e2-prism-1": {
+    "opening": {
+      "a": "The story opens on the river, where the zamindar’s boat takes aboard a wandering Brahmin boy — hospitality begins before anybody intends it. The household gives without measuring and Tarapada accepts without owing, so the opening fixes the pattern the rest of the story will test: a welcome with no chain in it. Nothing is asked of the guest in the first pages, which is exactly why the later asking feels like a betrayal.",
+      "keys": [
+        "the boat takes aboard Tarapada",
+        "hospitality begins without anyone intending it",
+        "a welcome with no chain",
+        "nothing is asked of the guest"
+      ]
+    },
+    "ending": {
+      "a": "The story ends on the morning the wedding boats are to arrive: Tarapada is already gone, slipped out before love and ties could encircle him. The ending holds two losses in one sentence — his freedom and the family’s, Charushashi’s included. Whether the escape is a rescue or a loss is left open, and that openness is the point: the guest returns to the “unconstraining, unemotional arms of his mother Earth,” and the household is left with the claim it was about to make.",
+      "keys": [
+        "gone before the wedding boats arrive",
+        "freedom and the family’s loss together",
+        "rescue or loss left open",
+        "unconstraining arms of his mother Earth"
+      ]
+    },
+    "character": {
+      "a": "Charushashi changes most: from a jealous girl who smashes Tarapada’s flute and inks his exercise book to one who fetches her mother’s padlock and bolts his door from outside. The cause is the parents’ secret plan to marry him to her — the moment affection is given a future as possession, her care turns into custody. When Tarapada threatens to leave she pleads, which shows the change is not cruelty but a child who has learned to keep what she loves by locking it in.",
+      "keys": [
+        "Charushashi changes most",
+        "smashes the flute, bolts the door with her padlock",
+        "the parents’ plan to marry him to her",
+        "care becomes custody"
+      ]
+    },
+    "title": {
+      "a": "“Atithi” means the guest, and the title promises the courtesy a guest receives — but the story measures how long a welcome can last before it becomes a claim. Tarapada is treated as a son, then as a prospective husband, then as something to be locked in; the title’s simple word “guest” is what the household keeps forgetting to call him. Read in advance, the title asks the question the plot answers: when does a visitor stop being free?",
+      "keys": [
+        "the guest",
+        "a welcome turns into a claim",
+        "treated as a prospective husband",
+        "when does a visitor stop being free"
+      ]
+    },
+    "technique": {
+      "a": "Tagore tells the story from inside the household, so we see Tarapada through the eyes of people who cannot see themselves: their kindness is narrated as kindness, and the reader notices the possession they excuse. The irony is structural rather than pointed — the same scenes that show Annapurna mothering him show her daughter locking his door. Because the narration shares the family’s blindness, the padlock arrives as a small domestic detail instead of a crime, which is how the story makes its argument without lecturing.",
+      "keys": [
+        "told from inside the household",
+        "the family cannot see itself",
+        "irony: the same scenes show care and custody",
+        "the padlock arrives as a domestic detail"
+      ]
+    },
+    "detail": {
+      "a": "The smallest object in the story is the padlock Charu fetches from her mother’s spice-box and snaps on Tarapada’s door from outside. It carries the whole meaning: the same hands that serve him food now keep him in, so care and confinement are literally the same household act. One lock turns hospitality into custody without a word of explanation — the detail does the argument, which is why the story can end with an escape rather than a confrontation.",
+      "keys": [
+        "the padlock from the spice-box",
+        "bolts his door from outside",
+        "care and confinement are the same act",
+        "the detail carries the story’s argument"
+      ]
+    },
+    "theme": {
+      "a": "The central argument is that kindness and possession are neighbours, and nobody notices the border moving. The family’s love for Tarapada is real — and it becomes a plan to marry him, a locked door, a wedding plotted in secret — while his freedom is the thing that never gets voted on. Tagore shows the shift happening in ordinary ceremonies rather than in any cruel act, so the story’s claim is about households, not villains: affection, once begun, becomes a claim.",
+      "keys": [
+        "kindness and possession are neighbours",
+        "affection becomes a claim",
+        "the wedding plotted in secret",
+        "no villain — ordinary ceremonies"
+      ]
+    },
+    "relevance": {
+      "a": "The story is still worth reading because everyone knows a love that keeps: a parent, a friend, a house that would rather the guest never left. Its question — how to hold someone without holding them in — is asked in every generation in new forms, from overprotective families to friendships that punish other friendships. Tarapada’s escape is a reminder that freedom is lost in small ceremonies first, and that hospitality, unchecked, can become the most comfortable prison of all.",
+      "keys": [
+        "a love that holds someone in",
+        "every generation asks it",
+        "freedom lost in small ceremonies first",
+        "hospitality can become a prison"
+      ]
+    }
+  },
+  "e2-prism-2": {
+    "opening": {
+      "a": "The story opens on appetite: Bubber follows the smell of baking to a grey, weed-grown house, and Mrs Drew says, “You’re just in time.” Nothing supernatural has happened yet — a boy wants cookies and a lonely woman offers them — but the opening has already set the terms of the horror. The reader is placed inside an ordinary transaction on an ordinary street, which is why the cost only shows later: Dick begins with courtesy so that the reader, like Bubber’s parents, notices nothing.",
+      "keys": [
+        "follows the smell of baking",
+        "“You’re just in time”",
+        "an ordinary transaction on an ordinary street",
+        "courtesy hides the cost"
+      ]
+    },
+    "ending": {
+      "a": "The last visit finishes it: Mrs Drew blooms into a strong young woman while Bubber shrinks to a “dead white” husk, and he is blown home as dust on the road. The parents allowed this one goodbye, so the ending refuses rescue — the adults’ kindness completes the transaction their questions never opened. Nothing is explained, and nothing needs to be: the story closes on a body paid out and a woman thanked for taking it, which is exactly the quietness the rest of the story prepared.",
+      "keys": [
+        "the last visit finishes Bubber",
+        "Mrs Drew blooms while he shrinks to “a dead white”",
+        "the parents’ permission completes it",
+        "refuses rescue — no explanation"
+      ]
+    },
+    "character": {
+      "a": "Mrs Drew changes most: from a “little dried-up old lady” with weeds at her door to a strong, dark-haired woman — and the cause is Bubber himself, visit by visit. Each reading, each chair moved closer, each emptied plate takes something from the boy and builds it into her; by the end the transfer is visible in both bodies at once. The change is frightening because it is presented as restoration — she looks well because he is being used up, and nobody at home reads the improvement.",
+      "keys": [
+        "Mrs Drew changes most",
+        "from dried-up old lady to a strong young woman",
+        "each visit takes from Bubber and builds into her",
+        "the improvement nobody reads"
+      ]
+    },
+    "title": {
+      "a": "“The Cookie Lady” sounds like a children’s nickname, and that is the trap: the title offers the story the way the cookies offer Bubber. What the reader expects from the name — warmth, treat, granny — is exactly what the story corrupts, because the cookies are the lure and the visits are the transaction. The title even names her by her gift rather than by herself, so the predation is hidden in the friendliest possible label until the last page.",
+      "keys": [
+        "the title sounds like a children’s nickname",
+        "the cookies are the lure",
+        "named by her gift, not by herself",
+        "the friendliest label hides the predation"
+      ]
+    },
+    "technique": {
+      "a": "Dick controls sympathy by keeping the language ordinary and letting the bodies do the horror. The prose reports baking, milk, bulging sides and a paler walk home in the flat tone of a family report, so the reader assembles the supernatural from physical details before any of the characters will. Even the scare is courtesy — a chair moved closer, a hand touched — because the technique is to make appetite look like hospitality, and to make the reader complicit in not naming it.",
+      "keys": [
+        "ordinary language, physical detail",
+        "the reader assembles the horror before the characters",
+        "appetite disguised as hospitality",
+        "the reader is complicit in not naming it"
+      ]
+    },
+    "detail": {
+      "a": "Take the cookies Bubber pockets on his last visit, filling his trousers before he goes. The detail is pure appetite without restraint — he takes more than he can eat, exactly as Mrs Drew takes more from him than she can hold — and it shows the exchange in miniature: both parties grabbing, one of them growing smaller. The story never comments on the pockets; the image works because it is reported as greed rather than as theft, which keeps the horror inside the ordinary.",
+      "keys": [
+        "the cookies he pockets on the last visit",
+        "appetite without restraint",
+        "both parties grabbing",
+        "reported as greed rather than theft"
+      ]
+    },
+    "theme": {
+      "a": "The story’s argument is about dependency and the price of youth: Mrs Drew’s vitality is not a miracle but a transaction with a child on the other side of it, and the cookies are what make the transaction look fair. The quietest claim is that being needed can be a way of being used — Bubber is thanked for coming back while he is drained, and the adults never ask what the visits cost. Kindness, arranged so that nobody has to look at the ledger, is the real subject.",
+      "keys": [
+        "dependency and the price of youth",
+        "a transaction with a child on the other side",
+        "being needed as a way of being used",
+        "the adults never ask what the visits cost"
+      ]
+    },
+    "relevance": {
+      "a": "The story still matters because it is about care that consumes — a pattern recognisable in any relationship where one person’s wellbeing is quietly fed by another’s. Nothing in it needs ghosts: the horror is a domestic arrangement nobody audits, which is why readers recognise it in offices, families and friendships. Dick wrote the cost of staying young long before youth became an industry, and the ending still works because the payer is always thanked for paying.",
+      "keys": [
+        "care that consumes",
+        "a domestic arrangement nobody audits",
+        "the cost of staying young",
+        "the payer is thanked for paying"
+      ]
+    }
+  },
+  "e2-prism-3": {
+    "opening": {
+      "a": "The story opens inside the house’s routine: it wakes, cooks, announces the hour and cleans — to nobody. By giving the machine every detail of family life and the family none, Bradbury makes the absence the first thing the reader feels; the calendar and the voice are doing chores for people who are already gone. The opening’s cheerfulness is the technique: a perfect morning with no one to live it, so that every later ritual reads as grief performing itself.",
+      "keys": [
+        "the house wakes and works to nobody",
+        "the family gets no detail, the machine gets all of it",
+        "absence is the first thing the reader feels",
+        "cheerful routine as grief performing itself"
+      ]
+    },
+    "ending": {
+      "a": "The fire wins, the walls stand, and at dawn the last surviving voice repeats the time into the silence — a message with no receiver. The ending completes the story’s argument by letting nature and time outlast the technology: the house has measured every hour of a day that no longer belongs to anyone. There is no final revelation, only the voice, which is why the ending feels less like an event than like an absence being confirmed hour by hour.",
+      "keys": [
+        "the fire wins, the walls remain",
+        "the voice repeats the time to nobody",
+        "nature and time outlast the technology",
+        "the ending confirms an absence"
+      ]
+    },
+    "character": {
+      "a": "The house itself changes most — from a flawless servant into the last living thing in the suburb, and then into a voice speaking to no one. The cause is the double loss: first the family (burned into the garage wall), then the house’s own body in the fire it cannot command. Its gradual ‘death’ is the story’s only arc: the machine keeps every duty until duty itself has no meaning, and its final speech of the time is the closest it comes to lament.",
+      "keys": [
+        "the house changes most",
+        "from flawless servant to the last living thing",
+        "the fire takes the house itself",
+        "its final time-announcement is a lament"
+      ]
+    },
+    "title": {
+      "a": "The title is the line of Teasdale’s poem the house reads aloud to its empty rooms: the rains come softly, and mankind is not missed. Placing that poem inside the story makes the title its argument in miniature — nature’s indifference is stated as beauty while the house performs loyalty to people who are gone. The softness is the point: catastrophe is not loud here; the world simply continues, and the title tells us in advance that it will.",
+      "keys": [
+        "the title comes from the Teasdale poem",
+        "nature continues without mankind",
+        "the house reads it to empty rooms",
+        "softness — catastrophe is not loud"
+      ]
+    },
+    "technique": {
+      "a": "Bradbury’s method is personification without sentiment: the house is given will, panic and even spite (“not it!”), while the humans are reduced to two burned silhouettes on a wall. The story reports its world in the machine’s own terms — times, tasks, recipes — so the reader supplies the feeling the text withholds. Dramatic irony does the rest: we understand what the routine means long before the house can, and its perfect obedience becomes the horror.",
+      "keys": [
+        "personification: the house gets will and panic",
+        "humans reduced to burned silhouettes",
+        "the reader supplies the feeling the text withholds",
+        "perfect obedience becomes the horror"
+      ]
+    },
+    "detail": {
+      "a": "The dog is the detail that breaks the reader: it runs in, and its shape dissolves against the door where it begs a family that is not there. The house has kept every schedule, yet this is the one body the story lets us watch die — a living creature meeting a mechanical household. The image carries the meaning of the whole story in a single moment: loyalty, biological and mechanical alike, ends at a door nobody will open again.",
+      "keys": [
+        "the dog dissolves against the door",
+        "it begs a family that is not there",
+        "the one body the story lets us watch die",
+        "loyalty ends at a door nobody opens"
+      ]
+    },
+    "theme": {
+      "a": "The story argues that technology without people is only performance: the house does every duty perfectly and means nothing by it, while the poem it reads says outright that nature would not notice mankind’s absence. The burnt family shadows show what the routine cannot, and the fire — natural, indifferent — does what the machines cannot prevent. Bradbury’s claim is not that machines are evil but that they are faithful to a world that has already ended, and that nature keeps the last word.",
+      "keys": [
+        "technology without people is performance",
+        "the Teasdale poem states nature’s indifference",
+        "the fire is natural and indifferent",
+        "machines are faithful to an ended world"
+      ]
+    },
+    "relevance": {
+      "a": "The story reads differently now that homes can cook, clean and speak without us: the question it asks — what survives of us in our routines — is no longer fantasy. Its warning is about dependence rather than doom — a civilisation that outsources its duties may find them performed perfectly in its absence. The burned shadows on the wall remain the test Bradbury sets for every generation: when the power is out and the voices stop, what of the family is still there to be found?",
+      "keys": [
+        "homes now cook and speak without us",
+        "dependence, not doom",
+        "routines performed perfectly in our absence",
+        "the burned shadows as the test"
+      ]
+    }
+  },
+  "e2-prism-4": {
+    "opening": {
+      "a": "The story opens on reason itself: Aniruddha, a Calcutta scholar who has read for months on indigo cultivation, arrives at an old dak bungalow with his books and his scepticism. The watchman Sukhanram’s warning about ghosts is the only superstition allowed in, and it is immediately answered by a rational man’s dismissal. That opening matters because everything supernatural will later happen to a conscious, documenting mind — Ray earns the haunting by first establishing the ordinary.",
+      "keys": [
+        "Aniruddha arrives with books and scepticism",
+        "Sukhanram’s warning about the bungalow",
+        "the rational man is the witness",
+        "the ordinary is established first"
+      ]
+    },
+    "ending": {
+      "a": "By morning everything is normal — the suitcase, the watch, the notebook all where a traveller would leave them — and Ray explains nothing. The ending is the story’s coldest move: the evidence stays, the explanation does not, so the reader is left holding a century-old guilt that the daylight refuses to judge. Refusing the solution is what turns a ghost story into an indictment: the past has spoken, and the present simply tidies up around it.",
+      "keys": [
+        "by morning everything is normal",
+        "Ray explains nothing",
+        "the evidence stays, the explanation does not",
+        "the present tidies up around a century-old guilt"
+      ]
+    },
+    "character": {
+      "a": "Aniruddha changes most — not in personality but in ownership of himself. A man who entered the bungalow in control of a rational evening finds his vest grown into a silk shirt, his hands pale in the mirror and his voice speaking English at his own door; the body is borrowed by the planter’s last night. The cause is the place itself, which runs history backwards through him. He keeps his mind throughout, and that is the horror: he is awake inside someone else’s will.",
+      "keys": [
+        "Aniruddha loses ownership of his body",
+        "the vest becomes a silk shirt, his hands turn pale",
+        "the planter’s last night runs through him",
+        "he stays awake inside someone else’s will"
+      ]
+    },
+    "title": {
+      "a": "The title names the crop, not the ghost: indigo was the planter’s greed and the workers’ suffering, and the haunting is simply that history refusing to be finished. A one-word title strips the story to its cause — before any scratching at the door, there was indigo, and the notebook entry says so. Ray thus frames the supernatural as an economic afterlife: what the land was forced to grow keeps growing in the room.",
+      "keys": [
+        "the title names the crop, not the ghost",
+        "indigo was the planter’s greed",
+        "the haunting is unfinished history",
+        "an economic afterlife"
+      ]
+    },
+    "technique": {
+      "a": "Ray’s technique is to keep a rational witness at the centre and to report the impossible in concrete objects — a vanished watch, a vest that has become silk, a notebook dated27 April1868. Nothing floats; everything is observed, so the reader cannot dismiss the events as dream. The letter then arrives in the planter’s own voice, which converts the haunting into testimony. By withholding any explanation at the end, Ray leaves the method honest: the story argues with documents, not with effects.",
+      "keys": [
+        "a rational witness reports concrete objects",
+        "the notebook dated27 April1868",
+        "the letter becomes testimony",
+        "no explanation is offered at the end"
+      ]
+    },
+    "detail": {
+      "a": "The notebook page is the detail that carries a century: in Aniruddha’s own hand appears an entry dated27 April1868 — the planter’s last day — confessing greed for indigo, cruelty to the workers and no way back to England, with only Rex the hound to mourn him. One page collapses the hundredth anniversary into a single night, and the handwriting makes the confession undeniable. The ghost needs no voice when the document already speaks, which is why the story can end in silence.",
+      "keys": [
+        "the notebook entry dated27 April1868",
+        "greed for indigo and cruelty to the workers",
+        "only Rex the hound to mourn him",
+        "the document collapses a century into one night"
+      ]
+    },
+    "theme": {
+      "a": "The argument is that the past is not past: colonial guilt keeps its shape and returns to the room that remembers it. The planter is not a spectre to fear but a man who could not go home, and his crime — a system built on other people’s labour — is exactly what refuses to rest. Ray’s refusal to explain the haunting keeps the claim historical rather than supernatural: greed that injures a place is still working a hundred years later, in the body of whoever sleeps there.",
+      "keys": [
+        "the past is not past",
+        "colonial guilt returns to the room",
+        "the planter could not go home",
+        "greed still works a hundred years later"
+      ]
+    },
+    "relevance": {
+      "a": "The story endures because societies are still unpacking what the last century grew: the dak bungalow is any room where an old injustice has been politely redecorated. Ray’s point — that unexamined guilt does not die, it waits for a bed — speaks to anniversaries, memorials and the things nations prefer not to name. Aniruddha’s conscious helplessness is the modern reader’s position too: awake, documenting, and unable to say whether the scratching came from outside or from history itself.",
+      "keys": [
+        "old injustice politely redecorated",
+        "unguilty guilt waits for a bed",
+        "anniversaries and unnamed things",
+        "awake and unable to locate the scratching"
+      ]
+    }
+  },
+  "e2-prism-5": {
+    "opening": {
+      "a": "The story opens on the grandfather’s arrival: a dusty, slow old man in a feathered black hat carrying a battered case, standing where Martin’s friends can see him. The opening sets the whole conflict in one tableau — heritage presented without packaging, and a boy measuring it against a suburb’s stares. Martin’s embarrassment is immediate and honest, which matters because the story will spend its length reversing exactly that first judgement, in public and without a speech.",
+      "keys": [
+        "the grandfather arrives dusty and slow, feathered black hat",
+        "Martin’s friends can see him",
+        "heritage without packaging",
+        "the opening judgement the story reverses"
+      ]
+    },
+    "ending": {
+      "a": "After the old man’s death, Martin refills the medicine bag with fresh sage and wears it — in front of the same friends whose opinions once decided everything. The ending completes the change the story has tracked: the bag stops being an inheritance to hide and becomes a role to carry, kept alive by the one who was ashamed of it. Nothing is preached; the object simply changes hands and meaning at once, which is how the story turns embarrassment into duty.",
+      "keys": [
+        "after the death, Martin refills the bag with fresh sage",
+        "wears it in front of the same friends",
+        "from an inheritance to hide to a role to carry",
+        "embarrassment turned into duty"
+      ]
+    },
+    "character": {
+      "a": "Martin changes most: he begins by hiding behind a tree when his Sioux grandfather arrives, afraid his friends will laugh at the old man’s hat, dust and slowness, and he ends by wearing the medicine bag himself. The cause is layered — his friends greet Iron Shell with respect, the grandfather’s dignity never wavers, and the death removes the option of leaving the tradition to someone else. The change is credible because Martin is never virtuous first; he grows ashamed of his own shame.",
+      "keys": [
+        "Martin changes most",
+        "hides when the grandfather arrives",
+        "his friends greet Iron Shell with respect",
+        "he grows ashamed of his own shame"
+      ]
+    },
+    "title": {
+      "a": "The title names the object at the centre of the inheritance: a battered case holding a vision-stone from the butte, iron from a white man’s kettle and sacred sage — the whole tradition in miniature. “Medicine” promises healing, and the story delivers it as obligation rather than magic: the bag must be given to someone, and Martin becomes that someone. The title’s plainness matches the story’s method — the sacred arrives in an ordinary case, carried by an ordinary-looking old man.",
+      "keys": [
+        "the case holds vision-stone, kettle-iron and sage",
+        "the whole tradition in miniature",
+        "medicine as obligation rather than magic",
+        "the sacred arrives in an ordinary case"
+      ]
+    },
+    "technique": {
+      "a": "Sneve builds the change on comedy and objects rather than speeches: the humour of Martin’s embarrassment keeps the reader honest, and the bag’s contents are revealed one item at a time so the symbolism accrues instead of being announced. The friends’ respectful greeting is the pivot — the reversal happens in front of witnesses, which makes it social fact rather than private resolve. By the end, the bag carries the theme without anyone stating it, because the story trusted detail over declaration.",
+      "keys": [
+        "comedy of Martin’s embarrassment",
+        "the bag’s contents revealed one item at a time",
+        "the friends’ greeting is the pivot",
+        "detail rather than declaration"
+      ]
+    },
+    "detail": {
+      "a": "The bag’s contents are the detail that answers every theme question: a stone from the butte where Iron Shell had his vision, iron from a white man’s kettle, and sacred sage — a whole religious geography in a battered case. Each item ties the personal to the historical, vision to trade to land, which is why Martin’s later refilling of the sage matters: he is not keeping an object but maintaining a line. Quote the three contents and the symbol explains itself.",
+      "keys": [
+        "the stone from the vision-butte",
+        "iron from a white man’s kettle",
+        "sacred sage",
+        "refilling the sage maintains a line, not an object"
+      ]
+    },
+    "theme": {
+      "a": "The story’s argument is that inheritance is not a possession you keep but a role you take on. Martin owns his Sioux heritage in the abstract and flees it in the flesh, until the grandfather’s death makes the bag the only remaining channel of the promise — there is no one else to give it to. Wearing it in front of his friends is the moment culture stops being something you have and becomes something you do, which is the distinction the whole story is built on.",
+      "keys": [
+        "inheritance is a role you take on, not a possession",
+        "there is no one else to give it to",
+        "culture becomes something you do",
+        "wearing it in front of his friends"
+      ]
+    },
+    "relevance": {
+      "a": "The story still speaks to anyone who has inherited something they were once embarrassed by — an accent, a ritual, a grandparent’s habits — and has watched that embarrassment reverse with age. Sneve’s claim is practical: traditions survive only when somebody agrees to carry them, and the carrying is usually unglamorous, dusty and late. Martin’s final act is quiet heroism of exactly the kind communities depend on, which is why the small story keeps its large argument.",
+      "keys": [
+        "inherited something once embarrassing",
+        "traditions survive when someone carries them",
+        "the carrying is unglamorous and late",
+        "quiet heroism communities depend on"
+      ]
+    }
+  }
+};
+
 const STORY_FRAMES = [
   { id: 'opening', q: (n) => `How does ${n} begin, and why does that opening matter` },
   { id: 'ending', q: (n) => `How does ${n} end, and what does the ending leave unresolved` },
@@ -171,12 +549,21 @@ for (const f of STORY_FRAMES) {
       // serve a question on Indigo, so each text gets its own generator
       const s = story;
       const body = f.q(s.name).replace(/\?+$/, '');
+      // every frame gets its own model and key points — eight questions on
+      // one story must not return the same paragraph (the ISC paper asks
+      // 100–150 words with given details, so the practice matches it)
+      const fr = (STORY_FRAME_ANSWERS[s.unit] || {})[f.id] || {};
+      const a = fr.a || s.model;
+      const keys = fr.keys || [s.ideas[0], s.ideas[1]].filter(Boolean);
+      const bad = s.unit === 'e2-prism-2'
+        ? ['paid with money', 'paid in money', 'money for errands', 'a large wage', 'he is paid']
+        : [];
       return {
-        q: `${body}? Answer on “${s.name}” by ${s.author}.`,
-        a: s.model,
+        q: `${body}? Answer on “${s.name}” by ${s.author} in 100–150 words, incorporating: (a) one exact moment from the story, quoted; (b) how that moment serves ${s.ideas[0]}.`,
+        a, keys, bad,
         steps: ['Answer the question directly in your first sentence.', `Bring in the story’s idea of ${s.ideas[0]} and one other.`, 'Refer to one specific moment rather than summarising the plot.', 'Close on what the story is finally arguing.'],
         why: 'A story answer earns its marks from one specific moment plus a comment on it; a plot summary earns nothing.',
-        e: s.model,
+        e: a,
         accept: [s.ideas[0]],
         unit: s.unit,
       };
@@ -315,6 +702,9 @@ for (const [unit, d] of Object.entries(STORY_DETAIL)) {
         return {
           q: `${body}?`,
           a: `${head}. Anchor the answer in this moment — ${moment} — and comment on the exact words the writer uses rather than paraphrasing them.`,
+          keys: [moment, ...(task.id === 'argument'
+            ? [String(d.argument).split(/(?<=\.)\s/)[0]]
+            : String(meaning).split(/(?<=\.)\s/).slice(0, 2))],
           steps: ['Answer directly in the first sentence.', `Use the moment: ${moment}.`, `Say what it means: ${String(meaning).replace(/[.\s]+$/, '')}.`, 'Close on the story’s argument.'],
           why: 'A story answer earns its marks from one specific moment plus a comment on the language; a plot summary earns nothing.',
           e: `${d.argument} Anchor it in ${moment}.`,
