@@ -153,6 +153,7 @@ export function subjectPractice(s) {
     </div>
     <div class="row" style="margin:6px 0 22px">
       <button class="btn primary big" data-p="sub-adaptive" data-subject="${s.id}">⚡ Adaptive drill (all chapters)</button>
+      ${s.questions.some((q) => q.type === 'mcq') ? `<button class="btn big" data-p="sub-mcq" data-subject="${s.id}">🎯 MCQ drill (Section A)</button>` : ''}
       ${s.endless ? `<button class="btn big" data-p="sub-endless" data-subject="${s.id}" data-count="12" data-title="${esc(s.name)} · endless practice">∞ Endless questions</button>` : ''}
       <button class="btn big" data-p="sub-go" data-to="${s.id}-path">🎯 Path to 100</button>
       <button class="btn big" data-p="sub-go" data-to="${s.id}-board">📝 Board paper</button>
@@ -189,21 +190,22 @@ function practiceCard(s, u) {
   const m = s.store.unitMastery(u.id);
   const prog = grindProgress(s.id, u.id);
   const acc = u.accent || s.accent;
-  const done = prog.total ? prog.pct : m;
-  // the card leads with how far through the FORMATS you are, because that is
-  // the number that decides a board mark — not how many questions exist
+  // the bar is MASTERY: it moves with every answered question, drill or grind.
+  // Formats proved is the slower spaced count (two rights on two days) and
+  // stays underneath as the honest secondary number.
+  const done = m;
   return `<div class="card hoverable unit-card" data-p="sub-unit" data-unit="${u.id}">
     <div class="unit-head">
       <div class="unit-no" style="color:${acc};border-color:${acc}44;background:${acc}14">${u.no}</div>
       <div style="flex:1;min-width:0">
         <h3 style="margin:0;font-size:14.5px">${esc(u.name)}</h3>
-        <div class="tiny" style="margin-top:3px">${prog.done} of ${prog.total} formats proved</div>
+        <div class="tiny" style="margin-top:3px">${prog.total ? `${prog.done} of ${prog.total} formats proved` : 'mastery from your answers'}</div>
       </div>
       <span class="pctbadge" style="color:${acc};border-color:${acc}33;background:${acc}10">${Math.round(done * 100)}%</span>
     </div>
     <div class="bar"><i style="width:${Math.round(done * 100)}%;background:linear-gradient(90deg,${acc},${acc}88)"></i></div>
     <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:6px">
-      <span>${prog.total - prog.done === 0 ? 'complete — every format proved' : `${prog.total - prog.done} to go`}</span>
+      <span>${!prog.total ? 'answer a few to move this bar' : prog.total - prog.done === 0 ? 'complete — every format proved' : `${prog.total - prog.done} formats to go`}</span>
       <span>weight ${u.weight || 1}</span>
     </div>
     <div class="row" style="margin-top:10px;gap:8px">
@@ -378,6 +380,10 @@ export function runView(s, session) {
  * the score. This is the honest version of "practice till you get it".
  */
 export function endlessView(s, session) {
+  // the bar shows this session's accuracy — it moves with every single answer,
+  // unlike a format count that only proves after a night's spacing
+  const done = session.done || 0;
+  const acc = done ? Math.round(((session.right || 0) / done) * 100) : 0;
   return `
     <div class="qwrap">
       <div class="hud">
@@ -388,7 +394,7 @@ export function endlessView(s, session) {
         <span id="endless-hud"></span>
         <span class="mono dim-lock">∞</span>
       </div>
-      <div class="bar" style="margin-bottom:22px"><i style="width:16%"></i></div>
+      <div class="bar" style="margin-bottom:22px" title="accuracy in this session"><i style="width:${acc}%"></i></div>
       <div id="qhost"></div>
       <p class="tiny" style="margin-top:14px">Every question here is written on the spot by the generator — the numbers change, the method does not. Answers are graded exactly like the bank questions, and each topic keeps its own mastery.</p>
     </div>`;

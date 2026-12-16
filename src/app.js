@@ -1241,6 +1241,20 @@ function wireSubjectViews() {
   document.querySelectorAll('[data-p="sub-drill"]').forEach((b) => {
     b.onclick = () => { const s = descriptor(b.dataset.subject); if (s) subStartUnit(s, b.dataset.unit); };
   });
+  // Section A MCQ drill: the board's one-mark machine, shuffled, 20 at a time
+  document.querySelectorAll('[data-p="sub-mcq"]').forEach((b) => {
+    const s = descriptor(b.dataset.subject);
+    if (!s) return;
+    b.onclick = () => {
+      const ids = s.questions.filter((q) => q.type === 'mcq').map((q) => q.id);
+      for (let i = ids.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      if (!ids.length) { toast('No MCQs here yet'); return; }
+      subBeginRun(s, ids.slice(0, 20), { title: `${s.name} · MCQ drill`, unit: null });
+    };
+  });
   document.querySelectorAll('[data-p="sub-deck"]').forEach((b) => {
     const s = descriptor(b.dataset.subject);
     if (!s) return;

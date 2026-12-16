@@ -89,6 +89,9 @@ export function makePractice(key, bankFn) {
     const r = rec(id);
     r.seen += 1;
     r.last = Date.now();
+    // remember which chapter this record belongs to, so endless practice moves
+    // the chapter's bar even though generated ids are not in the bank
+    if (question && question.id === id && question.unit && !r.unit) r.unit = question.unit;
     if (ok) {
       r.right += 1;
       r.wrong = 0;
@@ -139,8 +142,23 @@ export function makePractice(key, bankFn) {
 
   function unitMastery(unitId) {
     const qs = bank().questions.filter((q) => q.unit === unitId);
-    if (!qs.length) return 0;
-    return qs.reduce((a, q) => a + mastery(q), 0) / qs.length;
+    let sum = 0;
+    let n = 0;
+    const seen = new Set();
+    for (const q of qs) { sum += mastery(q); n += 1; seen.add(q.id); }
+    // generated practice belongs to its chapter too: without counting it here,
+    // an endless grind never moves the bar the student is watching. The id of
+    // a generated question starts with gen:<unit-slug>:, so records written
+    // before unit stamping still resolve to the right chapter.
+    const su = String(unitId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    for (const [id, r] of Object.entries(state.q)) {
+      if (seen.has(id)) continue;
+      const belongs = r.unit === unitId || (!r.unit && id.startsWith(`gen:${su}:`));
+      if (!belongs) continue;
+      sum += mastery({ id });
+      n += 1;
+    }
+    return n ? sum / n : 0;
   }
 
   function overallMastery() {
