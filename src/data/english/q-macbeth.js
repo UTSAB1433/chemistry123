@@ -9,7 +9,7 @@ export const qMacbeth3 = [
     steps: ['Claim: the ghost is guilt made visible, not a real visitor.', 'Evidence: the murderer reports Banquo dead but Fleance escaped; Macbeth then sees the ghost take his seat.', 'Contrast: the guests and Lady Macbeth see nothing, so the horror stays private.', 'Effect: his isolation begins here — he cannot tell anyone what he has done or what he sees.'],
     e: 'Three things earn the marks: guilt made visible, nobody else sees it, and the dramatic result is isolation. Quote “blood on thy face” and “unreal mockery” if you can.',
     why: 'This question tests whether you can separate what a character sees from what the play shows to be true.',
-    src: 'ISC Paper 2 · Act III',
+    src: 'Practice · Act III',
   },
   {
     id: 'e2m3-02', t: 'Character', lvl: 2, type: 'text',
@@ -18,7 +18,7 @@ export const qMacbeth3 = [
     steps: ['Change of function: from instigator to hostess and cover-up.', 'Evidence: her explanation of his fit, her “you have displaced the mirth”.', 'Loss of partnership: Macbeth arranges Banquo’s murder and the Macduff visit without her.', 'Direction of travel: Act V’s sleepwalking begins here.'],
     e: 'Do not say she becomes weak — she becomes irrelevant to the violence, which is worse. Show the transition with the moment Macbeth stops consulting her.',
     why: 'The examiner wants the shift of power inside the marriage, evidenced, not a list of adjectives.',
-    src: 'ISC 2018',
+    src: 'Practice',
   },
   {
     id: 'e2m3-03', t: 'Theme', lvl: 3, type: 'text',
@@ -27,7 +27,7 @@ export const qMacbeth3 = [
     steps: ['Locate: Act III scene 1, the soliloquy before the murderers enter.', 'Parse: “thus” = king; “safely thus” = securely king.', 'Identify the threat: the prophecy to Banquo, “thou shalt get kings”.', 'Effect: security is unattainable, so the murders never stop.'],
     e: 'The mark is in showing the paradox — that the crown creates the fear it was supposed to remove.',
     why: 'Line-explanation questions reward locating the line, unpacking its wording, and linking it to the play’s argument.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2m3-04', t: 'Character', lvl: 2, type: 'text',
@@ -36,7 +36,7 @@ export const qMacbeth3 = [
     steps: ['Motive: deniability and political safety.', 'Method: he provokes the murderers’ grievance rather than ordering them.', 'Significance: he is now a manager of violence, not a soldier.', 'Link forward: he will hire again for Macduff’s family in Act IV.'],
     e: 'Two marks are for the manipulation of the murderers, not just the hiring. Show how he turns their frustration into his instrument.',
     why: 'Questions of this shape test motive and method together — answer both or the answer is half a mark scheme.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2m3-05', t: 'Dramatic technique', lvl: 3, type: 'text',
@@ -45,7 +45,7 @@ export const qMacbeth3 = [
     steps: ['Setting: the banquet as the image of order.', 'Disruption: the ghost takes the king’s seat — a literal usurpation.', 'Speech: his broken, repetitive lines contrast with his earlier control.', 'Result: the court is dismissed and Macbeth resolves to consult the witches.'],
     e: 'Use the staging, not just the psychology: a ghost in the king’s chair is an image of usurpation returning.',
     why: 'Technique questions want the staging and the language, and then what it does to the audience.',
-    src: 'ISC 2021',
+    src: 'Practice',
   },
   {
     id: 'e2m3-06', t: 'Evidence', lvl: 2, type: 'text',
@@ -54,7 +54,7 @@ export const qMacbeth3 = [
     steps: ['Locate and paraphrase the irony.', 'List the pattern the court has inferred.', 'State the consequence: plain speech is no longer safe.', 'Connect to the drift of the nobles to Malcolm and England.'],
     e: 'Irony must be named as irony. “He says the opposite of what he means” is the sentence that earns the mark.',
     why: 'This is the play’s political barometer, and the question is really asking whether you have noticed the court is watching.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2m3-07', t: 'Banquo’s ghost · exam', lvl: 2, type: 'text',
@@ -156,7 +156,7 @@ export const qMacbeth4 = [
     steps: ['Name each apparition and quote it.', 'Explain the false reassurance each provides.', 'Explain the literal fulfilment in Act V.', 'Conclude: the witches tell the truth in a form that destroys the listener.'],
     e: 'A “describe and explain” question wants both halves for each apparition — nine pieces of information, three sentences per apparition.',
     why: 'This is the most examined scene in the paper because it shows the method of the whole play.',
-    src: 'ISC Paper 2 · Act IV',
+    src: 'Practice · Act IV',
   },
   {
     id: 'e2m4-02', t: 'Turning point', lvl: 3, type: 'text',
@@ -165,7 +165,7 @@ export const qMacbeth4 = [
     steps: ['Trigger: the kings’ vision, then the resolution “the firstlings of my heart”.', 'Target: Macduff’s family, because Macduff has fled to England.', 'Character: slaughter without strategy — he did not need this murder.', 'Effect: Scotland turns against him and Macduff’s revenge becomes personal.'],
     e: 'Link the murder to the vision of kings. The escalation is psychological, not military — that distinction is the mark.',
     why: 'ISC wants the cause and the consequence for character, not just the event.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2m4-03', t: 'The Macduff scene', lvl: 3, type: 'text',
@@ -174,7 +174,7 @@ export const qMacbeth4 = [
     steps: ['Function 1: the human cost of tyranny made visible.', 'Function 2: establishes Macduff’s motive for revenge.', 'Technique: the prose and jokes create a domestic net the murder tears apart.', 'Function 3: raises the moral question of whether Macduff should have stayed.'],
     e: 'Three purposes, each stated and evidenced. Do not retell the scene.',
     why: '“Dramatic purpose” questions want function, not plot.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2m4-04', t: 'Character', lvl: 2, type: 'text',
@@ -183,7 +183,7 @@ export const qMacbeth4 = [
     steps: ['Motive for the test: his father was betrayed from within.', 'Macduff’s response: he refuses the lesser evil and despairs for Scotland.', 'Result: Malcolm takes his English army to Scotland.', 'Character: Malcolm’s prudence, Macduff’s honesty and grief.'],
     e: 'Both halves — why he tests and what it shows — are needed. The mark is for the contrast with Macbeth’s trust in witches.',
     why: 'The scene is a study of kingship: Malcolm’s self-control is the point of comparison with Macbeth.',
-    src: 'ISC 2018',
+    src: 'Practice',
   },
   {
     id: 'e2m4-05', t: 'Language', lvl: 3, type: 'text',
@@ -192,7 +192,7 @@ export const qMacbeth4 = [
     steps: ['How the news is delayed and fragmented.', 'Quote the three broken questions, noticing “too” repeated.', 'Interpret “all my pretty ones” — tenderness and totality together.', 'Read the “feel it as a man” exchange as the restoration of morality.'],
     e: 'Quote and then explain the wording, not just the event. “Too”, “all”, “at one fell swoop” are the three words to work on.',
     why: 'Language questions want quotation plus analysis, not paraphrase.',
-    src: 'ISC 2021',
+    src: 'Practice',
   },
   {
     id: 'e2m4-06', t: 'Macduff · PYQ', lvl: 3, type: 'text',
@@ -249,7 +249,7 @@ export const qMacbeth5 = [
     steps: ['Behaviour: washing hands, writing, holding a light for ever.', 'Quotes: “out, damned spot”, “all the perfumes of Arabia”, “what’s done cannot be undone”.', 'Irony: it reverses her earlier “a little water clears us”.', 'Effect on audience: her guilt is proven, and her death offstage becomes inevitable.'],
     e: 'The two quotations that carry the whole answer are “out, damned spot” and “a little water clears us of this deed”.',
     why: 'The scene is the answer to every earlier line in which she denied guilt — say that explicitly.',
-    src: 'ISC Paper 2 · Act V',
+    src: 'Practice · Act V',
   },
   {
     id: 'e2m5-02', t: 'Soliloquy', lvl: 3, type: 'text',
@@ -258,7 +258,7 @@ export const qMacbeth5 = [
     steps: ['Context: news of the queen’s death, and his first flat response.', 'Unpack the metaphor sequence: candles, shadows, player, tale.', 'Notice “signifying nothing” — the collapse of meaning that the witches began.', 'Say what it does dramatically: we hear a deadened man, not a grieving husband.'],
     e: 'Quote accurately and explain at least three of the four metaphors. The final line needs unpacking, not just quoting.',
     why: 'This is the most quoted speech in the play and the most examined; an answer without analysis of “signifying nothing” is incomplete.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2m5-03', t: 'Prophecy', lvl: 2, type: 'text',
@@ -267,7 +267,7 @@ export const qMacbeth5 = [
     steps: ['The military order: soldiers carry branches for concealment.', 'The messenger’s report: “the wood begins to move”.', 'Macbeth’s recognition: he begins to doubt the equivocation.', 'Argument: literal truth plus misleading form is the witches’ whole method.'],
     e: 'Name the word “equivocation” — the play uses it and examiners look for it.',
     why: 'The question tests whether you can connect imagery with plot mechanics.',
-    src: 'ISC 2020',
+    src: 'Practice',
   },
   {
     id: 'e2m5-04', t: 'Climax', lvl: 3, type: 'text',
@@ -276,7 +276,7 @@ export const qMacbeth5 = [
     steps: ['Quote his refusal and the reason he gives.', 'Contrast with “I have lived long enough” — the weariness behind it.', 'Character: courage persists, conscience is exhausted, no repentance.', 'Effect: he dies fighting, which is how Malcolm describes him — a “dead butcher”, not a penitent.'],
     e: 'Two marks are for the absence of repentance. Macbeth never says sorry; say so, and quote Malcolm’s verdict.',
     why: 'Do not turn Macbeth into a tragic hero who repents — the text refuses him that comfort, and the mark scheme knows it.',
-    src: 'ISC 2021',
+    src: 'Practice',
   },
   {
     id: 'e2m5-05', t: 'Resolution', lvl: 2, type: 'text',
@@ -285,7 +285,7 @@ export const qMacbeth5 = [
     steps: ['What happens: coronation, new titles, exiles recalled.', 'Language: measure, nature and health return to the verse.', 'The cost: two deaths on stage or reported, and a country ruined.', 'Judgement: political order is restored, but the play does not pretend the moral damage is undone.'],
     e: 'Mark the difference between order restored and damage repaired — that distinction is the whole answer.',
     why: 'Resolutions in Shakespeare are almost never simple; the examiner wants the qualification.',
-    src: 'ISC 2018',
+    src: 'Practice',
   },
   {
     id: 'e2m5-06', t: 'Theme', lvl: 3, type: 'text',
@@ -294,7 +294,7 @@ export const qMacbeth5 = [
     steps: ['Frame: each act offers a point where he could stop.', 'Evidence for choice in Act V: he fights on when the prophecies fail.', 'The witches’ role: prophecy, not compulsion — “the suggest” is his own.', 'Conclusion: the destruction is self-inflicted, which is what makes it tragic.'],
     e: 'Do not argue fate. The witches predict; Macbeth acts. Every “discuss” answer must take a side and hold it.',
     why: 'The free-will versus fate question is the standing essay, and the mark scheme looks for evidence of choice in each act.',
-    src: 'ISC 2019',
+    src: 'Practice',
   },
   {
     id: 'e2m5-07', t: 'Final confrontation · exam', lvl: 2, type: 'text',

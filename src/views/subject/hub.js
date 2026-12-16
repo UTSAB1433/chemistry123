@@ -10,6 +10,7 @@
 import { esc, ring } from '../components.js';
 import { defsFor, drawQuestion } from '../../engine/gen.js';
 import { grindProgress, remainingFormats } from '../../engine/grind.js';
+import { ENG2_NOTES } from '../../data/english/notes.js';
 
 const pct = (x) => Math.round(x * 100);
 // how many generators back one chapter — shown so the card is honest about its size
@@ -215,6 +216,29 @@ function practiceCard(s, u) {
   </div>`;
 }
 
+/** the chapter's study notes — summary, every character, exam points — if written */
+function chapterNotes(unitId, acc) {
+  const n = ENG2_NOTES[unitId];
+  if (!n) return '';
+  return `<details class="card" style="padding:0;margin-top:14px;overflow:hidden">
+    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;font-size:13.5px;color:${acc};list-style:none">📖 Chapter notes, characters &amp; exam points</summary>
+    <div style="padding:2px 18px 18px">
+      <p style="font-size:13.5px;line-height:1.75;color:var(--muted);margin:4px 0 16px">${esc(n.summary)}</p>
+      <b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)">Characters</b>
+      <div style="display:grid;gap:11px;margin-top:9px">
+        ${n.characters.map((c) => `<div style="border-left:3px solid ${acc}66;padding-left:11px">
+          <b style="font-size:13px">${esc(c.n)}</b>
+          <div style="font-size:12.8px;line-height:1.62;color:var(--muted);margin-top:2px">${esc(c.d)}</div>
+        </div>`).join('')}
+      </div>
+      <b style="display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-top:18px">Exam points for long answers</b>
+      <ul style="margin:9px 0 0;padding-left:19px;font-size:13px;line-height:1.7;color:var(--muted)">
+        ${n.exam.map((p) => `<li style="margin-bottom:7px">${esc(p)}</li>`).join('')}
+      </ul>
+    </div>
+  </details>`;
+}
+
 export function subjectUnit(s, id) {
   const u = s.units.find((x) => x.id === id);
   if (!u) return '<p>Unknown chapter.</p>';
@@ -232,6 +256,7 @@ export function subjectUnit(s, id) {
         <div class="tiny" style="margin-top:6px">${prog.done} of ${prog.total} formats proved · ${formulas.length} formulas</div></div>
     </div>
     <p style="margin-top:14px;max-width:720px;font-size:13.5px;line-height:1.7">${esc(u.tag || '')}</p>
+    ${chapterNotes(id, acc)}
     <div class="fmtbox">
       <div class="row" style="justify-content:space-between;align-items:baseline">
         <b style="font-size:13px">Formats proved</b>

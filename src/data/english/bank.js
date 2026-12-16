@@ -6,7 +6,7 @@ import qMacbeth, { qMacbeth3, qMacbeth4, qMacbeth5 } from './q-macbeth.js';
 import qPrism from './q-prism.js';
 import qRhapsody from './q-rhapsody.js';
 import { qComposition, qDirected, qGrammarSets, qComprehensionParts, qLitSectionA } from './q-isc-exam.js';
-import { qIscPast, qIscCfq } from './q-isc-past.js';
+import { qIscPast, qIscCfq, qIscSpec } from './q-isc-past.js';
 
 const shape = (list, unit, subject) => list.map((q) => ({
   ...q,
@@ -73,6 +73,13 @@ export const ENG2_QUESTIONS = [
     tag: (q.src || 'PAPER 2').toUpperCase(),
   })),
   ...qIscCfq.map((q) => ({
+    ...q,
+    subject: 'eng2',
+    type: q.type || 'text',
+    e: q.e || '',
+    tag: (q.src || 'PAPER 2').toUpperCase(),
+  })),
+  ...qIscSpec.map((q) => ({
     ...q,
     subject: 'eng2',
     type: q.type || 'text',

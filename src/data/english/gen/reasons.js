@@ -9,9 +9,13 @@
  * and the easiest place in Section A to lose them — students write the fact and
  * stop, when the fact is the half they were given.
  *
- * Every row of every databank therefore also becomes one of these. The sentence
- * is built from the row's own stem, and the reason from the row's own
- * explanation, so nothing is invented and every reason is checkable.
+ * Every row that can CARRY a reason becomes one of these. The sentence is
+ * built from the row's own stem, and the reason from the row's own
+ * explanation, so nothing is invented and every reason is checkable. A row
+ * whose stem is a bare fact question (“Who wrote …?”, “Where did he go?”)
+ * cannot take a “because ……” — forcing one produces nonsense like
+ * “the answer is John Donne, because …” — so those rows stay in the MCQ
+ * shapes where they belong.
  *
  * These are tagged `reason: true` so a paper (or the grind) can find them and
  * give them the right section.
@@ -98,7 +102,28 @@ const reasonFor = (why) => {
 const BANKS = { ...PRISM_MCQ, ...RHAPSODY_MCQ };
 const SHAPES = [['reason', 2], ['reason-hard', 3], ['reason-easy', 1]];
 
+/**
+ * Can this stem be finished with “because ……”? Why/How questions qualify
+ * (the answer IS the reason), so do What/Which questions (the row's answer
+ * plus its explanation reads as fact + cause), stems that already contain
+ * “because”, stems ending on a colon, and anything that is not a question.
+ * Bare Who/Whom/When/Where are pure identity — “Who wrote X — because …”
+ * is nonsense — so those rows stay in the MCQ shapes where they belong.
+ */
+const carriesReason = (stem) => {
+  const s = String(stem || '').trim();
+  if (!s) return false;
+  if (/^(Who|Whom|When|Where)\b/i.test(s)) return false;
+  if (/^(Why|How)\b/i.test(s)) return true;
+  if (/\bbecause\b/i.test(s)) return true;
+  if (/:$/.test(s)) return true;
+  if (/^(What|Which)\b/i.test(s)) return true;
+  return !/\?\s*$/.test(s);
+};
+
 function make(rows, unit, name, shapeId, lvlCap) {
+  rows = rows.filter((r) => carriesReason(r[2]));
+  if (!rows.length) return;
   defineEng({
     id: `${unit}-${shapeId}`, unit, marks: 1, kind: 'text', lvl: lvlCap,
     topic: `1 mark · ${name} — complete the sentence and give the reason`,
