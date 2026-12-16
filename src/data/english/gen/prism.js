@@ -9,10 +9,10 @@ const STORY = [
     qs: [
       'Why does Tarapada stay with the family, and why does the household let him?',
       'Is the ending a rescue or a betrayal? Argue your reading.',
-      'How does the narrator’s attitude to Tarapada change, and what causes the change?',
+      'How does the household’s attitude to Tarapada change, and what causes the change?',
       'What does the story suggest about the difference between hospitality and possession?',
     ],
-    model: 'Tarapada stays because he has nowhere he must be, and the household lets him because hospitality, once begun, becomes a claim. The narrator begins irritated and ends unwilling to release him, which turns the story into a study of how affection can become a form of capture. The ambiguous ending refuses to say whether the family saves him or loses him, and that refusal is the story’s argument: kindness and ownership can wear the same face.',
+    model: 'Tarapada stays because this household asks nothing of him — hospitality with no chain — and the family cannot let him go because affection, once begun, becomes a claim: Charu moves from smashing his flute to bolting his door with her mother’s padlock, so care and custody wear the same face. The wedding that is plotted in secret to bind him is exactly what lets him vanish, and the story ends with his freedom and the family’s loss in the same sentence. That is its argument: kindness and possession are neighbours, and nobody notices the border moving.',
   },
   {
     unit: 'e2-prism-2', name: 'The Cookie Lady', author: 'Philip K. Dick',
@@ -22,7 +22,7 @@ const STORY = [
       'How does Dick make an ordinary visit feel sinister before anything supernatural happens?',
       'What does the story suggest about the price of staying young?',
     ],
-    model: 'Bubber returns for the cookies because he is paid for them — with money, then with something less visible. Mrs Drew’s youth is bought from him, so the story turns a kind boy into a supply rather than a guest. Dick makes the ordinary sinister by describing appetite in physical detail, so the horror arrives before the reader can name it: the cost of youth is paid by someone else, and the payer is thanked for it.',
+    model: 'Bubber keeps returning because the cookies are the bait and the visits are the transaction: every visit feeds him and quietly drains him, so the kind boy becomes Mrs Drew’s supply rather than her guest. Dick makes the ordinary sinister by describing appetite in physical detail — the baking, the milk, the chair moved closer at the last visit — so the horror arrives before the reader can name it: youth is taken from a child who is thanked for coming back, and nobody at home ever asks what the visits cost.',
   },
   {
     unit: 'e2-prism-3', name: 'There Will Come Soft Rains', author: 'Ray Bradbury',
@@ -52,7 +52,7 @@ const STORY = [
       'What does the medicine bag mean to Martin before and after the death?',
       'How does the story treat the difference between owning a tradition and belonging to it?',
     ],
-    model: 'Martin is ashamed because the grandfather is old, poor and visibly Sioux in a neighbourhood that expects him to be ordinary. The bag is an embarrassment until the grandfather’s death makes it the only thing left, and then it becomes a promise. The story argues that inheritance is not a possession you keep but a role you take on, and Martin’s final acceptance is what turns a family object into an identity.',
+    model: 'Martin is ashamed because the grandfather is old, shabby and visibly Sioux in a suburb where his friends have never seen anyone like him, and he fears they will laugh. The bag is an embarrassment until the grandfather’s death makes it the only thing left, and then it becomes a promise. The story argues that inheritance is not a possession you keep but a role you take on, and Martin’s final acceptance — wearing it in front of those same friends — is what turns a family object into an identity.',
   },
 ];
 
@@ -196,21 +196,21 @@ const STORY_DETAIL = {
     name: 'The Guest (Atithi)', author: 'Tagore',
     moments: [
       ['Tarapada announcing that he will stay', 'the household’s helplessness: hospitality has already begun, so refusing him would be a kind of rudeness'],
-      ['the narrator arranging the guard at the door', 'the moment affection turns into custody — the family’s care and their confinement are the same act'],
-      ['the final ambiguity of Tarapada’s escape', 'the story’s refusal to say whether he was freed or lost, which is its argument about freedom'],
+      ['Charu bolting Tarapada’s door from outside with her mother’s padlock', 'the moment affection turns into custody — jealousy that behaves like guardianship, care and confinement being the same act'],
+      ['the final ambiguity of Tarapada’s escape', 'the escape itself is certain, but the story leaves open whether leaving is a rescue or a loss — its argument about freedom'],
       ['the meals and the small gifts', 'how warmth is expressed through objects, and how those objects become obligations'],
     ],
     argument: 'Tagore’s subject is the ethics of hospitality: a guest who will not leave becomes a captive of the family’s own kindness, and neither side can name the moment it happened.',
     quotes: [
       'the boy’s cheerful assumption that he has been invited',
-      'the narrator’s irritation turning into reluctance to let him go',
+      'Charu’s jealousy turning from tantrums into a padlock',
     ],
   },
   'e2-prism-2': {
     name: 'The Cookie Lady', author: 'Philip K. Dick',
     moments: [
       ['Bubber’s first visit and the plate of cookies', 'the apparent ordinariness that the story will turn into horror'],
-      ['the payment Bubber receives', 'the transaction that makes him a supply rather than a guest'],
+      ['the cookies and milk offered at every visit', 'the transaction disguised as hospitality — he is fed like a guest and used like a supply'],
       ['the description of Mrs Drew growing younger', 'the physical cost, paid by someone who is thanked for paying it'],
       ['the ending, where Bubber returns anyway', 'compulsion: he knows the cost and comes back, which is what makes it a horror story rather than a fairy tale'],
       ["Bubber's mother letting him go each afternoon", "the ordinary permission that makes the visits possible, and the adults' failure to ask what they cost"],
@@ -221,7 +221,7 @@ const STORY_DETAIL = {
     argument: 'Dick writes about dependency and the price of youth: Mrs Drew’s vitality is drawn from Bubber, and the ordinary courtesy of the visits is what makes the extraction invisible.',
     quotes: [
       'the physical description of appetite at the door',
-      'the detail of what Bubber is paid with',
+      'the plate of cookies and the glass of milk at each visit',
     ],
   },
   'e2-prism-3': {
